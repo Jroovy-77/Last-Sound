@@ -1,0 +1,4 @@
+interface:
+  display_name: Audit Environmental Storytelling
+  short_description: Audit whether spaces communicate history, function, conflict, and change through evidence
+  default_prompt: Use $audit-environmental-storytelling to inspect this location or level for readable environmental narrative, redundancy, contradiction, exposition dependence, and opportunities to tell story through spatial evidence.

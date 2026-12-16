@@ -1,0 +1,5 @@
+interface:
+  display_name: Design Player Choice
+  short_description: Build meaningful choices around intention, tradeoff, and consequence
+  default_prompt: Use $design-player-choice to design this decision around player
+    intentions, tradeoffs, information, feedback, consequences, and production scope.

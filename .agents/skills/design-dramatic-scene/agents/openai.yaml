@@ -1,0 +1,5 @@
+interface:
+  display_name: Design Dramatic Scene
+  short_description: Build scene pressure, turns, and state change before prose
+  default_prompt: Use $design-dramatic-scene to turn this premise into a strong dramatic
+    scene structure with goals, conflict, escalation, turn, outcome, and state change.
