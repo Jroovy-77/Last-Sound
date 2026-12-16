@@ -9,7 +9,7 @@
 //   tension bed + heartbeat ─► tensionBus ─► duck   (stays on inside a dome: the pressure never lets go)
 import { Vector3 } from 'three';
 import project from './sounds.json';
-import { renderSound } from './synth.js';
+import { renderSound, level } from './synth.js';
 import { guitarSounds } from './guitar.js';
 import { monsterSounds, MONSTER_PREFIX } from './monsters.js';
 import { COMBOS, ENEMIES, NORMAL_ATTACKS } from '../config.js';
@@ -53,6 +53,17 @@ const FAR_EVENTS = ['dist_creak', 'dist_debris', 'dist_bang', 'dist_gust'];
 const DOME_RADIUS = ENEMIES.muffler.domeRadius;
 const CALL_RANGE = 20; // m: monsters further away do not call
 // Player sounds the demons swallowed: heard now and then reversed, slowed and dull, far off.
+// Monster voices from FSD50K CC0 recordings (sfx/monsters_real.py, exported to public/sfx/monsters).
+// They replace the synthesized ones of monsters.js when the files are there (approved by the
+// organisers, 16 Dec). Delete public/sfx/monsters (or add ?synthmonsters) and the game falls back to
+// synthesis with no code change.
+const RECORDED_DIR = `${import.meta.env.BASE_URL}sfx/monsters/`;
+// Background track (the team's pick, public/sfx/music): looped quietly under everything, with a
+// crossfade over its own fade-in and fade-out. Royalty-free, approved by the organisers.
+// Without the file the synthesized tension bed plays alone.
+const BG_TRACK = `${import.meta.env.BASE_URL}sfx/music/arpmedia-dark-tension-569513.mp3`;
+const BG_FADE = 6; // s of overlap between one pass and the next
+const BG_GAIN = 0.32; // quiet: about -33 LUFS against one-shots near -16 dB
 const STOLEN = ['gtr_c_df', 'gtr_am_df', 'flt_g', 'flt_f', 'drm_c', 'combo_wave'];
 
 /** Synthetic stereo impulse response: decaying noise, darker as it fades. */
@@ -205,11 +216,13 @@ function makeTension(ctx, out) {
   rough.connect(high);
   for (const g of [low, breath, high]) g.connect(out);
   return {
-    set(i, scale, t) {
+    /** `track`: the background track is playing, so the pedal and the breath step aside for it. */
+    set(i, scale, t, track = false) {
       const k = i * scale;
-      low.gain.setTargetAtTime(scale * (0.05 + 0.07 * k), t, 0.6);
+      const bed = track ? 0 : 1;
+      low.gain.setTargetAtTime(bed * scale * (0.05 + 0.07 * k), t, 0.6);
       lowLp.frequency.setTargetAtTime(140 + 160 * k, t, 0.6);
-      breath.gain.setTargetAtTime(scale * (0.02 + 0.05 * k), t, 0.8);
+      breath.gain.setTargetAtTime(bed * scale * (0.02 + 0.05 * k), t, 0.8);
       lfo.frequency.setTargetAtTime(0.11 + 0.2 * k, t, 1);
       high.gain.setTargetAtTime(0.012 * Math.max(0, k - 0.35) ** 1.5, t, 0.5);
       flutterAmt.gain.setTargetAtTime(0.4 * k, t, 0.5);
@@ -243,6 +256,7 @@ export function createAudio(events) {
   let nextStolen = 0;
   let nextCall = 0;
   let nextHeart = 0;
+  let bgBuffer = null, bgGain = null, bgNext = 0; // background track loop
   let intensity = 0; // the tension bed's level, 0..1
   let forcedIntensity = null; // dev panel override
   let lastUpdate = 0;
@@ -269,6 +283,13 @@ export function createAudio(events) {
   const ready = (async () => {
     const t = performance.now();
     for (const s of sounds) buffers.set(s.id, await renderSound(s, project));
+    await loadRecorded();
+    try {
+      const r = await fetch(BG_TRACK);
+      if (r.ok) bgBuffer = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await r.arrayBuffer());
+    } catch (err) {
+      console.warn('[audio] background track not loaded', err);
+    }
     for (const id of STOLEN) {
       const src = buffers.get(id)?.[0];
       if (!src) continue;
@@ -278,6 +299,34 @@ export function createAudio(events) {
     }
     console.info(`[audio] ${buffers.size} sounds synthesized in ${Math.round(performance.now() - t)} ms`);
   })();
+
+  let recordedIds = [];
+  async function loadRecorded() {
+    if (new URLSearchParams(location.search).has('synthmonsters')) return;
+    let manifest;
+    try {
+      const r = await fetch(`${RECORDED_DIR}manifest.json`);
+      if (!r.ok) return;
+      manifest = await r.json();
+    } catch {
+      return;
+    }
+    const dec = new OfflineAudioContext(1, 1, 48000);
+    await Promise.all(manifest.sounds.map(async (s) => {
+      try {
+        const set = await Promise.all(s.files.map(async (f) => {
+          const data = await (await fetch(RECORDED_DIR + f.path)).arrayBuffer();
+          // level like the synthesized set (synth.js), so both sit at the same loudness
+          return level(await dec.decodeAudioData(data), -16, s.trim_db ?? 0);
+        }));
+        buffers.set(s.id, set);
+        recordedIds.push(s.id);
+      } catch (err) {
+        console.warn(`[audio] recorded ${s.id} failed, keeping the synthesized one`, err);
+      }
+    }));
+    console.info(`[audio] ${recordedIds.length} monster sounds from recordings (FSD50K CC0)`);
+  }
 
   function ensureContext() {
     if (ctx) return ctx;
@@ -471,6 +520,25 @@ export function createAudio(events) {
   events.on('castRepeat', (e) => comboLayers(e, true));
   events.on('switch', ({ instrument }) => play(`switch_${PREFIX[instrument]}`));
   events.on('fizzle', () => play('ui_deny'));
+  events.on('qteMiss', () => play('ui_deny')); // boss phase 3: wrong arrow
+
+  // ---- drum quakes / flute held beams (sound lands with the hit, not with the key press) ----
+  // A quake booms when it lands (after its telegraph). Bigger = lower; a roll climbs a little per step.
+  events.on('quake', ({ at, radius, step = 0 }) => {
+    if (radius >= 5) { // finale slam / full pulse
+      play('drm_am', { at, rate: 0.62, gain: 1.1 });
+      play('drm_combo', { at, rate: 0.8, gain: 0.8, when: 0.01 });
+      duckMix(-8, 0.35);
+      return;
+    }
+    const rate = 2 ** ((-(radius - 1.3) * 120 + step * 60) / 1200);
+    play(radius >= 2.5 ? 'drm_am' : step % 2 ? 'drm_g' : 'drm_c', { at, rate, gain: 0.75 });
+  });
+  // Flute finale beam: a soft breath per tick; spinning sweep: a whoosh per half turn.
+  events.on('beamTick', ({ kind }) => {
+    if (kind === 'beam') play('flt_c_legato', { gain: 0.45, rate: 1 + Math.random() * 0.02, bus: 'hero' });
+    else play('flt_g_legato', { gain: 0.3, rate: 1.5 });
+  });
 
   // ---- combat (layer A) ----
   events.on('hit', ({ enemy, damage, stun }) => {
@@ -616,7 +684,12 @@ export function createAudio(events) {
     const rate = target > intensity ? 1.5 : 0.25;
     intensity += (target - intensity) * Math.min(1, dt * rate);
     const scale = (ZONE[zone]?.tension ?? 0.8) * (paused ? 0.3 : 1);
-    tension.set(intensity, scale, t);
+    tension.set(intensity, scale, t, !!bgBuffer);
+    if (bgBuffer) {
+      bgLoop(t);
+      // a little louder as it closes in, and down when paused
+      bgGain.gain.setTargetAtTime(BG_GAIN * (paused ? 0.4 : 0.85 + 0.3 * intensity), t, 0.8);
+    }
 
     // the kid's heartbeat, when it gets close or hearts run low
     const beat = paused ? 0 : Math.max(intensity - 0.5, hearts <= 2 ? 0.3 : 0);
@@ -625,6 +698,23 @@ export function createAudio(events) {
       nextHeart = t + 60 / bpm;
       play('amb_heart', { bus: 'tension', wet: 0, gain: (0.45 + beat) * scale });
     } else if (beat <= 0) nextHeart = t;
+  }
+
+  /** Keeps the background track going: each pass starts as the last one fades out. */
+  function bgLoop(t) {
+    if (!bgGain) {
+      bgGain = ctx.createGain();
+      bgGain.gain.value = 0;
+      bgGain.connect(tensionBus);
+      bgNext = t + 0.05;
+    }
+    if (t < bgNext - 1) return;
+    bgNext = Math.max(bgNext, t + 0.05); // after a long pause in updates, start again now
+    const src = ctx.createBufferSource();
+    src.buffer = bgBuffer;
+    src.connect(bgGain);
+    src.start(bgNext);
+    bgNext += bgBuffer.duration - BG_FADE;
   }
 
   /** Now and then one of the nearby demons calls; never the same one twice in a row soon. */
@@ -658,6 +748,7 @@ export function createAudio(events) {
     /** Dev panel: hold the tension bed at 0..1 (null = from the game). */
     forceIntensity(v) { forcedIntensity = v; },
     get intensity() { return intensity; },
+    get recordedIds() { return recordedIds; },
     get inDome() { return inDome; },
     get context() { return ctx; },
   };

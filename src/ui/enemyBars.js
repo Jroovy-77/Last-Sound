@@ -62,7 +62,7 @@ export function createEnemyBars(root) {
     for (const e of enemies.list) {
       let bar = bars.get(e);
       if (!bar) {
-        if (!(e.alive && e.hp < e.maxHp)) continue; // never hit: no bar
+        if (e.noBar || !(e.alive && e.hp < e.maxHp)) continue; // never hit: no bar (boss heart has its own HUD)
         bar = make(e);
       }
       // Pooled enemy respawned at full hp: drop the old bar.

@@ -1,0 +1,2015 @@
+{
+ "schema": "sound-effects/1",
+ "title": "Last Sound - monsters (recorded)",
+ "seed": 1216,
+ "variants": 4,
+ "channels": 1,
+ "style": {
+  "tilt_db": -1.5
+ },
+ "notes": "FSD50K CC0 recordings layered with synthesis. Approved by the organisers (16 Dec). Fallback: src/audio/monsters.js.",
+ "sounds": [
+  {
+   "id": "stk_hurt",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "233177",
+        "offset": 0.154
+       },
+       {
+        "file": "233176",
+        "offset": 0.131
+       },
+       {
+        "file": "233176",
+        "offset": 1.18
+       },
+       {
+        "file": "233178",
+        "offset": 0.49
+       }
+      ],
+      "cents": 500
+     },
+     "start": 0.0,
+     "length": 0.34,
+     "gain_db": 0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 350,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.22000000000000003,
+       1
+      ],
+      [
+       0.34,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "146963",
+        "offset": 1.309
+       }
+      ],
+      "cents": 300
+     },
+     "start": 0.0,
+     "length": 0.12,
+     "gain_db": -10,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2000,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.072,
+       1
+      ],
+      [
+       0.12,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -8,
+   "notes": "Small eyeless biter hurt: a pig's squeal pushed up 5 semitones, so it reads as small, with a hiss.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   },
+   "chain": {
+    "saturation": {
+     "drive": 0.35,
+     "mix": 0.35
+    }
+   }
+  },
+  {
+   "id": "stk_call",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-eval",
+      "file": [
+       {
+        "file": "370297",
+        "offset": 2.397
+       },
+       {
+        "file": "370297",
+        "offset": 2.908
+       },
+       {
+        "file": "370297",
+        "offset": 1.016
+       },
+       {
+        "file": "370297",
+        "offset": 0.484
+       }
+      ],
+      "cents": -300
+     },
+     "start": 0.0,
+     "length": 0.42,
+     "gain_db": 0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1800,
+      "q": 0.8
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.3,
+       1
+      ],
+      [
+       0.42,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "233183",
+        "offset": 0.0
+       },
+       {
+        "file": "233181",
+        "offset": 0.3
+       }
+      ],
+      "cents": 400
+     },
+     "start": 0.05,
+     "length": 0.45,
+     "gain_db": -5,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 400,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.33,
+       1
+      ],
+      [
+       0.45,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "triangle"
+     },
+     "pitch": 392,
+     "start": 0.1,
+     "length": 0.36,
+     "gain_db": -20,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.1,
+       1
+      ],
+      [
+       0.36,
+       0
+      ]
+     ],
+     "vibrato": {
+      "rate_hz": 9,
+      "depth_cents": 70
+     }
+    }
+   ],
+   "trim_db": -13,
+   "notes": "Idle chitter: a wet mouth (chewing) and a snort, with a stolen G4 warbling inside it.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 200,
+    "time_pct": 10
+   }
+  },
+  {
+   "id": "stk_spawn",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "422342",
+        "offset": 0.0
+       },
+       {
+        "file": "386573",
+        "offset": 0.5
+       }
+      ],
+      "cents": 600
+     },
+     "start": 0.0,
+     "length": 0.4,
+     "gain_db": 0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1500,
+      "q": 0.9
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.28,
+       1
+      ],
+      [
+       0.4,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "pitch": [
+      [
+       0,
+       240
+      ],
+      [
+       0.08,
+       90,
+       "exp"
+      ]
+     ],
+     "start": 0.33,
+     "length": 0.09,
+     "gain_db": -6,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.09,
+       0,
+       "db"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -15,
+   "notes": "Crawling out of the ground: a gasp, then a gulp.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   }
+  },
+  {
+   "id": "stk_die",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "233178",
+        "offset": 2.146
+       },
+       {
+        "file": "233176",
+        "offset": 1.18
+       },
+       {
+        "file": "233177",
+        "offset": 0.154
+       }
+      ],
+      "cents": 500
+     },
+     "start": 0.0,
+     "length": 0.26,
+     "gain_db": 0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 400,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.11000000000000001,
+       1
+      ],
+      [
+       0.26,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -12,
+   "notes": "Death: the squeal cut short as the stolen notes spill out (enemy_burst plays over it).",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   }
+  },
+  {
+   "id": "muf_hurt",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "372535",
+        "offset": 0.05
+       },
+       {
+        "file": "372536",
+        "offset": 1.192
+       },
+       {
+        "file": "372536",
+        "offset": 0.868
+       },
+       {
+        "file": "372535",
+        "offset": 2.18
+       }
+      ],
+      "cents": -1000
+     },
+     "start": 0.0,
+     "length": 0.6,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 900,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.48,
+       1
+      ],
+      [
+       0.6,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "pitch": [
+      [
+       0,
+       70
+      ],
+      [
+       0.3,
+       48,
+       "exp"
+      ]
+     ],
+     "start": 0.0,
+     "length": 0.32,
+     "gain_db": -6,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.32,
+       0,
+       "db"
+      ]
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 200,
+      "q": 0.707
+     }
+    }
+   ],
+   "trim_db": -6,
+   "notes": "Giant felt cocoon hurt: a dog's growl 10 semitones down, heard through felt, chest thump under it.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 100
+   },
+   "chain": {
+    "saturation": {
+     "drive": 0.35,
+     "mix": 0.35
+    }
+   }
+  },
+  {
+   "id": "muf_call",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "53759",
+        "offset": 1.589
+       },
+       {
+        "file": "53759",
+        "offset": 0.419
+       },
+       {
+        "file": "53760",
+        "offset": 1.0
+       }
+      ],
+      "cents": -700
+     },
+     "start": 0.0,
+     "length": 1.6,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1100,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.25,
+       1,
+       "cos"
+      ],
+      [
+       1.2,
+       0.8
+      ],
+      [
+       1.6,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "275388",
+        "offset": 0.0
+       },
+       {
+        "file": "275388",
+        "offset": 1.5
+       }
+      ],
+      "cents": -500
+     },
+     "start": 0.0,
+     "length": 1.5,
+     "gain_db": -9,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 600,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       1.38,
+       1
+      ],
+      [
+       1.5,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -10,
+   "notes": "Groan with a closed mouth: a wild animal's roar slowed and muffled, a horse's breath under it.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 120
+   }
+  },
+  {
+   "id": "muf_spawn",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "275388",
+        "offset": 0.0
+       },
+       {
+        "file": "275388",
+        "offset": 1.5
+       }
+      ],
+      "cents": -800
+     },
+     "start": 0.0,
+     "length": 1.0,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 600,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.8,
+       1,
+       "cos"
+      ],
+      [
+       1.0,
+       0
+      ]
+     ]
+    }
+   ],
+   "trim_db": -10,
+   "notes": "Rising: a deep breath swelling.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 100
+   }
+  },
+  {
+   "id": "muf_die",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "345731",
+        "offset": 0.971
+       }
+      ],
+      "cents": -900
+     },
+     "start": 0.0,
+     "length": 1.4,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1000,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.7999999999999999,
+       1
+      ],
+      [
+       1.4,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "372535",
+        "offset": 0.05
+       },
+       {
+        "file": "372536",
+        "offset": 1.192
+       },
+       {
+        "file": "372536",
+        "offset": 0.868
+       },
+       {
+        "file": "372535",
+        "offset": 2.18
+       }
+      ],
+      "cents": -1400
+     },
+     "start": 0.1,
+     "length": 1.0,
+     "gain_db": -6,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 500,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.4,
+       1
+      ],
+      [
+       1.0,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -7,
+   "notes": "Collapse: a deep roar slowed to a long sag, a growl dying under it.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 80
+   }
+  },
+  {
+   "id": "slg_hurt",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "360942",
+        "offset": 0.0
+       },
+       {
+        "file": "361030",
+        "offset": 0.0
+       },
+       {
+        "file": "148972",
+        "offset": 0.182
+       }
+      ],
+      "cents": -300
+     },
+     "start": 0.0,
+     "length": 0.32,
+     "gain_db": 0,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.2,
+       1
+      ],
+      [
+       0.32,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-eval",
+      "file": [
+       {
+        "file": "139769",
+        "offset": 1.0
+       },
+       {
+        "file": "139769",
+        "offset": 4.0
+       },
+       {
+        "file": "139769",
+        "offset": 7.0
+       }
+      ],
+      "cents": -500
+     },
+     "start": 0.03,
+     "length": 0.25,
+     "gain_db": -6,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 2500,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.15,
+       1
+      ],
+      [
+       0.25,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -8,
+   "notes": "Sewer mud hurt: a splat and bubbles out of the wound.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 200
+   }
+  },
+  {
+   "id": "slg_call",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-eval",
+      "file": [
+       {
+        "file": "139769",
+        "offset": 1.0
+       },
+       {
+        "file": "139769",
+        "offset": 4.0
+       },
+       {
+        "file": "139769",
+        "offset": 7.0
+       }
+      ],
+      "cents": -700
+     },
+     "start": 0.0,
+     "length": 0.85,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1500,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.73,
+       1
+      ],
+      [
+       0.85,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "345731",
+        "offset": 0.971
+       }
+      ],
+      "cents": -500
+     },
+     "start": 0.0,
+     "length": 0.7,
+     "gain_db": -7,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 700,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.58,
+       1
+      ],
+      [
+       0.7,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -12,
+   "notes": "Gurgle: bubbles slowed down and a throat drowning in mud.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 180
+   }
+  },
+  {
+   "id": "slg_spawn",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-eval",
+      "file": [
+       {
+        "file": "139769",
+        "offset": 1.0
+       },
+       {
+        "file": "139769",
+        "offset": 4.0
+       },
+       {
+        "file": "139769",
+        "offset": 7.0
+       }
+      ],
+      "cents": -900
+     },
+     "start": 0.0,
+     "length": 0.7,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1200,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.4,
+       1,
+       "cos"
+      ],
+      [
+       0.7,
+       0
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "360942",
+        "offset": 0.0
+       },
+       {
+        "file": "361030",
+        "offset": 0.0
+       },
+       {
+        "file": "148972",
+        "offset": 0.182
+       }
+      ],
+      "cents": -500
+     },
+     "start": 0.35,
+     "length": 0.3,
+     "gain_db": -4,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.18,
+       1
+      ],
+      [
+       0.3,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -12,
+   "notes": "Crawling out of a drain.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   }
+  },
+  {
+   "id": "slg_die",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "164594",
+        "offset": 0.0
+       }
+      ],
+      "cents": -400
+     },
+     "start": 0.0,
+     "length": 0.8,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 3000,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.68,
+       1
+      ],
+      [
+       0.8,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "360942",
+        "offset": 0.0
+       },
+       {
+        "file": "361030",
+        "offset": 0.0
+       },
+       {
+        "file": "148972",
+        "offset": 0.182
+       }
+      ],
+      "cents": -700
+     },
+     "start": 0.0,
+     "length": 0.35,
+     "gain_db": -3,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.22999999999999998,
+       1
+      ],
+      [
+       0.35,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -9,
+   "notes": "The blob gives way: a wet slump.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   }
+  },
+  {
+   "id": "slg_spit",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "360942",
+        "offset": 0.0
+       },
+       {
+        "file": "361030",
+        "offset": 0.0
+       },
+       {
+        "file": "148972",
+        "offset": 0.182
+       }
+      ],
+      "cents": 300
+     },
+     "start": 0.0,
+     "length": 0.25,
+     "gain_db": 0,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 300,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.15,
+       1
+      ],
+      [
+       0.25,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -10,
+   "notes": "A wad of mud thrown (Sludge's ranged attack).",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   }
+  },
+  {
+   "id": "lkr_hurt",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "340533",
+        "offset": 0.227
+       },
+       {
+        "file": "340533",
+        "offset": 0.741
+       },
+       {
+        "file": "340533",
+        "offset": 1.206
+       },
+       {
+        "file": "340533",
+        "offset": 1.682
+       }
+      ],
+      "cents": -300
+     },
+     "start": 0.0,
+     "length": 0.5,
+     "gain_db": 0,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.38,
+       1
+      ],
+      [
+       0.5,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "234782",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.01,
+     "length": 0.4,
+     "gain_db": -8,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2000,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.28,
+       1
+      ],
+      [
+       0.4,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -8,
+   "notes": "Toxic barrel hurt: a metal barrel dented, chemical hissing out.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 120
+   }
+  },
+  {
+   "id": "lkr_call",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "50620",
+        "offset": 1.0
+       },
+       {
+        "file": "50620",
+        "offset": 3.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.0,
+     "length": 0.9,
+     "gain_db": 0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 4000,
+      "q": 0.8
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.1,
+       1
+      ],
+      [
+       0.7,
+       0.7
+      ],
+      [
+       0.9,
+       0
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "166952",
+        "offset": 0.0
+       },
+       {
+        "file": "166958",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.45,
+     "length": 0.4,
+     "gain_db": -6,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.28,
+       1
+      ],
+      [
+       0.4,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -14,
+   "notes": "Idle: a hissing leak and a drip.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 150
+   }
+  },
+  {
+   "id": "lkr_spawn",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "340533",
+        "offset": 0.227
+       },
+       {
+        "file": "340533",
+        "offset": 0.741
+       },
+       {
+        "file": "340533",
+        "offset": 1.206
+       },
+       {
+        "file": "340533",
+        "offset": 1.682
+       }
+      ],
+      "cents": -600
+     },
+     "start": 0.0,
+     "length": 0.6,
+     "gain_db": 0,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.48,
+       1
+      ],
+      [
+       0.6,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "234782",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.05,
+     "length": 0.5,
+     "gain_db": -10,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 3000,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.38,
+       1
+      ],
+      [
+       0.5,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -12,
+   "notes": "The barrel set down.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 100
+   }
+  },
+  {
+   "id": "lkr_die",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "340533",
+        "offset": 2.567
+       },
+       {
+        "file": "340533",
+        "offset": 2.118
+       }
+      ],
+      "cents": -500
+     },
+     "start": 0.0,
+     "length": 0.8,
+     "gain_db": 0,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.68,
+       1
+      ],
+      [
+       0.8,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "50620",
+        "offset": 1.0
+       },
+       {
+        "file": "50620",
+        "offset": 3.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.05,
+     "length": 1.2,
+     "gain_db": -5,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 1500,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.7,
+       1
+      ],
+      [
+       1.2,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "415668",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.1,
+     "length": 1.0,
+     "gain_db": -8,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 3000,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.5,
+       1
+      ],
+      [
+       1.0,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -8,
+   "notes": "The barrel bursts and empties.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 100
+   }
+  },
+  {
+   "id": "wfr_hurt",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "345731",
+        "offset": 0.971
+       }
+      ],
+      "cents": -600
+     },
+     "start": 0.0,
+     "length": 0.3,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1500,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.18,
+       1
+      ],
+      [
+       0.3,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "348940",
+        "offset": 0.208
+       },
+       {
+        "file": "348941",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.0,
+     "length": 0.25,
+     "gain_db": -5,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1800,
+      "q": 1
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.15,
+       1
+      ],
+      [
+       0.25,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -8,
+   "notes": "Stage speaker hurt: the cone bottoms out with a crackle.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 120
+   },
+   "chain": {
+    "saturation": {
+     "drive": 0.85,
+     "mix": 0.75
+    }
+   }
+  },
+  {
+   "id": "wfr_call",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "53759",
+        "offset": 1.589
+       },
+       {
+        "file": "53759",
+        "offset": 0.419
+       },
+       {
+        "file": "53760",
+        "offset": 1.0
+       }
+      ],
+      "cents": -500
+     },
+     "start": 0.0,
+     "length": 0.9,
+     "gain_db": 0,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 500,
+      "q": 0.9
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.78,
+       1
+      ],
+      [
+       0.9,
+       0,
+       "cos"
+      ]
+     ],
+     "tremolo": {
+      "rate_hz": 9,
+      "depth": 0.5
+     }
+    }
+   ],
+   "trim_db": -12,
+   "notes": "The city's last radio voice: a roar through a blown speaker.",
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 140
+   },
+   "chain": {
+    "saturation": {
+     "drive": 0.85,
+     "mix": 0.75
+    }
+   }
+  },
+  {
+   "id": "wfr_spawn",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "square"
+     },
+     "pitch": 50,
+     "start": 0.0,
+     "length": 0.5,
+     "gain_db": 0,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.02,
+       1
+      ],
+      [
+       0.5,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 400,
+      "q": 0.707
+     }
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "348940",
+        "offset": 0.208
+       },
+       {
+        "file": "348941",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.0,
+     "length": 0.4,
+     "gain_db": -4,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.28,
+       1
+      ],
+      [
+       0.4,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -12,
+   "notes": "Switched on: hum and crackle.",
+   "variants": 4,
+   "chain": {
+    "saturation": {
+     "drive": 0.85,
+     "mix": 0.75
+    }
+   }
+  },
+  {
+   "id": "wfr_die",
+   "category": "foley",
+   "layers": [
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "345731",
+        "offset": 0.971
+       }
+      ],
+      "cents": -1200
+     },
+     "start": 0.0,
+     "length": 1.0,
+     "gain_db": 0,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1200,
+      "q": 0.707
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.5,
+       1
+      ],
+      [
+       1.0,
+       0,
+       "cos"
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "sample",
+      "library": "fsd50k-dev",
+      "file": [
+       {
+        "file": "348940",
+        "offset": 0.208
+       },
+       {
+        "file": "348941",
+        "offset": 0.0
+       }
+      ],
+      "cents": 0
+     },
+     "start": 0.0,
+     "length": 0.5,
+     "gain_db": -4,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1
+      ],
+      [
+       0.38,
+       1
+      ],
+      [
+       0.5,
+       0,
+       "cos"
+      ]
+     ]
+    }
+   ],
+   "trim_db": -8,
+   "notes": "Switched off for good: a voice sliding down and a last crackle.",
+   "variants": 4,
+   "chain": {
+    "saturation": {
+     "drive": 0.85,
+     "mix": 0.75
+    }
+   }
+  }
+ ]
+}

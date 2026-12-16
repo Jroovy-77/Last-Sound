@@ -44,6 +44,27 @@ export const MODEL_CLIPS = {
     stunned: 'Stalker stunned:',
     // 'Stalker death:' is in the file but Tripo lifts the body up instead of collapsing; the game shrinks it instead.
   },
+  // Sludge (file slime.glb): no death / stun clips, done in code (squash, wobble).
+  slime: {
+    walk: 'Slime blob moves forward in place',
+    spit: 'Slime blob shrinks and squashes down',
+  },
+  rammer: {
+    walk: 'Rammer walks',
+    charge: 'Rammer charge',
+  },
+  // Leaker (chemical drum) and Woofer (stage speaker) have no rig: every move is code (animation-handoff.md §6).
+  leaker: {},
+  woofer: {},
+  boss: {
+    idle: 'Boss idle:',
+    slam: 'Boss arm slam:',
+    swallow: 'Boss swallow:',
+    hurt: 'Boss hurt:',
+    burst: 'Boss burst:',
+    point: 'Boss point:',
+    summon: 'Boss summon:',
+  },
 };
 
 // Every instrument spirit file has the same four clips (animation-handoff.md §2).

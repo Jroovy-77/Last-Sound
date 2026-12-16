@@ -172,18 +172,20 @@ function theaterDetail(kit, fz) {
   kit.box(x, 0.15, fz + 2.6, 2.2, 0.012, 1.2, VELVET, dd);
   kit.flat(x, fz + 5.5, 2.2, 4.4, shade(VELVET, 0.9), { layer: 2 });
   for (let i = 0; i < 3; i++) kit.flat(x + deco.range(-0.8, 0.8), fz + deco.range(4, 7.5), deco.range(0.3, 0.7), deco.range(0.2, 0.5), 0x9a8f80, { layer: 3 });
-  // Velvet rope queue: brass posts, sagging ropes, two knocked over.
+  // Velvet rope queue: two rows of brass posts (base disc, pole, ball top) joined by sagging
+  // velvet ropes. All posts stand: knocked-over posts read as stray sticks from the iso camera.
   for (const side of [-1, 1]) {
     for (let k = 0; k < 4; k++) {
       const px = x + side * 3.2;
       const pz = fz + 4 + k * 1.6;
-      if (deco.chance(0.25)) {
-        kit.cyl(px + 0.4, 0.06, pz, 0.05, 0.9, GOLD, { ...dd, rz: -Math.PI / 2, seg: 5 });
-        continue;
+      kit.cyl(px, 0, pz, 0.17, 0.05, GOLD, { ...dd, seg: 10 });
+      kit.cyl(px, 0.05, pz, 0.035, 0.85, GOLD, { ...dd, seg: 6 });
+      kit.cyl(px, 0.9, pz, 0.07, 0.1, GOLD, { ...dd, seg: 8 });
+      if (k < 3) { // rope: two halves dipping to the middle of the span
+        for (const s of [-1, 1]) {
+          kit.box(px, 0.78 - 0.04, pz + 0.8 + s * 0.4, 0.05, 0.06, 0.82, VELVET, { ...dd, rx: -s * 0.12 }); // +rx tips the +z end down
+        }
       }
-      kit.cyl(px, 0, pz, 0.16, 0.04, GOLD, { ...dd, seg: 8 });
-      kit.cyl(px, 0.04, pz, 0.04, 0.9, GOLD, { ...dd, seg: 5 });
-      if (k < 3) kit.box(px, 0.72, pz + 0.8, 0.05, 0.06, 1.5, VELVET, { ...dd, rx: 0.06 });
     }
   }
   // Side (+x) face: velvet banners between the columns, lamp over the side door canopy.

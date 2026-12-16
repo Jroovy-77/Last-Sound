@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createSkillState } from '../src/combat/skills.js';
-import { COMBOS, COMBO_ORDER } from '../src/config.js';
+import { COMBOS, COMBO_ORDER, NORMAL_ATTACKS } from '../src/config.js';
 
 const defs = { a: { cooldown: 1.5 }, b: { cooldown: 3 } };
 
@@ -68,6 +68,14 @@ describe('combo skill state', () => {
       const c = COMBOS[id];
       expect(c.keys).toHaveLength(3);
       for (const inst of ['guitar', 'drum', 'flute']) expect(c[inst]?.shape).toBeTruthy();
+    }
+  });
+
+  it('every configured shape is one combat.js knows how to fire', () => {
+    const known = ['line', 'cone', 'ring', 'projectile', 'ringAt', 'shield', 'quake', 'quakeLine', 'quakeRain', 'pulse', 'beam'];
+    const rows = [...Object.values(COMBOS), ...Object.values(NORMAL_ATTACKS)];
+    for (const row of rows) {
+      for (const inst of ['guitar', 'drum', 'flute']) expect(known).toContain(row[inst].shape);
     }
   });
 });

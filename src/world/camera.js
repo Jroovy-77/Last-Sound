@@ -23,17 +23,20 @@ export function createIsoCamera(aspect) {
   const screenRight = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
 
   const focus = new THREE.Vector3();
+  let zoom = 1; // distance multiplier (boss room pulls back to fit the boss)
 
-  function snapTo(target) {
+  function snapTo(target, wantZoom = 1) {
     focus.copy(target);
-    camera.position.copy(focus).add(offset);
+    zoom = wantZoom;
+    camera.position.copy(focus).addScaledVector(offset, zoom);
     camera.lookAt(focus);
   }
 
-  function follow(target, dt) {
+  function follow(target, dt, wantZoom = 1) {
     const t = 1 - Math.exp(-CAMERA.followLerp * dt);
     focus.lerp(target, t);
-    camera.position.copy(focus).add(offset);
+    zoom += (wantZoom - zoom) * t * 0.5;
+    camera.position.copy(focus).addScaledVector(offset, zoom);
     camera.lookAt(focus);
   }
 

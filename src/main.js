@@ -7,7 +7,8 @@ import { buildZone } from './world/level.js';
 import { ZONES, ZONE_ORDER } from './world/zones.js';
 import { createPlayer } from './entities/player.js';
 import { createEnemies } from './entities/enemies.js';
-import { createProtoSpawner } from './entities/spawner.js';
+import { createSpawner } from './entities/spawner.js';
+import { createBoss } from './entities/boss.js';
 import { loadModels } from './entities/models.js';
 import { createSpirits } from './entities/spirits.js';
 import { createCombat } from './combat/combat.js';
@@ -59,6 +60,9 @@ const iso = createIsoCamera(window.innerWidth / window.innerHeight);
 const EXIT_RADIUS = 2.5;
 let level = null;
 let activeExit = -1;
+let boss = null; // theater zone only (entities/boss.js)
+const camTarget = new THREE.Vector3();
+const BOSS_ZOOM = 1.6; // boss room: camera 1.5x farther so the 7 m boss and the arena fit
 
 // Banner subtitle per zone: the tutorial room, the 3 stages, then the boss.
 const zoneSubtitle = (id) => {
@@ -86,16 +90,22 @@ function loadZone(id) {
   level = buildZone(scene, id);
   audio.setZone(id); // zone reverb
   applyStageLook(level.map?.env);
-  // 1 of the exit candidates opens at random (design: 1 of 3, re-rolled every attempt).
-  activeExit = level.exits.length ? Math.floor(Math.random() * level.exits.length) : -1;
+  // Stage 3: the boss-room entrance is always the theater's front door (exit 0). Other stages:
+  // 1 of the candidates at random (design: 1 of 3, re-rolled every attempt).
+  activeExit = !level.exits.length ? -1 : id === 'stage3' ? 0 : Math.floor(Math.random() * level.exits.length);
   level.setActiveExit?.(activeExit);
   level.exitMarkers?.forEach((m, i) => m.material.color.set(i === activeExit ? 0xfff1c8 : 0x6a6a6a));
 
   minimap.setLevel(level, ZONES[id].name);
+  spawner.reset(id); // stage spawn table restarts at 0:00
+  boss?.dispose();
+  boss = level.boss
+    ? createBoss({ scene, root: document.getElementById('ui'), events, vfx, enemies, player, combat, spot: level.boss })
+    : null;
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
   player.state.calm = !ZONES[id].timed; // practice room / theater: timid walk
-  iso.snapTo(player.position);
+  iso.snapTo(cameraTarget(), level.boss ? BOSS_ZOOM : 1);
   hud.showBanner(ZONES[id].name, zoneSubtitle(id));
 }
 
@@ -123,8 +133,8 @@ function checkExit() {
 const input = createInput();
 const vfx = createVfx(scene);
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
-const enemies = createEnemies(scene, events);
-const spawner = createProtoSpawner(enemies);
+const enemies = createEnemies(scene, events, vfx);
+const spawner = createSpawner(enemies);
 const combat = createCombat({ player, enemies, vfx, events, unlockAll });
 const spirits = createSpirits(scene, player, combat, events);
 const hud = createHud(document.getElementById('ui'), events);
@@ -198,7 +208,22 @@ debugEl.hidden = !params.has('debug');
 loadZone(zoneId);
 
 let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
+// Boss room: frame the kid and the boss together (the boss stands far back on the stage).
+function cameraTarget() {
+  if (!level?.boss) return player.position;
+  return camTarget.set(
+    player.position.x + (level.boss.x - player.position.x) * 0.5,
+    0,
+    player.position.z + (level.boss.z - player.position.z) * 0.5,
+  );
+}
+
 function step(dt) {
+  if (boss?.swallowedKid) { // phase 3: inside the belly, only the arrow prompts run
+    boss.update(dt, input);
+    input.endStep();
+    return;
+  }
   player.update(dt, input.moveAxis(), input.dashPressed(), iso, level.colliders);
   const dashing = player.state.dashTime > 0;
   if (dashing && !dashWas) vfx.dashStart(player.position, player.state.dashDir);
@@ -206,12 +231,11 @@ function step(dt) {
   else if (dashWas) vfx.dashEnd(player.position, player.state.dashDir);
   dashWas = dashing;
   if (ZONES[zoneId].timed) {
-    spawner.update(dt, player.position, level.colliders, level.bounds, {
-      mufflerChance: zoneId === 'stage1' ? 0 : 0.08,
-    });
+    spawner.update(dt, player.position, level.colliders, level.bounds);
   }
   enemies.update(dt, player, level.colliders);
   combat.update(dt, input);
+  boss?.update(dt, input);
   // PROTOTYPE: no lose screen yet (Phase 7), refill hearts when empty.
   if (player.state.hearts <= 0) player.state.hearts = PLAYER.maxHearts;
   checkExit();
@@ -236,7 +260,7 @@ function frame(now) {
     vfx.update(frameDt);
     spirits.update(frameDt);
   }
-  iso.follow(player.position, frameDt);
+  iso.follow(cameraTarget(), frameDt, level.boss ? BOSS_ZOOM : 1);
   if (shake > 0 && !paused) {
     // small, fast camera kick on combo release (decays to 0; no lasting offset)
     shake = Math.max(0, shake - frameDt);
@@ -277,4 +301,5 @@ if (import.meta.env.DEV) window.__game = {
     get zoneId() { return zoneId; },
     get activeExit() { return activeExit; },
     get paused() { return paused; },
+    get boss() { return boss; },
   };

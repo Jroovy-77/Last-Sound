@@ -17,6 +17,7 @@ const Y = 0.06; // ground marks sit just above the ground to avoid z-fighting
 const PI = Math.PI;
 const INK = 0x0b0910;
 const SMOKE = 0x1a1620;
+const AIR = 0xf4f2ee; // monster attacks: plain white air waves (no instrument color)
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // Per-instrument feel. Guitar: thin taut strings. Drum: short heavy shards, lots of debris and dust.
@@ -548,6 +549,82 @@ export function createVfx(scene) {
       ringBurst(origin, radius, color);
       soundWaves(origin, color, radius * 1.15, 2);
       blownDust(origin, radius * 0.7, Math.round(10 + radius * 5), color);
+    },
+
+    // ---- monster attacks: plain white air waves only (no shards, debris or color) ----
+
+    /**
+     * Monster windup warning, white and faint, lasting `life` s (the windup).
+     * shape 'ring' {radius} | 'lane' {length, width} | 'cone' {range, angle}; dir = unit xz.
+     */
+    airTell(shape, pos, dir, p, life) {
+      if (shape === 'ring') {
+        const m = acquire('ring');
+        m.position.set(pos.x, Y, pos.z);
+        m.scale.setScalar(p.radius);
+        m.material.uniforms.uThick.value = THREE.MathUtils.clamp(0.14 / p.radius, 0.02, 0.1);
+        play('ring', m, AIR, life, 0.28);
+      } else if (shape === 'lane') {
+        const m = acquire('line');
+        m.position.set(pos.x, Y, pos.z);
+        m.rotation.y = yawOf(dir);
+        m.scale.set(p.width, 1, p.length);
+        play('line', m, AIR, life, 0.2);
+      } else if (shape === 'cone') {
+        const m = acquire('cone');
+        m.geometry = coneGeo(p.angle);
+        m.material.uniforms.uHalf.value = (p.angle * PI) / 360;
+        m.position.set(pos.x, Y, pos.z);
+        m.rotation.y = yawOf(dir);
+        m.scale.setScalar(p.range);
+        play('cone', m, AIR, life, 0.18);
+      }
+    },
+
+    /** Monster attack release: a ripple of white air in the same shape as its warning. */
+    airWave(shape, pos, dir, p) {
+      if (shape === 'ring') {
+        soundWaves(pos, AIR, p.radius, 2, { opacity: 0.32, life: 0.4 });
+      } else if (shape === 'lane') {
+        soundArcs(pos, dir, Math.min(p.length, 4), AIR, PI / 8, 2, { opacity: 0.28 });
+      } else if (shape === 'cone') {
+        soundArcs(pos, dir, p.range, AIR, (p.angle * PI) / 360, 3, { opacity: 0.32 });
+      }
+    },
+
+    /** The kid was hurt: a few small blood drops that spray, fall and vanish (no stain left). */
+    blood(pos, from = null) {
+      const n = 5 + Math.floor(Math.random() * 4);
+      const away = from ? Math.atan2(pos.x - from.x, pos.z - from.z) : rnd(0, 2 * PI);
+      for (let i = 0; i < n; i++) {
+        const a = away + rnd(-0.9, 0.9);
+        const s = rnd(1.2, 3);
+        ink.emit({
+          p: { x: pos.x, y: rnd(0.6, 0.9), z: pos.z },
+          v: { x: Math.sin(a) * s, y: rnd(1.5, 3.5), z: Math.cos(a) * s },
+          life: rnd(0.35, 0.55), drag: 1.5, grav: 18, w: rnd(0.05, 0.09), shape: SHAPE.DOT,
+          color: i % 3 ? 0xa3161c : 0x6e0c10, alpha: 0.95,
+        });
+      }
+    },
+
+    /** Drum quake warning: a thin faint rim where a quake will land in `life` seconds. */
+    telegraph(pos, radius, color, life) {
+      const m = acquire('ring');
+      m.position.set(pos.x, Y, pos.z);
+      m.scale.setScalar(radius);
+      m.material.uniforms.uThick.value = THREE.MathUtils.clamp(0.12 / radius, 0.02, 0.1);
+      play('ring', m, color, Math.max(0.12, life), 0.35);
+    },
+
+    /** One tick of a held flute beam (finale / spinning sweep): mark + a few streaks, no dust. */
+    beamTick(origin, dir, range, width, color, { streaks = 6 } = {}) {
+      const m = acquire('line');
+      m.position.set(origin.x, Y, origin.z);
+      m.rotation.y = yawOf(dir);
+      m.scale.set(width * 1.4, 1, range);
+      play('line', m, color, 0.16, 0.45);
+      volley(origin, dir, range, 0.05, streaks, color, width * 0.6);
     },
 
     /** Hit landed on an enemy. */

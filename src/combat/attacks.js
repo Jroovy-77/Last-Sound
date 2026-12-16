@@ -51,8 +51,10 @@ export function hitsRing(enemies, origin, radius) {
 export function spreadDirs(dir, count = 1, spreadDeg = 0) {
   if (count <= 1) return [{ x: dir.x, z: dir.z }];
   const base = Math.atan2(dir.x, dir.z);
-  const step = (spreadDeg * DEG) / (count - 1);
-  const start = base - (spreadDeg * DEG) / 2;
+  // A full circle has no ends: 360 / count apart, starting on dir (else first and last overlap).
+  const full = spreadDeg >= 360;
+  const step = full ? (2 * Math.PI) / count : (spreadDeg * DEG) / (count - 1);
+  const start = full ? base : base - (spreadDeg * DEG) / 2;
   return Array.from({ length: count }, (_, i) => {
     const a = start + step * i;
     return { x: Math.sin(a), z: Math.cos(a) };
@@ -64,9 +66,10 @@ export function resolveShape(spec, enemies, origin, dir) {
   switch (spec.shape) {
     case 'line': {
       const max = spec.pierce ? Infinity : (spec.maxHits ?? Infinity);
-      return spreadDirs(dir, spec.count, spec.spread).flatMap((d) =>
+      // Fans can cross the same enemy more than once (e.g. right at the kid): hit it once.
+      return [...new Set(spreadDirs(dir, spec.count, spec.spread).flatMap((d) =>
         hitsLine(enemies, origin, d, spec.range, spec.width, max),
-      );
+      ))];
     }
     case 'cone':
       return hitsCone(enemies, origin, dir, spec.range, spec.angle);

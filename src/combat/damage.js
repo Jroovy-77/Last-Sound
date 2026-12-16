@@ -5,13 +5,14 @@ export const KNOCK_TIME = 0.2; // knockback distance is covered over this many s
 
 /**
  * @param {object} enemy
- * @param {object} spec  attack row: damage, stun, knockback, slow, slowTime
+ * @param {object} spec  attack row: damage, stun, knockback | pull, slow, slowTime
  * @param {{x:number,z:number}} origin  where the hit came from (for knockback direction)
  * @param {number} [mult=1]  extra damage multiplier (Muffler dome x0.5 in Phase 5)
  */
 export function applyHit(enemy, spec, origin, mult = 1) {
   if (!enemy.alive) return null;
-  const damage = spec.damage * mult;
+  // enemy.comboMult: the boss heart takes x3 from combo skills (spec.combo set by combat.fireCombo)
+  const damage = spec.damage * mult * (spec.combo && enemy.comboMult ? enemy.comboMult : 1);
   enemy.hp -= damage;
   enemy.flash = 0.12;
 
@@ -20,7 +21,18 @@ export function applyHit(enemy, spec, origin, mult = 1) {
     enemy.slow = spec.slow;
     enemy.slowTime = Math.max(enemy.slowTime || 0, spec.slowTime || 0);
   }
-  if (spec.knockback) {
+  if (spec.pull) {
+    // Drag toward origin by up to `pull` metres, stopping short of the exact center.
+    const dx = origin.x - enemy.position.x;
+    const dz = origin.z - enemy.position.z;
+    const d = Math.hypot(dx, dz);
+    const dist = Math.min(spec.pull, Math.max(0, d - 0.4));
+    if (dist > 0) {
+      const v = dist / KNOCK_TIME;
+      enemy.knockVel = { x: (dx / d) * v, z: (dz / d) * v };
+      enemy.knockTime = KNOCK_TIME;
+    }
+  } else if (spec.knockback) {
     let dx = enemy.position.x - origin.x;
     let dz = enemy.position.z - origin.z;
     const d = Math.hypot(dx, dz) || 1;

@@ -1,0 +1,9024 @@
+{
+ "schema": "sound-effects/1",
+ "made_by": "sound-effects 0.5.0",
+ "title": "Last Sound - Stalker / Muffler choices",
+ "seed": 1216,
+ "rate": 48000,
+ "level": {
+  "mode": "match",
+  "ceiling_dbtp": -1.0,
+  "target_lufs": -18.577887346404328,
+  "limited_by": "stk_hurt_b_03",
+  "held": false,
+  "next": {
+   "sound": "stk_hurt_b",
+   "rise_db": 4.45,
+   "then": "stk_die_b_02"
+  }
+ },
+ "flows": [],
+ "sounds": [
+  {
+   "id": "muf_call_a",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -10.0,
+   "notes": "A (now in the game): Groan with a closed mouth: a wild animal's roar slowed and muffled, a horse's breath under it.",
+   "vary": {
+    "pitch_cents": 120.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_call_a_01.wav",
+     "seed": 4945465702504508138,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -10.258988322553233,
+     "loudness_before_lufs": -18.318899023851095,
+     "true_peak_before_dbtp": -7.496307661580098,
+     "limited_db": 0.0,
+     "frames": 76900,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -8.0,
+       "peak_s": 0.339
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -21.4,
+       "peak_s": 0.893
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -700,
+         "offset": 1.589
+        },
+        "start": 0.0,
+        "length": 1.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1100,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.25,
+          1,
+          "cos"
+         ],
+         [
+          1.2,
+          0.8
+         ],
+         [
+          1.6,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -500,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 1.5,
+        "gain_db": -9,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          1.38,
+          1
+         ],
+         [
+          1.5,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_call_a_02.wav",
+     "seed": 10652528479388200873,
+     "drawn": {
+      "pitch_cents": 83.15778506394656,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -10.787869167242846,
+     "loudness_before_lufs": -17.790018179161482,
+     "true_peak_before_dbtp": -6.045918116671503,
+     "limited_db": 0.0,
+     "frames": 76758,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -6.5,
+       "peak_s": 0.265
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -16.9,
+       "peak_s": 0.658
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -616.8422149360534,
+         "offset": 0.419
+        },
+        "start": 0.0,
+        "length": 1.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1100.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.25,
+          1.0,
+          "cos"
+         ],
+         [
+          1.2,
+          0.8
+         ],
+         [
+          1.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -416.84221493605344,
+         "offset": 1.5
+        },
+        "start": 0.0,
+        "length": 1.5,
+        "gain_db": -9,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          1.38,
+          1.0
+         ],
+         [
+          1.5,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_call_a_03.wav",
+     "seed": 8860352176522825996,
+     "drawn": {
+      "pitch_cents": -16.030874205114706,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -6.354220883254698,
+     "loudness_before_lufs": -22.22366646314963,
+     "true_peak_before_dbtp": -10.028692293189675,
+     "limited_db": 0.0,
+     "frames": 76993,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53760",
+       "peak_db": -10.7,
+       "peak_s": 1.233
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -21.3,
+       "peak_s": 0.902
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53760",
+         "cents": -716.0308742051147,
+         "offset": 1.0
+        },
+        "start": 0.0,
+        "length": 1.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1100.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.25,
+          1.0,
+          "cos"
+         ],
+         [
+          1.2,
+          0.8
+         ],
+         [
+          1.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -516.0308742051147,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 1.5,
+        "gain_db": -9,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          1.38,
+          1.0
+         ],
+         [
+          1.5,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53760"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_call_a_04.wav",
+     "seed": 18396475326878472921,
+     "drawn": {
+      "pitch_cents": -33.782544464901164,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -10.440487659881388,
+     "loudness_before_lufs": -18.13739968652294,
+     "true_peak_before_dbtp": -7.2985394719813215,
+     "limited_db": 0.0,
+     "frames": 76915,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -8.0,
+       "peak_s": 0.346
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -16.7,
+       "peak_s": 0.704
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -733.7825444649012,
+         "offset": 1.589
+        },
+        "start": 0.0,
+        "length": 1.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1100.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.25,
+          1.0,
+          "cos"
+         ],
+         [
+          1.2,
+          0.8
+         ],
+         [
+          1.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -533.7825444649012,
+         "offset": 1.5
+        },
+        "start": 0.0,
+        "length": 1.5,
+        "gain_db": -9,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          1.38,
+          1.0
+         ],
+         [
+          1.5,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53759"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/275388",
+    "fsd50k-dev/53759",
+    "fsd50k-dev/53760"
+   ]
+  },
+  {
+   "id": "muf_call_b",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -10.0,
+   "notes": "B heavier: the roar -11 st and slower (2 s), with a sub groan under it.",
+   "vary": {
+    "pitch_cents": 100.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_call_b_01.wav",
+     "seed": 15539407330018746826,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.401104345177686,
+     "loudness_before_lufs": -14.176783001226642,
+     "true_peak_before_dbtp": -2.9752949285624504,
+     "limited_db": 0.0,
+     "frames": 96144,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -8.1,
+       "peak_s": 0.427
+      },
+      {
+       "source": "osc",
+       "peak_db": -8.0,
+       "peak_s": 0.503
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -1100,
+         "offset": 1.589
+        },
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.4,
+          1,
+          "cos"
+         ],
+         [
+          1.5,
+          0.8
+         ],
+         [
+          2.0,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0,
+          41
+         ],
+         [
+          1.0,
+          46,
+          "exp"
+         ],
+         [
+          2.0,
+          38,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": -8,
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.5,
+          1,
+          "cos"
+         ],
+         [
+          2.0,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_call_b_02.wav",
+     "seed": 14837308556902745460,
+     "drawn": {
+      "pitch_cents": -66.52041334614208,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.073963768436244,
+     "loudness_before_lufs": -14.503923577968084,
+     "true_peak_before_dbtp": -2.1329593238606877,
+     "limited_db": 0.0,
+     "frames": 96197,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -7.4,
+       "peak_s": 0.364
+      },
+      {
+       "source": "osc",
+       "peak_db": -8.0,
+       "peak_s": 0.511
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -1166.520413346142,
+         "offset": 0.419
+        },
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          1.0,
+          "cos"
+         ],
+         [
+          1.5,
+          0.8
+         ],
+         [
+          2.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          39.45451025854757
+         ],
+         [
+          1.0,
+          44.26603589983387,
+          "exp"
+         ],
+         [
+          2.0,
+          36.5675948737758,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": -8,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          1.0,
+          "cos"
+         ],
+         [
+          2.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_call_b_03.wav",
+     "seed": 10555999153839833634,
+     "drawn": {
+      "pitch_cents": -15.045017239198021,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -12.989779524631908,
+     "loudness_before_lufs": -15.58810782177242,
+     "true_peak_before_dbtp": -5.164797445356095,
+     "limited_db": 0.0,
+     "frames": 96168,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53760",
+       "peak_db": -10.9,
+       "peak_s": 1.429
+      },
+      {
+       "source": "osc",
+       "peak_db": -8.0,
+       "peak_s": 0.508
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53760",
+         "cents": -1115.045017239198,
+         "offset": 1.0
+        },
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          1.0,
+          "cos"
+         ],
+         [
+          1.5,
+          0.8
+         ],
+         [
+          2.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          40.64523967499446
+         ],
+         [
+          1.0,
+          45.60197622072549,
+          "exp"
+         ],
+         [
+          2.0,
+          37.67119774755584,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": -8,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          1.0,
+          "cos"
+         ],
+         [
+          2.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/53760"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_call_b_04.wav",
+     "seed": 5293909134119333920,
+     "drawn": {
+      "pitch_cents": 91.29830352951484,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.767053578354794,
+     "loudness_before_lufs": -13.810833768049534,
+     "true_peak_before_dbtp": -2.418805690730696,
+     "limited_db": 0.0,
+     "frames": 95485,
+     "layers": [
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -8.2,
+       "peak_s": 0.405
+      },
+      {
+       "source": "osc",
+       "peak_db": -8.0,
+       "peak_s": 0.5
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -1008.7016964704851,
+         "offset": 1.589
+        },
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.4,
+          1.0,
+          "cos"
+         ],
+         [
+          1.5,
+          0.8
+         ],
+         [
+          2.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          43.22020242970247
+         ],
+         [
+          1.0,
+          48.490958823568626,
+          "exp"
+         ],
+         [
+          2.0,
+          40.057748593382776,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 2.0,
+        "gain_db": -8,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.5,
+          1.0,
+          "cos"
+         ],
+         [
+          2.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/53759"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/53759",
+    "fsd50k-dev/53760"
+   ]
+  },
+  {
+   "id": "muf_call_c",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -10.0,
+   "notes": "C scarier: a breath sucked in backwards, then the roar opens (-4 st, brighter).",
+   "vary": {
+    "pitch_cents": 100.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_call_c_01.wav",
+     "seed": 4603792299365866839,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -9.90998119142499,
+     "loudness_before_lufs": -18.667906154979338,
+     "true_peak_before_dbtp": -7.740647423726173,
+     "limited_db": 0.0,
+     "frames": 94081,
+     "layers": [
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -56.2,
+       "peak_s": 0.559
+      },
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -8.3,
+       "peak_s": 0.835
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -500,
+         "reverse": true,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.55,
+          1,
+          "cos"
+         ],
+         [
+          0.6,
+          0
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -400,
+         "offset": 1.589
+        },
+        "start": 0.55,
+        "length": 1.5,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.05,
+          1
+         ],
+         [
+          1.0,
+          0.8
+         ],
+         [
+          1.5,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_call_c_02.wav",
+     "seed": 3060391403224096860,
+     "drawn": {
+      "pitch_cents": 16.574596275203636,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -10.890946883559543,
+     "loudness_before_lufs": -17.686940462844785,
+     "true_peak_before_dbtp": -5.823088227859902,
+     "limited_db": 0.0,
+     "frames": 98508,
+     "layers": [
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -12.3,
+       "peak_s": 0.398
+      },
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -6.2,
+       "peak_s": 0.704
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -483.42540372479635,
+         "reverse": true,
+         "offset": 1.5
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.55,
+          1.0,
+          "cos"
+         ],
+         [
+          0.6,
+          0.0
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -383.42540372479635,
+         "offset": 0.419
+        },
+        "start": 0.55,
+        "length": 1.5,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          1.0
+         ],
+         [
+          1.0,
+          0.8
+         ],
+         [
+          1.5,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_call_c_03.wav",
+     "seed": 17726110543304915339,
+     "drawn": {
+      "pitch_cents": 24.15267006409629,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -8.58739292469187,
+     "loudness_before_lufs": -19.99049442171246,
+     "true_peak_before_dbtp": -7.1357991564398535,
+     "limited_db": 0.0,
+     "frames": 98591,
+     "layers": [
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -55.6,
+       "peak_s": 0.551
+      },
+      {
+       "source": "fsd50k-dev/53760",
+       "peak_db": -8.1,
+       "peak_s": 0.636
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -475.8473299359037,
+         "reverse": true,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.55,
+          1.0,
+          "cos"
+         ],
+         [
+          0.6,
+          0.0
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53760",
+         "cents": -375.8473299359037,
+         "offset": 1.0
+        },
+        "start": 0.55,
+        "length": 1.5,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          1.0
+         ],
+         [
+          1.0,
+          0.8
+         ],
+         [
+          1.5,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53760"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_call_c_04.wav",
+     "seed": 2568631126463528154,
+     "drawn": {
+      "pitch_cents": 46.56811400887408,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -9.908514113601473,
+     "loudness_before_lufs": -18.669373232802855,
+     "true_peak_before_dbtp": -7.730777088816922,
+     "limited_db": 0.0,
+     "frames": 92320,
+     "layers": [
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -12.5,
+       "peak_s": 0.391
+      },
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -8.3,
+       "peak_s": 0.827
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -453.4318859911259,
+         "reverse": true,
+         "offset": 1.5
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.55,
+          1.0,
+          "cos"
+         ],
+         [
+          0.6,
+          0.0
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -353.4318859911259,
+         "offset": 1.589
+        },
+        "start": 0.55,
+        "length": 1.5,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.05,
+          1.0
+         ],
+         [
+          1.0,
+          0.8
+         ],
+         [
+          1.5,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/53759"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/275388",
+    "fsd50k-dev/53759",
+    "fsd50k-dev/53760"
+   ]
+  },
+  {
+   "id": "muf_die_a",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -7.0,
+   "notes": "A (now in the game): Collapse: a deep roar slowed to a long sag, a growl dying under it.",
+   "vary": {
+    "pitch_cents": 80.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_die_a_01.wav",
+     "seed": 18061612014666026648,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -8.149913852279571,
+     "loudness_before_lufs": -17.427973494124757,
+     "true_peak_before_dbtp": -5.779098422953492,
+     "limited_db": 0.0,
+     "frames": 62112,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.4,
+       "peak_s": 0.286
+      },
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -15.6,
+       "peak_s": 0.213
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -900,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.4,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1000,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.7999999999999999,
+          1
+         ],
+         [
+          1.4,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -1400,
+         "offset": 0.05
+        },
+        "start": 0.1,
+        "length": 1.0,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.4,
+          1
+         ],
+         [
+          1.0,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731",
+      "fsd50k-dev/372535"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_die_a_02.wav",
+     "seed": 17469114428916954997,
+     "drawn": {
+      "pitch_cents": 36.424580224703845,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.965810666787153,
+     "loudness_before_lufs": -17.612076679617175,
+     "true_peak_before_dbtp": -5.455353593648619,
+     "limited_db": 0.0,
+     "frames": 60832,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.4,
+       "peak_s": 0.28
+      },
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -13.4,
+       "peak_s": 0.33
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -863.5754197752962,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.4,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.7999999999999999,
+          1.0
+         ],
+         [
+          1.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -1363.5754197752963,
+         "offset": 1.192
+        },
+        "start": 0.1,
+        "length": 1.0,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.4,
+          1.0
+         ],
+         [
+          1.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731",
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_die_a_03.wav",
+     "seed": 11648979101352900404,
+     "drawn": {
+      "pitch_cents": 1.0857293249278221,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.53393318611095,
+     "loudness_before_lufs": -18.043954160293378,
+     "true_peak_before_dbtp": -6.036968013854271,
+     "limited_db": 0.0,
+     "frames": 62076,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.4,
+       "peak_s": 0.285
+      },
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -18.5,
+       "peak_s": 0.44
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -898.9142706750722,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.4,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.7999999999999999,
+          1.0
+         ],
+         [
+          1.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -1398.9142706750722,
+         "offset": 0.868
+        },
+        "start": 0.1,
+        "length": 1.0,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.4,
+          1.0
+         ],
+         [
+          1.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731",
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_die_a_04.wav",
+     "seed": 12016740985045471326,
+     "drawn": {
+      "pitch_cents": -2.7514963160646744,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.924693155114429,
+     "loudness_before_lufs": -17.6531941912899,
+     "true_peak_before_dbtp": -6.01896071567994,
+     "limited_db": 0.0,
+     "frames": 62211,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.4,
+       "peak_s": 0.286
+      },
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -19.3,
+       "peak_s": 0.47
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -902.7514963160647,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.4,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.7999999999999999,
+          1.0
+         ],
+         [
+          1.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -1402.7514963160647,
+         "offset": 2.18
+        },
+        "start": 0.1,
+        "length": 1.0,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.4,
+          1.0
+         ],
+         [
+          1.0,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731",
+      "fsd50k-dev/372535"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/345731",
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536"
+   ]
+  },
+  {
+   "id": "muf_die_b",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -7.0,
+   "notes": "B heavier: a long sinking roar and the sub falling with it.",
+   "vary": {
+    "pitch_cents": 80.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_die_b_01.wav",
+     "seed": 8680862616009910051,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.61411704308247,
+     "loudness_before_lufs": -11.963770303321859,
+     "true_peak_before_dbtp": -0.8002626925480076,
+     "limited_db": 0.0,
+     "frames": 82835,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.5,
+       "peak_s": 0.381
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.0,
+       "peak_s": 0.875
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -1400,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.8,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          1.0,
+          1
+         ],
+         [
+          1.8,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0,
+          55
+         ],
+         [
+          1.6,
+          28,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 1.7,
+        "gain_db": -6,
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.8999999999999999,
+          1
+         ],
+         [
+          1.7,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_die_b_02.wav",
+     "seed": 15921120859140781736,
+     "drawn": {
+      "pitch_cents": -44.83409698644117,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.557563611541655,
+     "loudness_before_lufs": -12.020323734862673,
+     "true_peak_before_dbtp": -0.5296265683287088,
+     "limited_db": 0.0,
+     "frames": 83309,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.5,
+       "peak_s": 0.391
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.0,
+       "peak_s": 0.129
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -1444.8340969864412,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.8,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.8,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          53.593939641796936
+         ],
+         [
+          1.6,
+          27.28418745400571,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 1.7,
+        "gain_db": -6,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.8999999999999999,
+          1.0
+         ],
+         [
+          1.7,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_die_b_03.wav",
+     "seed": 16206276996859195645,
+     "drawn": {
+      "pitch_cents": 29.551157017210272,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.628058912743233,
+     "loudness_before_lufs": -11.949828433661095,
+     "true_peak_before_dbtp": -1.0087743283088255,
+     "limited_db": 0.0,
+     "frames": 82003,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.5,
+       "peak_s": 0.375
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.0,
+       "peak_s": 0.31
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -1370.4488429827898,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.8,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.8,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          55.94687629324595
+         ],
+         [
+          1.6,
+          28.48204611292521,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 1.7,
+        "gain_db": -6,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.8999999999999999,
+          1.0
+         ],
+         [
+          1.7,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_die_b_04.wav",
+     "seed": 15835928166393228204,
+     "drawn": {
+      "pitch_cents": -40.40207565587258,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.570039889847896,
+     "loudness_before_lufs": -12.007847456556432,
+     "true_peak_before_dbtp": -0.5444556266893729,
+     "limited_db": 0.0,
+     "frames": 83108,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.5,
+       "peak_s": 0.39
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.0,
+       "peak_s": 0.422
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -1440.4020756558725,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.8,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 700.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          1.0,
+          1.0
+         ],
+         [
+          1.8,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          53.73131782323492
+         ],
+         [
+          1.6,
+          27.35412543728323,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 1.7,
+        "gain_db": -6,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.8999999999999999,
+          1.0
+         ],
+         [
+          1.7,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/345731"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/345731"
+   ]
+  },
+  {
+   "id": "muf_die_c",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -7.0,
+   "notes": "C scarier: an open roar, then a long last breath.",
+   "vary": {
+    "pitch_cents": 80.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_die_c_01.wav",
+     "seed": 11287187393054714862,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.392290721776355,
+     "loudness_before_lufs": -18.185596624627973,
+     "true_peak_before_dbtp": -5.884659638371785,
+     "limited_db": 0.0,
+     "frames": 72148,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.1,
+       "peak_s": 0.24
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -17.4,
+       "peak_s": 0.885
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -600,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.7,
+          1
+         ],
+         [
+          1.2,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -700,
+         "offset": 0.0
+        },
+        "start": 0.3,
+        "length": 1.2,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1200,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.6,
+          1
+         ],
+         [
+          1.2,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/345731"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_die_c_02.wav",
+     "seed": 4581125350851349217,
+     "drawn": {
+      "pitch_cents": 20.77312045286794,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.754490123356419,
+     "loudness_before_lufs": -17.82339722304791,
+     "true_peak_before_dbtp": -5.883450330752156,
+     "limited_db": 0.0,
+     "frames": 71743,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.1,
+       "peak_s": 0.237
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -15.2,
+       "peak_s": 0.349
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -579.2268795471321,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.7,
+          1.0
+         ],
+         [
+          1.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -679.2268795471321,
+         "offset": 1.5
+        },
+        "start": 0.3,
+        "length": 1.2,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1200.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.6,
+          1.0
+         ],
+         [
+          1.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/345731"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_die_c_03.wav",
+     "seed": 17610772834384104089,
+     "drawn": {
+      "pitch_cents": 28.65470820305342,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.389245345618772,
+     "loudness_before_lufs": -18.188642000785556,
+     "true_peak_before_dbtp": -5.8825108566797475,
+     "limited_db": 0.0,
+     "frames": 72147,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.1,
+       "peak_s": 0.236
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -17.5,
+       "peak_s": 0.875
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -571.3452917969465,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.7,
+          1.0
+         ],
+         [
+          1.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -671.3452917969465,
+         "offset": 0.0
+        },
+        "start": 0.3,
+        "length": 1.2,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1200.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.6,
+          1.0
+         ],
+         [
+          1.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/345731"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_die_c_04.wav",
+     "seed": 3145762557036981668,
+     "drawn": {
+      "pitch_cents": -12.577071596367446,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.685394080097453,
+     "loudness_before_lufs": -17.892493266306875,
+     "true_peak_before_dbtp": -5.8855777638088504,
+     "limited_db": 0.0,
+     "frames": 71880,
+     "layers": [
+      {
+       "source": "fsd50k-dev/345731",
+       "peak_db": -6.1,
+       "peak_s": 0.242
+      },
+      {
+       "source": "fsd50k-dev/275388",
+       "peak_db": -15.2,
+       "peak_s": 0.35
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "345731",
+         "cents": -612.5770715963674,
+         "offset": 0.971
+        },
+        "start": 0.0,
+        "length": 1.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.7,
+          1.0
+         ],
+         [
+          1.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "275388",
+         "cents": -712.5770715963674,
+         "offset": 1.5
+        },
+        "start": 0.3,
+        "length": 1.2,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1200.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.6,
+          1.0
+         ],
+         [
+          1.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/275388",
+      "fsd50k-dev/345731"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/275388",
+    "fsd50k-dev/345731"
+   ]
+  },
+  {
+   "id": "muf_hurt_a",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -6.0,
+   "notes": "A (now in the game): Giant felt cocoon hurt: a dog's growl 10 semitones down, heard through felt, chest thump under it.",
+   "vary": {
+    "pitch_cents": 100.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_hurt_a_01.wav",
+     "seed": 5990942722599719641,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.24913994152376,
+     "loudness_before_lufs": -10.328747404880568,
+     "true_peak_before_dbtp": -1.5177178335127304,
+     "limited_db": 0.0,
+     "frames": 28984,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -8.8,
+       "peak_s": 0.051
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.1,
+       "peak_s": 0.005
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -1000,
+         "offset": 0.05
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 900,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.48,
+          1
+         ],
+         [
+          0.6,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0,
+          70
+         ],
+         [
+          0.3,
+          48,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.32,
+        "gain_db": -6,
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.32,
+          0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 200,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_hurt_a_02.wav",
+     "seed": 13035787761113943805,
+     "drawn": {
+      "pitch_cents": 9.765773594438354,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.38455163727546,
+     "loudness_before_lufs": -10.193335709128869,
+     "true_peak_before_dbtp": -1.2460874765842498,
+     "limited_db": 0.0,
+     "frames": 28999,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -6.7,
+       "peak_s": 0.185
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.1,
+       "peak_s": 0.005
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -990.2342264055617,
+         "offset": 1.192
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 900.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.48,
+          1.0
+         ],
+         [
+          0.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          70.39598104298422
+         ],
+         [
+          0.3,
+          48.27152985804632,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.32,
+        "gain_db": -6,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.32,
+          0.0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 200.0,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_hurt_a_03.wav",
+     "seed": 10996375763624332603,
+     "drawn": {
+      "pitch_cents": -16.86048420674071,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.64150167586351,
+     "loudness_before_lufs": -10.936385670540817,
+     "true_peak_before_dbtp": -2.6173258117618667,
+     "limited_db": 0.0,
+     "frames": 29200,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -10.9,
+       "peak_s": 0.094
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.1,
+       "peak_s": 0.005
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -1016.8604842067407,
+         "offset": 0.868
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 900.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.48,
+          1.0
+         ],
+         [
+          0.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          69.32157910168111
+         ],
+         [
+          0.3,
+          47.53479709829561,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.32,
+        "gain_db": -6,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.32,
+          0.0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 200.0,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_hurt_a_04.wav",
+     "seed": 14712173282559296338,
+     "drawn": {
+      "pitch_cents": 56.648622261637115,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.104518582475375,
+     "loudness_before_lufs": -10.473368763928953,
+     "true_peak_before_dbtp": -2.0709111429236597,
+     "limited_db": 0.0,
+     "frames": 28976,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -12.6,
+       "peak_s": 0.015
+      },
+      {
+       "source": "osc",
+       "peak_db": -6.2,
+       "peak_s": 0.005
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -943.3513777383629,
+         "offset": 2.18
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 900.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.48,
+          1.0
+         ],
+         [
+          0.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          72.3283934617986
+         ],
+         [
+          0.3,
+          49.59661265951904,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.32,
+        "gain_db": -6,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.32,
+          0.0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 200.0,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536"
+   ]
+  },
+  {
+   "id": "muf_hurt_b",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -5.0,
+   "notes": "B heavier: growl -16 st, darker felt (600 Hz), a big sub thump.",
+   "vary": {
+    "pitch_cents": 80.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_hurt_b_01.wav",
+     "seed": 7234223060464339182,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -16.249618161955006,
+     "loudness_before_lufs": -7.32826918444932,
+     "true_peak_before_dbtp": 0.1839468687156801,
+     "limited_db": 0.0,
+     "frames": 36462,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -8.9,
+       "peak_s": 0.072
+      },
+      {
+       "source": "osc",
+       "peak_db": -2.2,
+       "peak_s": 0.006
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -1600,
+         "offset": 0.05
+        },
+        "start": 0.0,
+        "length": 0.75,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.63,
+          1
+         ],
+         [
+          0.75,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0,
+          60
+         ],
+         [
+          0.4,
+          38,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": -2,
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.42,
+          0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 160,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.5,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_hurt_b_02.wav",
+     "seed": 13450702027231354378,
+     "drawn": {
+      "pitch_cents": 52.88907403951416,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -16.313979826149787,
+     "loudness_before_lufs": -7.263907520254542,
+     "true_peak_before_dbtp": 0.19254759249273587,
+     "limited_db": 0.0,
+     "frames": 36192,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -6.8,
+       "peak_s": 0.256
+      },
+      {
+       "source": "osc",
+       "peak_db": -2.2,
+       "peak_s": 0.006
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -1547.110925960486,
+         "offset": 1.192
+        },
+        "start": 0.0,
+        "length": 0.75,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.63,
+          1.0
+         ],
+         [
+          0.75,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          61.86128188193024
+         ],
+         [
+          0.4,
+          39.17881185855582,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": -2,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.42,
+          0.0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 160.0,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.5,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_hurt_b_03.wav",
+     "seed": 11352024171259546778,
+     "drawn": {
+      "pitch_cents": -29.93275801940772,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -15.851255346651929,
+     "loudness_before_lufs": -7.726631999752399,
+     "true_peak_before_dbtp": 0.07275711763952292,
+     "limited_db": 0.0,
+     "frames": 37083,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -11.1,
+       "peak_s": 0.133
+      },
+      {
+       "source": "osc",
+       "peak_db": -2.2,
+       "peak_s": 0.006
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -1629.9327580194076,
+         "offset": 0.868
+        },
+        "start": 0.0,
+        "length": 0.75,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.63,
+          1.0
+         ],
+         [
+          0.75,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          58.971526351275486
+         ],
+         [
+          0.4,
+          37.348633355807806,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": -2,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.42,
+          0.0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 160.0,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.5,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_hurt_b_04.wav",
+     "seed": 18398744674394588114,
+     "drawn": {
+      "pitch_cents": 61.295800829612794,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -16.204815037045393,
+     "loudness_before_lufs": -7.373072309358934,
+     "true_peak_before_dbtp": 0.6106018795360252,
+     "limited_db": 0.0,
+     "frames": 36822,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -12.7,
+       "peak_s": 0.022
+      },
+      {
+       "source": "osc",
+       "peak_db": -2.2,
+       "peak_s": 0.006
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -1538.7041991703873,
+         "offset": 2.18
+        },
+        "start": 0.0,
+        "length": 0.75,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 600.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.63,
+          1.0
+         ],
+         [
+          0.75,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "sine"
+        },
+        "pitch": [
+         [
+          0.0,
+          62.1624055826265
+         ],
+         [
+          0.4,
+          39.36952353566345,
+          "exp"
+         ]
+        ],
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": -2,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.42,
+          0.0,
+          "db"
+         ]
+        ],
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 160.0,
+         "q": 0.707
+        }
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.5,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536"
+   ]
+  },
+  {
+   "id": "muf_hurt_c",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -6.0,
+   "notes": "C scarier: less felt (2.2 kHz), growl -7 st with a roar inside it.",
+   "vary": {
+    "pitch_cents": 100.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/muf_hurt_c_01.wav",
+     "seed": 10305152727725642358,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -11.413673655015753,
+     "loudness_before_lufs": -13.164213691388575,
+     "true_peak_before_dbtp": -3.2742169671585026,
+     "limited_db": 0.0,
+     "frames": 29012,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -6.9,
+       "peak_s": 0.467
+      },
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -15.0,
+       "peak_s": 0.215
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -700,
+         "offset": 0.05
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2200,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.48,
+          1
+         ],
+         [
+          0.6,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -500,
+         "offset": 1.589
+        },
+        "start": 0.0,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2000,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.28,
+          1
+         ],
+         [
+          0.4,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.45,
+        "mix": 0.4
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535",
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/muf_hurt_c_02.wav",
+     "seed": 4563569379952124545,
+     "drawn": {
+      "pitch_cents": 55.659114610417525,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -12.908840082571919,
+     "loudness_before_lufs": -11.66904726383241,
+     "true_peak_before_dbtp": -2.1749975449593606,
+     "limited_db": 0.0,
+     "frames": 29000,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -6.2,
+       "peak_s": 0.152
+      },
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -12.1,
+       "peak_s": 0.159
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -644.3408853895825,
+         "offset": 1.192
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2200.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.48,
+          1.0
+         ],
+         [
+          0.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -444.34088538958247,
+         "offset": 0.419
+        },
+        "start": 0.0,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.28,
+          1.0
+         ],
+         [
+          0.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.45,
+        "mix": 0.4
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536",
+      "fsd50k-dev/53759"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/muf_hurt_c_03.wav",
+     "seed": 13703000752127630847,
+     "drawn": {
+      "pitch_cents": 93.34774207698786,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -8.186268202060766,
+     "loudness_before_lufs": -16.39161914434356,
+     "true_peak_before_dbtp": -4.455052862344009,
+     "limited_db": 0.0,
+     "frames": 29085,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -9.1,
+       "peak_s": 0.074
+      },
+      {
+       "source": "fsd50k-dev/53760",
+       "peak_db": -13.8,
+       "peak_s": 0.044
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -606.6522579230121,
+         "offset": 0.868
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2200.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.48,
+          1.0
+         ],
+         [
+          0.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53760",
+         "cents": -406.65225792301214,
+         "offset": 1.0
+        },
+        "start": 0.0,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.28,
+          1.0
+         ],
+         [
+          0.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.45,
+        "mix": 0.4
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536",
+      "fsd50k-dev/53760"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/muf_hurt_c_04.wav",
+     "seed": 11640345871770169710,
+     "drawn": {
+      "pitch_cents": 38.502593473184874,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -10.124374000746633,
+     "loudness_before_lufs": -14.453513345657695,
+     "true_peak_before_dbtp": -4.48985251639736,
+     "limited_db": 0.0,
+     "frames": 29002,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -11.6,
+       "peak_s": 0.013
+      },
+      {
+       "source": "fsd50k-dev/53759",
+       "peak_db": -15.0,
+       "peak_s": 0.21
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": -661.4974065268151,
+         "offset": 2.18
+        },
+        "start": 0.0,
+        "length": 0.6,
+        "gain_db": 0,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2200.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.48,
+          1.0
+         ],
+         [
+          0.6,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "53759",
+         "cents": -461.4974065268151,
+         "offset": 1.589
+        },
+        "start": 0.0,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.28,
+          1.0
+         ],
+         [
+          0.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.45,
+        "mix": 0.4
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535",
+      "fsd50k-dev/53759"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536",
+    "fsd50k-dev/53759",
+    "fsd50k-dev/53760"
+   ]
+  },
+  {
+   "id": "stk_call_a",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -13.0,
+   "notes": "A (now in the game): Idle chitter: a wet mouth (chewing) and a snort, with a stolen G4 warbling inside it.",
+   "vary": {
+    "pitch_cents": 200.0,
+    "time_pct": 10.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_call_a_01.wav",
+     "seed": 9576041947786690950,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -4.999414486432425,
+     "loudness_before_lufs": -26.578472859971903,
+     "true_peak_before_dbtp": -14.506408783698586,
+     "limited_db": 0.0,
+     "frames": 24105,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -14.5,
+       "peak_s": 0.142
+      },
+      {
+       "source": "fsd50k-dev/233183",
+       "peak_db": -16.7,
+       "peak_s": 0.32
+      },
+      {
+       "source": "osc",
+       "peak_db": -20.1,
+       "peak_s": 0.2
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -300,
+         "offset": 2.397
+        },
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1800,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.3,
+          1
+         ],
+         [
+          0.42,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233183",
+         "cents": 400,
+         "offset": 0.0
+        },
+        "start": 0.05,
+        "length": 0.45,
+        "gain_db": -5,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.33,
+          1
+         ],
+         [
+          0.45,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "triangle"
+        },
+        "pitch": 392,
+        "start": 0.1,
+        "length": 0.36,
+        "gain_db": -20,
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.1,
+          1
+         ],
+         [
+          0.36,
+          0
+         ]
+        ],
+        "vibrato": {
+         "rate_hz": 9,
+         "depth_cents": 70
+        }
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233183",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_call_a_02.wav",
+     "seed": 16156096785065920124,
+     "drawn": {
+      "pitch_cents": 19.50404898538265,
+      "time_pct": -8.083723892865464,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -4.1399680587895915,
+     "loudness_before_lufs": -27.437919287614736,
+     "true_peak_before_dbtp": -11.25399661438082,
+     "limited_db": 0.0,
+     "frames": 21771,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -16.8,
+       "peak_s": 0.232
+      },
+      {
+       "source": "fsd50k-dev/233181",
+       "peak_db": -10.8,
+       "peak_s": 0.049
+      },
+      {
+       "source": "osc",
+       "peak_db": -20.1,
+       "peak_s": 0.184
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -280.49595101461733,
+         "offset": 2.908
+        },
+        "start": 0.0,
+        "length": 0.38604835964996503,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1800.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.002757488283214036,
+          1.0
+         ],
+         [
+          0.27574882832140357,
+          1.0
+         ],
+         [
+          0.38604835964996503,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233181",
+         "cents": 419.50404898538267,
+         "offset": 0.3
+        },
+        "start": 0.04595813805356727,
+        "length": 0.4136232424821054,
+        "gain_db": -5,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.002757488283214036,
+          1.0
+         ],
+         [
+          0.30332371115354395,
+          1.0
+         ],
+         [
+          0.4136232424821054,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "triangle"
+        },
+        "pitch": 396.4412348022027,
+        "start": 0.09191627610713454,
+        "length": 0.3308985939856843,
+        "gain_db": -20,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.09191627610713454,
+          1.0
+         ],
+         [
+          0.3308985939856843,
+          0.0
+         ]
+        ],
+        "vibrato": {
+         "rate_hz": 9,
+         "depth_cents": 70
+        }
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233181",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_call_a_03.wav",
+     "seed": 4554885310765668624,
+     "drawn": {
+      "pitch_cents": -61.13583510313578,
+      "time_pct": 4.581796995192704,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -5.308542149254478,
+     "loudness_before_lufs": -26.26934519714985,
+     "true_peak_before_dbtp": -13.944391618530078,
+     "limited_db": 0.0,
+     "frames": 25155,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -16.0,
+       "peak_s": 0.201
+      },
+      {
+       "source": "fsd50k-dev/233183",
+       "peak_db": -16.7,
+       "peak_s": 0.332
+      },
+      {
+       "source": "osc",
+       "peak_db": -20.1,
+       "peak_s": 0.21
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -361.1358351031358,
+         "offset": 1.016
+        },
+        "start": 0.0,
+        "length": 0.4392435473798093,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1800.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003137453909855781,
+          1.0
+         ],
+         [
+          0.3137453909855781,
+          1.0
+         ],
+         [
+          0.4392435473798093,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233183",
+         "cents": 338.8641648968642,
+         "offset": 0.0
+        },
+        "start": 0.052290898497596355,
+        "length": 0.47061808647836717,
+        "gain_db": -5,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003137453909855781,
+          1.0
+         ],
+         [
+          0.34511993008413594,
+          1.0
+         ],
+         [
+          0.47061808647836717,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "triangle"
+        },
+        "pitch": 378.39869811778715,
+        "start": 0.10458179699519271,
+        "length": 0.3764944691826937,
+        "gain_db": -20,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.10458179699519271,
+          1.0
+         ],
+         [
+          0.3764944691826937,
+          0.0
+         ]
+        ],
+        "vibrato": {
+         "rate_hz": 9,
+         "depth_cents": 70
+        }
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233183",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_call_a_04.wav",
+     "seed": 4917982996276692880,
+     "drawn": {
+      "pitch_cents": 54.52476082769593,
+      "time_pct": 6.691076641276834,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -4.381284806206281,
+     "loudness_before_lufs": -27.196602540198047,
+     "true_peak_before_dbtp": -11.733318237695729,
+     "limited_db": 0.0,
+     "frames": 25351,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -21.2,
+       "peak_s": 0.006
+      },
+      {
+       "source": "fsd50k-dev/233181",
+       "peak_db": -11.2,
+       "peak_s": 0.056
+      },
+      {
+       "source": "osc",
+       "peak_db": -20.1,
+       "peak_s": 0.214
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -245.47523917230407,
+         "offset": 0.484
+        },
+        "start": 0.0,
+        "length": 0.4481025218933627,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1800.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003200732299238305,
+          1.0
+         ],
+         [
+          0.3200732299238305,
+          1.0
+         ],
+         [
+          0.4481025218933627,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233181",
+         "cents": 454.5247608276959,
+         "offset": 0.3
+        },
+        "start": 0.05334553832063842,
+        "length": 0.48010984488574576,
+        "gain_db": -5,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003200732299238305,
+          1.0
+         ],
+         [
+          0.3520805529162136,
+          1.0
+         ],
+         [
+          0.48010984488574576,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "osc",
+         "wave": "triangle"
+        },
+        "pitch": 404.54241006671526,
+        "start": 0.10669107664127685,
+        "length": 0.3840878759085966,
+        "gain_db": -20,
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.10669107664127685,
+          1.0
+         ],
+         [
+          0.3840878759085966,
+          0.0
+         ]
+        ],
+        "vibrato": {
+         "rate_hz": 9,
+         "depth_cents": 70
+        }
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233181",
+      "fsd50k-eval/370297"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/233181",
+    "fsd50k-dev/233183",
+    "fsd50k-eval/370297"
+   ]
+  },
+  {
+   "id": "stk_call_b",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -13.0,
+   "notes": "B insect: clicking chitter (chewing sped up, gated at 30 Hz) and a hiss.",
+   "vary": {
+    "pitch_cents": 200.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_call_b_01.wav",
+     "seed": 5660993509753780244,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 11.407600149884264,
+     "loudness_before_lufs": -42.98548749628859,
+     "true_peak_before_dbtp": -18.20235090390212,
+     "limited_db": 0.0,
+     "frames": 21760,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -17.4,
+       "peak_s": 0.106
+      },
+      {
+       "source": "fsd50k-dev/146961",
+       "peak_db": -28.0,
+       "peak_s": 0.318
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": 200,
+         "offset": 2.397
+        },
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 2200,
+         "q": 0.7
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.3,
+          1
+         ],
+         [
+          0.42,
+          0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 30,
+         "depth": 0.9
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146961",
+         "cents": 300,
+         "offset": 0.0
+        },
+        "start": 0.05,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.28,
+          1
+         ],
+         [
+          0.4,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146961",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_call_b_02.wav",
+     "seed": 6602220644714903578,
+     "drawn": {
+      "pitch_cents": -197.8700092027068,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 6.928660996860426,
+     "loudness_before_lufs": -38.506548343264754,
+     "true_peak_before_dbtp": -17.47215818304817,
+     "limited_db": 0.0,
+     "frames": 21807,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -17.3,
+       "peak_s": 0.197
+      },
+      {
+       "source": "fsd50k-dev/146962",
+       "peak_db": -28.0,
+       "peak_s": 0.355
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": 2.1299907972932033,
+         "offset": 2.908
+        },
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 2200.0,
+         "q": 0.7
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.3,
+          1.0
+         ],
+         [
+          0.42,
+          0.0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 30,
+         "depth": 0.9
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146962",
+         "cents": 102.1299907972932,
+         "offset": 0.0
+        },
+        "start": 0.05,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.28,
+          1.0
+         ],
+         [
+          0.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146962",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_call_b_03.wav",
+     "seed": 5811599230788018119,
+     "drawn": {
+      "pitch_cents": 176.70339847897333,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 8.885365596315975,
+     "loudness_before_lufs": -40.4632529427203,
+     "true_peak_before_dbtp": -17.09707008250635,
+     "limited_db": 0.0,
+     "frames": 21751,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -16.4,
+       "peak_s": 0.131
+      },
+      {
+       "source": "fsd50k-dev/146961",
+       "peak_db": -27.4,
+       "peak_s": 0.292
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": 376.7033984789733,
+         "offset": 1.016
+        },
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 2200.0,
+         "q": 0.7
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.3,
+          1.0
+         ],
+         [
+          0.42,
+          0.0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 30,
+         "depth": 0.9
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146961",
+         "cents": 476.7033984789733,
+         "offset": 0.0
+        },
+        "start": 0.05,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.28,
+          1.0
+         ],
+         [
+          0.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146961",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_call_b_04.wav",
+     "seed": 14803463107387142060,
+     "drawn": {
+      "pitch_cents": -189.43638644961794,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 7.163846294629405,
+     "loudness_before_lufs": -38.74173364103373,
+     "true_peak_before_dbtp": -23.025283319957744,
+     "limited_db": 0.0,
+     "frames": 21810,
+     "layers": [
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -22.4,
+       "peak_s": 0.005
+      },
+      {
+       "source": "fsd50k-dev/146962",
+       "peak_db": -27.9,
+       "peak_s": 0.353
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": 10.563613550382058,
+         "offset": 0.484
+        },
+        "start": 0.0,
+        "length": 0.42,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 2200.0,
+         "q": 0.7
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.3,
+          1.0
+         ],
+         [
+          0.42,
+          0.0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 30,
+         "depth": 0.9
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146962",
+         "cents": 110.56361355038206,
+         "offset": 0.0
+        },
+        "start": 0.05,
+        "length": 0.4,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.28,
+          1.0
+         ],
+         [
+          0.4,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146962",
+      "fsd50k-eval/370297"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/146961",
+    "fsd50k-dev/146962",
+    "fsd50k-eval/370297"
+   ]
+  },
+  {
+   "id": "stk_call_c",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -12.0,
+   "notes": "C meaner: a small growl (+5 st) with a wet mouth.",
+   "vary": {
+    "pitch_cents": 150.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_call_c_01.wav",
+     "seed": 6336009517933939487,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -6.6041722667666996,
+     "loudness_before_lufs": -23.97371507963763,
+     "true_peak_before_dbtp": -9.48664547183541,
+     "limited_db": 0.0,
+     "frames": 26579,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -9.5,
+       "peak_s": 0.038
+      },
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -20.9,
+       "peak_s": 0.239
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": 500,
+         "offset": 0.05
+        },
+        "start": 0.0,
+        "length": 0.55,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1200,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.43000000000000005,
+          1
+         ],
+         [
+          0.55,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -500,
+         "offset": 2.397
+        },
+        "start": 0.08,
+        "length": 0.35,
+        "gain_db": -6,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1500,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.22999999999999998,
+          1
+         ],
+         [
+          0.35,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_call_c_02.wav",
+     "seed": 1365769414014771744,
+     "drawn": {
+      "pitch_cents": 98.41116200572169,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -8.104633175899519,
+     "loudness_before_lufs": -22.47325417050481,
+     "true_peak_before_dbtp": -8.948000703334362,
+     "limited_db": 0.0,
+     "frames": 26464,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -8.7,
+       "peak_s": 0.074
+      },
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -24.4,
+       "peak_s": 0.329
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": 598.4111620057217,
+         "offset": 1.192
+        },
+        "start": 0.0,
+        "length": 0.55,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1200.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.43000000000000005,
+          1.0
+         ],
+         [
+          0.55,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -401.5888379942783,
+         "offset": 2.908
+        },
+        "start": 0.08,
+        "length": 0.35,
+        "gain_db": -6,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1500.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.22999999999999998,
+          1.0
+         ],
+         [
+          0.35,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_call_c_03.wav",
+     "seed": 12986819167324415268,
+     "drawn": {
+      "pitch_cents": -93.04247102278484,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -8.266336803393873,
+     "loudness_before_lufs": -22.311550543010455,
+     "true_peak_before_dbtp": -8.892832649742274,
+     "limited_db": 0.0,
+     "frames": 26577,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -8.9,
+       "peak_s": 0.339
+      },
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -22.0,
+       "peak_s": 0.31
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": 406.95752897721513,
+         "offset": 0.868
+        },
+        "start": 0.0,
+        "length": 0.55,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1200.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.43000000000000005,
+          1.0
+         ],
+         [
+          0.55,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -593.0424710227849,
+         "offset": 1.016
+        },
+        "start": 0.08,
+        "length": 0.35,
+        "gain_db": -6,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1500.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.22999999999999998,
+          1.0
+         ],
+         [
+          0.35,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372536",
+      "fsd50k-eval/370297"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_call_c_04.wav",
+     "seed": 10293547731890772459,
+     "drawn": {
+      "pitch_cents": 103.98004343552391,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -3.1773099545533974,
+     "loudness_before_lufs": -27.40057739185093,
+     "true_peak_before_dbtp": -13.970224406040021,
+     "limited_db": 0.0,
+     "frames": 26582,
+     "layers": [
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -14.3,
+       "peak_s": 0.092
+      },
+      {
+       "source": "fsd50k-eval/370297",
+       "peak_db": -28.0,
+       "peak_s": 0.087
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": 603.980043435524,
+         "offset": 2.18
+        },
+        "start": 0.0,
+        "length": 0.55,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1200.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.43000000000000005,
+          1.0
+         ],
+         [
+          0.55,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-eval",
+         "file": "370297",
+         "cents": -396.0199565644761,
+         "offset": 0.484
+        },
+        "start": 0.08,
+        "length": 0.35,
+        "gain_db": -6,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 1500.0,
+         "q": 0.8
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.22999999999999998,
+          1.0
+         ],
+         [
+          0.35,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/372535",
+      "fsd50k-eval/370297"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536",
+    "fsd50k-eval/370297"
+   ]
+  },
+  {
+   "id": "stk_die_a",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -12.0,
+   "notes": "A (now in the game): Death: the squeal cut short as the stolen notes spill out (enemy_burst plays over it).",
+   "vary": {
+    "pitch_cents": 150.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_die_a_01.wav",
+     "seed": 8694026212001075862,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0
+      ]
+     },
+     "gain_db": -5.928337349229409,
+     "loudness_before_lufs": -24.64954999717492,
+     "true_peak_before_dbtp": -13.334927990842772,
+     "limited_db": 0.0,
+     "frames": 12682,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -13.1,
+       "peak_s": 0.084
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 500,
+         "offset": 2.146
+        },
+        "start": 0.0,
+        "length": 0.26,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.11000000000000001,
+          1
+         ],
+         [
+          0.26,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233178"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_die_a_02.wav",
+     "seed": 15758236671764606104,
+     "drawn": {
+      "pitch_cents": 110.05997593775564,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0
+      ]
+     },
+     "gain_db": -0.7216468861869458,
+     "loudness_before_lufs": -29.856240460217382,
+     "true_peak_before_dbtp": -6.590858102462173,
+     "limited_db": 0.0,
+     "frames": 12440,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -5.7,
+       "peak_s": 0.004
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 610.0599759377557,
+         "offset": 1.18
+        },
+        "start": 0.0,
+        "length": 0.26,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.11000000000000001,
+          1.0
+         ],
+         [
+          0.26,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233176"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_die_a_03.wav",
+     "seed": 9797629122116169252,
+     "drawn": {
+      "pitch_cents": 98.77671300146422,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0
+      ]
+     },
+     "gain_db": -4.570175974852862,
+     "loudness_before_lufs": -26.007711371551466,
+     "true_peak_before_dbtp": -5.927636082507553,
+     "limited_db": 0.0,
+     "frames": 12667,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233177",
+       "peak_db": -5.1,
+       "peak_s": 0.051
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233177",
+         "cents": 598.7767130014643,
+         "offset": 0.154
+        },
+        "start": 0.0,
+        "length": 0.26,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.11000000000000001,
+          1.0
+         ],
+         [
+          0.26,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233177"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_die_a_04.wav",
+     "seed": 14325067480951371100,
+     "drawn": {
+      "pitch_cents": 65.25297075562537,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0
+      ]
+     },
+     "gain_db": -6.061959661371926,
+     "loudness_before_lufs": -24.515927685032402,
+     "true_peak_before_dbtp": -13.344455883240672,
+     "limited_db": 0.0,
+     "frames": 12677,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -13.2,
+       "peak_s": 0.081
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 565.2529707556254,
+         "offset": 2.146
+        },
+        "start": 0.0,
+        "length": 0.26,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 400.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.11000000000000001,
+          1.0
+         ],
+         [
+          0.26,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233178"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/233176",
+    "fsd50k-dev/233177",
+    "fsd50k-dev/233178"
+   ]
+  },
+  {
+   "id": "stk_die_b",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -12.0,
+   "notes": "B insect: a thin screech cut off, a last hiss.",
+   "vary": {
+    "pitch_cents": 150.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_die_b_01.wav",
+     "seed": 8231149466528118413,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -0.012825863295187645,
+     "loudness_before_lufs": -30.56506148310914,
+     "true_peak_before_dbtp": -18.78663747632616,
+     "limited_db": 0.0,
+     "frames": 12015,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -18.3,
+       "peak_s": 0.06
+      },
+      {
+       "source": "fsd50k-dev/146961",
+       "peak_db": -58.3,
+       "peak_s": 0.144
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 1000,
+         "offset": 2.146
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3500,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.06,
+          1
+         ],
+         [
+          0.2,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146961",
+         "cents": 0,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.25,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.15,
+          1
+         ],
+         [
+          0.25,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146961",
+      "fsd50k-dev/233178"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_die_b_02.wav",
+     "seed": 13110058503105294552,
+     "drawn": {
+      "pitch_cents": 126.63627349018259,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 3.403690290527013,
+     "loudness_before_lufs": -33.98157763693134,
+     "true_peak_before_dbtp": -8.73283655886053,
+     "limited_db": 0.0,
+     "frames": 12183,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -8.0,
+       "peak_s": 0.003
+      },
+      {
+       "source": "fsd50k-dev/146962",
+       "peak_db": -39.4,
+       "peak_s": 0.197
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 1126.6362734901827,
+         "offset": 1.18
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3500.0,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.06,
+          1.0
+         ],
+         [
+          0.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146962",
+         "cents": 126.63627349018259,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.25,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.15,
+          1.0
+         ],
+         [
+          0.25,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146962",
+      "fsd50k-dev/233176"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_die_b_03.wav",
+     "seed": 5056443038694812477,
+     "drawn": {
+      "pitch_cents": -110.1763550459648,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 0.560599588169552,
+     "loudness_before_lufs": -31.13848693457388,
+     "true_peak_before_dbtp": -8.67023122360308,
+     "limited_db": 0.0,
+     "frames": 11631,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233177",
+       "peak_db": -8.1,
+       "peak_s": 0.043
+      },
+      {
+       "source": "fsd50k-dev/146961",
+       "peak_db": -58.4,
+       "peak_s": 0.141
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233177",
+         "cents": 889.8236449540352,
+         "offset": 0.154
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3500.0,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.06,
+          1.0
+         ],
+         [
+          0.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146961",
+         "cents": -110.1763550459648,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.25,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.15,
+          1.0
+         ],
+         [
+          0.25,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146961",
+      "fsd50k-dev/233177"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_die_b_04.wav",
+     "seed": 10407222103598794352,
+     "drawn": {
+      "pitch_cents": 139.96713602186773,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -0.8485795165052821,
+     "loudness_before_lufs": -29.729307829899046,
+     "true_peak_before_dbtp": -18.128967958252957,
+     "limited_db": 0.0,
+     "frames": 12195,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -17.5,
+       "peak_s": 0.055
+      },
+      {
+       "source": "fsd50k-dev/146962",
+       "peak_db": -39.1,
+       "peak_s": 0.187
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 1139.9671360218676,
+         "offset": 2.146
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3500.0,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.06,
+          1.0
+         ],
+         [
+          0.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146962",
+         "cents": 139.96713602186773,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.25,
+        "gain_db": -6,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 3000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.15,
+          1.0
+         ],
+         [
+          0.25,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146962",
+      "fsd50k-dev/233178"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/146961",
+    "fsd50k-dev/146962",
+    "fsd50k-dev/233176",
+    "fsd50k-dev/233177",
+    "fsd50k-dev/233178"
+   ]
+  },
+  {
+   "id": "stk_die_c",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -11.0,
+   "notes": "C meaner: a lower squeal and a growl dying.",
+   "vary": {
+    "pitch_cents": 120.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_die_c_01.wav",
+     "seed": 13894737108588069038,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -16.86674446454794,
+     "loudness_before_lufs": -12.71114288185639,
+     "true_peak_before_dbtp": -3.9866641106051395,
+     "limited_db": 0.0,
+     "frames": 14604,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -13.1,
+       "peak_s": 0.1
+      },
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -15.0,
+       "peak_s": 0.028
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 200,
+         "offset": 2.146
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 300,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.12,
+          1
+         ],
+         [
+          0.3,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": 0,
+         "offset": 0.05
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.09999999999999998,
+          1
+         ],
+         [
+          0.3,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233178",
+      "fsd50k-dev/372535"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_die_c_02.wav",
+     "seed": 17566583968144059655,
+     "drawn": {
+      "pitch_cents": -47.543479331630046,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -14.323780467788916,
+     "loudness_before_lufs": -15.254106878615412,
+     "true_peak_before_dbtp": -2.677957172456596,
+     "limited_db": 0.0,
+     "frames": 14595,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -5.7,
+       "peak_s": 0.006
+      },
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -13.1,
+       "peak_s": 0.107
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 152.45652066836996,
+         "offset": 1.18
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 300.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.12,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -47.543479331630046,
+         "offset": 1.192
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.09999999999999998,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233176",
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_die_c_03.wav",
+     "seed": 11119986405892075865,
+     "drawn": {
+      "pitch_cents": -28.553067906026996,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.83872743018636,
+     "loudness_before_lufs": -15.739159916217968,
+     "true_peak_before_dbtp": -2.3631207520025845,
+     "limited_db": 0.0,
+     "frames": 14551,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233177",
+       "peak_db": -5.1,
+       "peak_s": 0.066
+      },
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -17.1,
+       "peak_s": 0.053
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233177",
+         "cents": 171.446932093973,
+         "offset": 0.154
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 300.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.12,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": -28.553067906026996,
+         "offset": 0.868
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.09999999999999998,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233177",
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_die_c_04.wav",
+     "seed": 11183097706438573741,
+     "drawn": {
+      "pitch_cents": 68.58185167724989,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -16.129805100557512,
+     "loudness_before_lufs": -13.448082245846818,
+     "true_peak_before_dbtp": -4.955850498656657,
+     "limited_db": 0.0,
+     "frames": 14598,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -13.0,
+       "peak_s": 0.096
+      },
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -18.8,
+       "peak_s": 0.009
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 268.5818516772499,
+         "offset": 2.146
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 300.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.12,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": 68.58185167724989,
+         "offset": 2.18
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -6,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 1500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.09999999999999998,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233178",
+      "fsd50k-dev/372535"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/233176",
+    "fsd50k-dev/233177",
+    "fsd50k-dev/233178",
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536"
+   ]
+  },
+  {
+   "id": "stk_hurt_a",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -8.0,
+   "notes": "A (now in the game): Small eyeless biter hurt: a pig's squeal pushed up 5 semitones, so it reads as small, with a hiss.",
+   "vary": {
+    "pitch_cents": 150.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_hurt_a_01.wav",
+     "seed": 9103476876511955907,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -6.470436881415257,
+     "loudness_before_lufs": -20.10745046498907,
+     "true_peak_before_dbtp": -3.6149265050412533,
+     "limited_db": 0.0,
+     "frames": 16491,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233177",
+       "peak_db": -5.3,
+       "peak_s": 0.054
+      },
+      {
+       "source": "fsd50k-dev/146963",
+       "peak_db": -67.6,
+       "peak_s": 0.057
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233177",
+         "cents": 500,
+         "offset": 0.154
+        },
+        "start": 0.0,
+        "length": 0.34,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 350,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.22000000000000003,
+          1
+         ],
+         [
+          0.34,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146963",
+         "cents": 300,
+         "offset": 1.309
+        },
+        "start": 0.0,
+        "length": 0.12,
+        "gain_db": -10,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2000,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.072,
+          1
+         ],
+         [
+          0.12,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146963",
+      "fsd50k-dev/233177"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_hurt_a_02.wav",
+     "seed": 3045106307474573654,
+     "drawn": {
+      "pitch_cents": -140.0945367665549,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.5791533685977726,
+     "loudness_before_lufs": -18.998733977806555,
+     "true_peak_before_dbtp": -3.826034742702475,
+     "limited_db": 0.0,
+     "frames": 16504,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -5.7,
+       "peak_s": 0.005
+      },
+      {
+       "source": "fsd50k-dev/146963",
+       "peak_db": -68.3,
+       "peak_s": 0.048
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 359.90546323344506,
+         "offset": 0.131
+        },
+        "start": 0.0,
+        "length": 0.34,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 350.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.22000000000000003,
+          1.0
+         ],
+         [
+          0.34,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146963",
+         "cents": 159.9054632334451,
+         "offset": 1.309
+        },
+        "start": 0.0,
+        "length": 0.12,
+        "gain_db": -10,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.072,
+          1.0
+         ],
+         [
+          0.12,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146963",
+      "fsd50k-dev/233176"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_hurt_a_03.wav",
+     "seed": 15896791275417408692,
+     "drawn": {
+      "pitch_cents": 50.55284636148178,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -2.202295870790323,
+     "loudness_before_lufs": -24.375591475614005,
+     "true_peak_before_dbtp": -3.8987026027774068,
+     "limited_db": 0.0,
+     "frames": 16457,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -5.9,
+       "peak_s": 0.004
+      },
+      {
+       "source": "fsd50k-dev/146963",
+       "peak_db": -67.5,
+       "peak_s": 0.056
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 550.5528463614818,
+         "offset": 1.18
+        },
+        "start": 0.0,
+        "length": 0.34,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 350.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.22000000000000003,
+          1.0
+         ],
+         [
+          0.34,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146963",
+         "cents": 350.5528463614818,
+         "offset": 1.309
+        },
+        "start": 0.0,
+        "length": 0.12,
+        "gain_db": -10,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.072,
+          1.0
+         ],
+         [
+          0.12,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146963",
+      "fsd50k-dev/233176"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_hurt_a_04.wav",
+     "seed": 8230440686465366436,
+     "drawn": {
+      "pitch_cents": -4.331597115098862,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -7.883651389257821,
+     "loudness_before_lufs": -18.694235957146507,
+     "true_peak_before_dbtp": -9.041722573522872,
+     "limited_db": 0.0,
+     "frames": 16523,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -14.1,
+       "peak_s": 0.087
+      },
+      {
+       "source": "fsd50k-dev/146963",
+       "peak_db": -67.5,
+       "peak_s": 0.057
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 495.6684028849011,
+         "offset": 0.49
+        },
+        "start": 0.0,
+        "length": 0.34,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 350.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.22000000000000003,
+          1.0
+         ],
+         [
+          0.34,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146963",
+         "cents": 295.6684028849011,
+         "offset": 1.309
+        },
+        "start": 0.0,
+        "length": 0.12,
+        "gain_db": -10,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2000.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.072,
+          1.0
+         ],
+         [
+          0.12,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.35,
+        "mix": 0.35
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146963",
+      "fsd50k-dev/233178"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/146963",
+    "fsd50k-dev/233176",
+    "fsd50k-dev/233177",
+    "fsd50k-dev/233178"
+   ]
+  },
+  {
+   "id": "stk_hurt_b",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -9.0,
+   "notes": "B insect: the squeal thin and high (+9 st, band 3.2 kHz), rattling at 42 Hz, a hiss on top.",
+   "vary": {
+    "pitch_cents": 150.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_hurt_b_01.wav",
+     "seed": 13026885208766594137,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 5.80118164475407,
+     "loudness_before_lufs": -33.3790689911584,
+     "true_peak_before_dbtp": -11.073005017716417,
+     "limited_db": 0.0,
+     "frames": 13603,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233177",
+       "peak_db": -10.4,
+       "peak_s": 0.043
+      },
+      {
+       "source": "fsd50k-dev/146961",
+       "peak_db": -55.5,
+       "peak_s": 0.108
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233177",
+         "cents": 900,
+         "offset": 0.154
+        },
+        "start": 0.0,
+        "length": 0.28,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3200,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.168,
+          1
+         ],
+         [
+          0.28,
+          0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 42,
+         "depth": 0.7
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146961",
+         "cents": 500,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": -4,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.12,
+          1
+         ],
+         [
+          0.2,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146961",
+      "fsd50k-dev/233177"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_hurt_b_02.wav",
+     "seed": 13563260687115665847,
+     "drawn": {
+      "pitch_cents": -67.34610129935116,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 1.8205655528762357,
+     "loudness_before_lufs": -29.398452899280564,
+     "true_peak_before_dbtp": -10.481940905676122,
+     "limited_db": 0.0,
+     "frames": 13618,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -9.7,
+       "peak_s": 0.004
+      },
+      {
+       "source": "fsd50k-dev/146962",
+       "peak_db": -39.0,
+       "peak_s": 0.158
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 832.6538987006488,
+         "offset": 0.131
+        },
+        "start": 0.0,
+        "length": 0.28,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3200.0,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.168,
+          1.0
+         ],
+         [
+          0.28,
+          0.0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 42,
+         "depth": 0.7
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146962",
+         "cents": 432.6538987006488,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": -4,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.12,
+          1.0
+         ],
+         [
+          0.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146962",
+      "fsd50k-dev/233176"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_hurt_b_03.wav",
+     "seed": 85347775657462240,
+     "drawn": {
+      "pitch_cents": -37.753211495063155,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 14.964197235740857,
+     "loudness_before_lufs": -36.628283317264966,
+     "true_peak_before_dbtp": -9.964197235740857,
+     "limited_db": 6.01,
+     "frames": 13087,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -9.3,
+       "peak_s": 0.004
+      },
+      {
+       "source": "fsd50k-dev/146961",
+       "peak_db": -55.7,
+       "peak_s": 0.1
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 862.2467885049368,
+         "offset": 1.18
+        },
+        "start": 0.0,
+        "length": 0.28,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3200.0,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.168,
+          1.0
+         ],
+         [
+          0.28,
+          0.0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 42,
+         "depth": 0.7
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146961",
+         "cents": 462.24678850493683,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": -4,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.12,
+          1.0
+         ],
+         [
+          0.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146961",
+      "fsd50k-dev/233176"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_hurt_b_04.wav",
+     "seed": 10333319147277618950,
+     "drawn": {
+      "pitch_cents": 141.342469733917,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": 3.0644677595773686,
+     "loudness_before_lufs": -30.642355105981697,
+     "true_peak_before_dbtp": -18.080108224716554,
+     "limited_db": 0.0,
+     "frames": 13648,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -17.6,
+       "peak_s": 0.165
+      },
+      {
+       "source": "fsd50k-dev/146962",
+       "peak_db": -34.9,
+       "peak_s": 0.156
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 1041.342469733917,
+         "offset": 0.49
+        },
+        "start": 0.0,
+        "length": 0.28,
+        "gain_db": 0,
+        "filter": {
+         "type": "bandpass",
+         "cutoff": 3200.0,
+         "q": 1.2
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.168,
+          1.0
+         ],
+         [
+          0.28,
+          0.0,
+          "cos"
+         ]
+        ],
+        "tremolo": {
+         "rate_hz": 42,
+         "depth": 0.7
+        }
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "146962",
+         "cents": 641.342469733917,
+         "offset": 0.0
+        },
+        "start": 0.0,
+        "length": 0.2,
+        "gain_db": -4,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.12,
+          1.0
+         ],
+         [
+          0.2,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/146962",
+      "fsd50k-dev/233178"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/146961",
+    "fsd50k-dev/146962",
+    "fsd50k-dev/233176",
+    "fsd50k-dev/233177",
+    "fsd50k-dev/233178"
+   ]
+  },
+  {
+   "id": "stk_hurt_c",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -7.0,
+   "notes": "C meaner: squeal only +2 st, a dog's growl under it, more drive.",
+   "vary": {
+    "pitch_cents": 120.0
+   },
+   "level_measure": "brief",
+   "variants": [
+    {
+     "n": 1,
+     "file": "master/stk_hurt_c_01.wav",
+     "seed": 5596851824191501954,
+     "drawn": {
+      "pitch_cents": 0.0,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -12.743360476140293,
+     "loudness_before_lufs": -12.834526870264035,
+     "true_peak_before_dbtp": -2.3659914727458373,
+     "limited_db": 0.0,
+     "frames": 17468,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233177",
+       "peak_db": -5.3,
+       "peak_s": 0.065
+      },
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -13.4,
+       "peak_s": 0.024
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233177",
+         "cents": 200,
+         "offset": 0.154
+        },
+        "start": 0.0,
+        "length": 0.36,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 250,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.24,
+          1
+         ],
+         [
+          0.36,
+          0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": 300,
+         "offset": 0.05
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -5,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0,
+          0
+         ],
+         [
+          0.003,
+          1
+         ],
+         [
+          0.18,
+          1
+         ],
+         [
+          0.3,
+          0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233177",
+      "fsd50k-dev/372535"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "master/stk_hurt_c_02.wav",
+     "seed": 7694039270570282003,
+     "drawn": {
+      "pitch_cents": 35.96048685178189,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -13.075147494094518,
+     "loudness_before_lufs": -12.50273985230981,
+     "true_peak_before_dbtp": -2.870414910300545,
+     "limited_db": 0.0,
+     "frames": 17488,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -6.0,
+       "peak_s": 0.006
+      },
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -11.5,
+       "peak_s": 0.086
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 235.9604868517819,
+         "offset": 0.131
+        },
+        "start": 0.0,
+        "length": 0.36,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 250.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.24,
+          1.0
+         ],
+         [
+          0.36,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": 335.96048685178187,
+         "offset": 1.192
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -5,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.18,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233176",
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 3,
+     "file": "master/stk_hurt_c_03.wav",
+     "seed": 6970038107914208455,
+     "drawn": {
+      "pitch_cents": -34.67329836568109,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -6.7807144704731535,
+     "loudness_before_lufs": -18.797172875931174,
+     "true_peak_before_dbtp": -2.685983638937088,
+     "limited_db": 0.0,
+     "frames": 17429,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233176",
+       "peak_db": -5.9,
+       "peak_s": 0.005
+      },
+      {
+       "source": "fsd50k-dev/372536",
+       "peak_db": -14.9,
+       "peak_s": 0.045
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233176",
+         "cents": 165.3267016343189,
+         "offset": 1.18
+        },
+        "start": 0.0,
+        "length": 0.36,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 250.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.24,
+          1.0
+         ],
+         [
+          0.36,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372536",
+         "cents": 265.3267016343189,
+         "offset": 0.868
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -5,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.18,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233176",
+      "fsd50k-dev/372536"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "master/stk_hurt_c_04.wav",
+     "seed": 1814968870713434361,
+     "drawn": {
+      "pitch_cents": -30.591338972868556,
+      "time_pct": 0.0,
+      "cutoff_cents": 0.0,
+      "gain_db": [
+       0.0,
+       0.0
+      ]
+     },
+     "gain_db": -11.991791941229366,
+     "loudness_before_lufs": -13.586095405174962,
+     "true_peak_before_dbtp": -5.043425939668182,
+     "limited_db": 0.0,
+     "frames": 17483,
+     "layers": [
+      {
+       "source": "fsd50k-dev/233178",
+       "peak_db": -14.2,
+       "peak_s": 0.105
+      },
+      {
+       "source": "fsd50k-dev/372535",
+       "peak_db": -17.0,
+       "peak_s": 0.008
+      }
+     ],
+     "spec": {
+      "layers": [
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "233178",
+         "cents": 169.40866102713144,
+         "offset": 0.49
+        },
+        "start": 0.0,
+        "length": 0.36,
+        "gain_db": 0,
+        "filter": {
+         "type": "highpass",
+         "cutoff": 250.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.24,
+          1.0
+         ],
+         [
+          0.36,
+          0.0,
+          "cos"
+         ]
+        ]
+       },
+       {
+        "source": {
+         "type": "sample",
+         "library": "fsd50k-dev",
+         "file": "372535",
+         "cents": 269.4086610271314,
+         "offset": 2.18
+        },
+        "start": 0.0,
+        "length": 0.3,
+        "gain_db": -5,
+        "filter": {
+         "type": "lowpass",
+         "cutoff": 2500.0,
+         "q": 0.707
+        },
+        "env": [
+         [
+          0.0,
+          0.0
+         ],
+         [
+          0.003,
+          1.0
+         ],
+         [
+          0.18,
+          1.0
+         ],
+         [
+          0.3,
+          0.0,
+          "cos"
+         ]
+        ]
+       }
+      ],
+      "chain": {
+       "saturation": {
+        "drive": 0.6,
+        "mix": 0.5
+       },
+       "tilt": {
+        "db": -1.5
+       }
+      }
+     },
+     "recordings": [
+      "fsd50k-dev/233178",
+      "fsd50k-dev/372535"
+     ]
+    }
+   ],
+   "recordings": [
+    "fsd50k-dev/233176",
+    "fsd50k-dev/233177",
+    "fsd50k-dev/233178",
+    "fsd50k-dev/372535",
+    "fsd50k-dev/372536"
+   ]
+  }
+ ],
+ "recordings": [
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "Zabuhailo",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/146961/",
+   "file": "146961",
+   "sha256": "6bf68423ffd064f32e6e779a4b565c1e97c5c4774d7ff349cdd3b60f6b32cf45",
+   "recording": "catHisses3.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "Zabuhailo",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/146962/",
+   "file": "146962",
+   "sha256": "e7c567f2e76bc23710f5651f0602e3df19bdeb5de36d02c007354b188bc3283c",
+   "recording": "catHisses2.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "Zabuhailo",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/146963/",
+   "file": "146963",
+   "sha256": "f731e64586a0ec6b9a52b3f3d398e320d118d256bf6fc9d3202ae72ceb4b6448",
+   "recording": "catHisses1.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "JarredGibb",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/233176/",
+   "file": "233176",
+   "sha256": "35a9e45a8833601598c744e3d07daeefdac2ce906f22a26a733fb303306962e3",
+   "recording": "Pig - Grunt and Squeal 3 - 96kHz.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "JarredGibb",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/233177/",
+   "file": "233177",
+   "sha256": "f91208ad35ffdfe0cf2994df7d1104e6be8171d626f83e3e1b469e8afc41733a",
+   "recording": "Pig - Grunt and Squeal 4 - 96kHz.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "JarredGibb",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/233178/",
+   "file": "233178",
+   "sha256": "b7ba1a7bd5b922a4e4793331474be71f184f0df857fe8479e4b64d5a2b695f8a",
+   "recording": "Pig - Multiple Squeals 1 (2 pigs) - 96kHz.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "JarredGibb",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/233181/",
+   "file": "233181",
+   "sha256": "b2d8b68fd7ac78a227e440e207beabfc00fe5d8bd0c06f485ba5ca94279cdfcb",
+   "recording": "Pig - Multiple Snorts 4 - 96kHz.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "JarredGibb",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/233183/",
+   "file": "233183",
+   "sha256": "2192ff0f4fa4bf8043591295a57b6efe6d76cc43cab41c47904c7f92b13a613c",
+   "recording": "Pig - Multiple Snorts 2 (2 pigs) - 96kHz.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "metaepitome",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/275388/",
+   "file": "275388",
+   "sha256": "d68a871620ba0250df99421c082defa39304d5976eff2403b025750436f87de0",
+   "recording": "Horse Breathing.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "noahpardo",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/345731/",
+   "file": "345731",
+   "sha256": "b94698cce4cf36457eea3c3054a6edf3c4ecc9c39a82acefd43025a42022ffc2",
+   "recording": "Deep Roar Burp.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "Glitchedtones",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/372535/",
+   "file": "372535",
+   "sha256": "818d2c2d2ef2c57e9640547577bfc0dbf46e499b18031cb0279c6a6c102240f5",
+   "recording": "Dog Shih Tzu Growling 04.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "Glitchedtones",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/372536/",
+   "file": "372536",
+   "sha256": "288d10b72e1ef00951e8c3d21def5c809a7f8bb13a1e567fd4638f4a6ec4346d",
+   "recording": "Dog Shih Tzu Growling 05.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "pepingrillin",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/53759/",
+   "file": "53759",
+   "sha256": "4a73fe75fe2d91411da95dc3f7c09d2ed8a76d168e9c331be601c2702d946cec",
+   "recording": "rujido 3.wav"
+  },
+  {
+   "library": "fsd50k-dev",
+   "title": "FSD50K development set, CC0 recordings",
+   "author": "pepingrillin",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/53760/",
+   "file": "53760",
+   "sha256": "dbdc9351fefb86fe8df3a8368d39c0431a029c75576b7c59aa830ce979f40fcd",
+   "recording": "rujido dos.wav"
+  },
+  {
+   "library": "fsd50k-eval",
+   "title": "FSD50K evaluation set, CC0 recordings",
+   "author": "Closetwalrus",
+   "licence": "CC0-1.0",
+   "conditions": [],
+   "page": "https://freesound.org/s/370297/",
+   "file": "370297",
+   "sha256": "ee82f8ee1079915379916a534f7b4a3ff396954d4de2fc6df147f801c78e0dd6",
+   "recording": "chewing.wav"
+  }
+ ]
+}

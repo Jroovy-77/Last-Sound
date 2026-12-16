@@ -4,7 +4,7 @@ import {
   INSTRUMENT_INFO, TARGETING,
 } from '../config.js';
 import { pickTarget } from './targeting.js';
-import { resolveShape, scaleSpec, specReach, spreadDirs, hitsRing } from './attacks.js';
+import { resolveShape, scaleSpec, specReach, spreadDirs, hitsRing, hitsLine } from './attacks.js';
 import { applyHit } from './damage.js';
 import { createSkillState } from './skills.js';
 import { createComboTracker } from './comboTracker.js';
@@ -18,6 +18,8 @@ const HOMING_TURN = 8; // rad/s
  *        'fizzle' {id, reason}, 'attack'.kind = 'press' | 'queued' | 'held',
  *        (dir = {x,z} the attack went, or null for self-only moves like shield)
  *        'hit' {enemy, damage, instrument, stun}, 'kill' {enemy, attackId}, 'switch' {instrument}
+ *        'quake' {at, radius, instrument, step} (a drum quake / pulse lands),
+ *        'beamTick' {instrument, kind: 'beam' | 'sweep'} (a held flute beam ticks)
  */
 export function createCombat({ player, enemies, vfx, events, unlockAll = false }) {
   const skills = createSkillState({ unlocked: unlockAll ? Object.keys(COMBOS) : [] });
@@ -25,6 +27,8 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
   const instruments = { owned: unlockAll ? [...INSTRUMENTS] : ['guitar'], current: 'guitar' };
   const projectiles = [];
   const pending = []; // Lv5 second casts
+  const timers = []; // { t, fn }: delayed hits (quake telegraphs, pulses, echo bursts)
+  const effects = []; // { update(dt) -> keep? }: held beams, spinning sweeps, drum auras
   let time = 0;
   let attackTimer = 0; // shared by all arrows
   let queued = null; // one buffered beat pressed during the attack interval
@@ -58,6 +62,56 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       .slice(0, n);
   }
 
+  const after = (t, fn) => (t > 0 ? timers.push({ t, fn }) : fn());
+  const rotate = (d, a) => ({
+    x: d.x * Math.cos(a) + d.z * Math.sin(a),
+    z: -d.x * Math.sin(a) + d.z * Math.cos(a),
+  });
+
+  /** Drum: telegraph ring now, the hit lands `delay` s later on that exact spot. */
+  function quakeAt(at, spec, instrument, attackId, { delay = spec.delay ?? 0, step = 0 } = {}) {
+    const color = colorOf(instrument);
+    const p = { x: at.x, z: at.z };
+    if (delay > 0) vfx.telegraph(p, spec.radius, color, delay);
+    if (spec.pull) {
+      // finale: suck the crowd in first, the slam lands on the packed spot
+      const pull = { damage: 0, pull: spec.pull };
+      for (const e of hitsRing(enemies.list, p, spec.pullRadius ?? spec.radius)) applyHit(e, pull, p);
+      vfx.telegraph(p, spec.pullRadius ?? spec.radius, color, delay);
+    }
+    after(delay, () => {
+      for (const e of hitsRing(enemies.list, p, spec.radius)) hit(e, spec, p, instrument, attackId);
+      vfx.ring(p, spec.radius, color);
+      events.emit('quake', { at: p, radius: spec.radius, instrument, step });
+    });
+  }
+
+  /** Target picking with priority: an open boss heart in range wins over every mode (design: boss). */
+  function pick(mode, range) {
+    const o = player.position;
+    const pri = enemies.list.find((e) => e.priority && e.alive
+      && Math.hypot(e.position.x - o.x, e.position.z - o.z) <= range + e.radius);
+    return pri ?? pickTarget(mode, enemies.list, o, range, TARGETING.clusterRadius);
+  }
+
+  /** Where a ground attack lands: on the picked target, else a little ahead of the kid. */
+  function landingSpot(spec, mode) {
+    const o = player.position;
+    const t = mode === 'self' ? null : pick(mode, spec.range);
+    if (t) return { at: { x: t.position.x, z: t.position.z }, dir: dirTo(t) };
+    const f = facingDir();
+    const d = Math.min(spec.range, 2.5);
+    return { at: { x: o.x + f.x * d, z: o.z + f.z * d }, dir: f };
+  }
+
+  /** Lines from the kid (flute beams, guitar strike): hit + draw. */
+  function fireLines(spec, origin, dir, instrument, attackId, big) {
+    const color = colorOf(instrument);
+    for (const e of resolveShape(spec, enemies.list, origin, dir)) hit(e, spec, origin, instrument, attackId);
+    for (const d of spreadDirs(dir, spec.count, spec.spread)) vfx.line(origin, d, spec.range, spec.width, color);
+    if (big) vfx.ring(origin, spec.range * 0.5, color);
+  }
+
   /** Run one attack row. Always fires (the player pressed a key); aims at a target if one is in reach. */
   function fire(spec, mode, instrument, { big = false } = {}) {
     const origin = player.position;
@@ -67,7 +121,87 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
     if (spec.shape === 'shield') {
       player.addShield(spec, color);
       vfx.ring(origin, 1.6, color);
+      if (spec.aura) addAura({ ...spec.aura, combo: spec.combo }, spec.duration, instrument, attackId);
+      if (spec.sweep) addSweep({ ...spec.sweep, combo: spec.combo }, spec.duration, instrument, attackId);
       return null;
+    }
+    if (spec.shape === 'quake') {
+      const { at, dir } = landingSpot(spec, mode);
+      quakeAt(at, spec, instrument, attackId);
+      if (big) vfx.ring(origin, 3, color);
+      return dir;
+    }
+    if (spec.shape === 'quakeLine') {
+      const { dir } = landingSpot(spec, mode);
+      const o = { x: origin.x, z: origin.z };
+      for (let i = 1; i <= spec.count; i++) {
+        const d = (spec.range * i) / spec.count;
+        after(spec.interval * (i - 1), () =>
+          quakeAt({ x: o.x + dir.x * d, z: o.z + dir.z * d }, spec, instrument, attackId, { step: i - 1 }));
+      }
+      return dir;
+    }
+    if (spec.shape === 'quakeRain') {
+      const pool = nearestN(spec.count, spec.range);
+      for (let i = 0; i < spec.count; i++) {
+        const target = pool.length ? pool[i % pool.length] : null;
+        const a = Math.random() * Math.PI * 2;
+        const r = spec.range * (0.3 + Math.random() * 0.4);
+        const fallback = { x: origin.x + Math.cos(a) * r, z: origin.z + Math.sin(a) * r };
+        // aim at where the target is when this beat of the roll comes, not where it was
+        after(spec.interval * i, () => {
+          const at = target?.alive ? { x: target.position.x, z: target.position.z } : fallback;
+          quakeAt(at, spec, instrument, attackId, { step: i });
+        });
+      }
+      if (big) vfx.ring(origin, 3, color);
+      return pool[0] ? dirTo(pool[0]) : null;
+    }
+    if (spec.shape === 'pulse') {
+      const already = new Set(); // each enemy is hit once per cast, by the first wave that reaches it
+      for (let i = 0; i < spec.count; i++) {
+        after(spec.interval * i, () => {
+          const r = (spec.radius * (i + 1)) / spec.count;
+          const at = { x: player.position.x, z: player.position.z };
+          for (const e of hitsRing(enemies.list, at, r)) {
+            if (already.has(e)) continue;
+            already.add(e);
+            hit(e, spec, at, instrument, attackId);
+          }
+          vfx.ring(at, r, color);
+          events.emit('quake', { at, radius: r, instrument, step: i });
+        });
+      }
+      return null;
+    }
+    if (spec.shape === 'beam') {
+      let dir = landingSpot(spec, mode).dir;
+      let left = spec.duration;
+      let tick = 0;
+      effects.push({
+        update(dt) {
+          left -= dt;
+          const o = player.position;
+          const t = pick('densest', spec.range);
+          if (t) { // turn toward the crowd, limited rate
+            const want = Math.atan2(t.position.x - o.x, t.position.z - o.z);
+            const cur = Math.atan2(dir.x, dir.z);
+            let diff = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+            diff = Math.max(-spec.turn * dt, Math.min(spec.turn * dt, diff));
+            dir = { x: Math.sin(cur + diff), z: Math.cos(cur + diff) };
+          }
+          player.state.facing = Math.atan2(dir.x, dir.z);
+          if ((tick -= dt) <= 0) {
+            tick += spec.tick;
+            for (const e of hitsLine(enemies.list, o, dir, spec.range, spec.width)) hit(e, spec, o, instrument, attackId);
+            vfx.beamTick(o, dir, spec.range, spec.width, color, { streaks: 10 });
+            events.emit('beamTick', { instrument, kind: 'beam' });
+          }
+          return left > 0;
+        },
+      });
+      if (big) vfx.ring(origin, 3, color);
+      return dir;
     }
     if (spec.shape === 'ringAt') {
       const targets = nearestN(spec.count, spec.range);
@@ -84,7 +218,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
     let target = null;
     if (mode !== 'self') {
       const search = mode === 'densest' ? Math.max(reach, TARGETING.densestSearchRange) : reach;
-      target = pickTarget(mode, enemies.list, origin, search, TARGETING.clusterRadius);
+      target = pick(mode, search);
     }
     const dir = target ? dirTo(target) : facingDir();
 
@@ -109,13 +243,76 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       return dir;
     }
 
-    for (const e of resolveShape(spec, enemies.list, origin, dir)) hit(e, spec, origin, instrument, attackId);
     if (spec.shape === 'line') {
-      for (const d of spreadDirs(dir, spec.count, spec.spread)) vfx.line(origin, d, spec.range, spec.width, color);
-    } else if (spec.shape === 'cone') vfx.cone(origin, dir, spec.range, spec.angle, color);
+      fireLines(spec, origin, dir, instrument, attackId, big);
+      if (spec.echo) { // a 2nd burst, rotated half a step so it covers the gaps of the 1st
+        const half = Math.PI / Math.max(1, spec.count ?? 1);
+        after(spec.echo, () =>
+          fireLines(spec, player.position, rotate(dir, half), instrument, attackId, false));
+      }
+      return dir;
+    }
+    for (const e of resolveShape(spec, enemies.list, origin, dir)) hit(e, spec, origin, instrument, attackId);
+    if (spec.shape === 'cone') vfx.cone(origin, dir, spec.range, spec.angle, color);
     else if (spec.shape === 'ring') vfx.ring(origin, spec.radius, color);
     if (big) vfx.ring(origin, reach * 1.3, color); // band bonus: wider color wave
     return dir;
+  }
+
+  /** Drum shield: a ring pulse around the kid every `tick` s for `duration` s. */
+  function addAura(a, duration, instrument, attackId) {
+    let left = duration;
+    let tick = a.tick;
+    const color = colorOf(instrument);
+    effects.push({
+      update(dt) {
+        left -= dt;
+        if ((tick -= dt) <= 0) {
+          tick += a.tick;
+          const at = { x: player.position.x, z: player.position.z };
+          for (const e of hitsRing(enemies.list, at, a.radius)) hit(e, a, at, instrument, attackId);
+          vfx.ring(at, a.radius, color);
+          events.emit('quake', { at, radius: a.radius, instrument, step: 0 });
+        }
+        return left > 0;
+      },
+    });
+  }
+
+  /** Flute shield: `count` short beams spinning around the kid; each enemy hit at most every hitCooldown s. */
+  function addSweep(w, duration, instrument, attackId) {
+    let left = duration;
+    let tick = 0;
+    let angle = player.state.facing;
+    let whoosh = 0;
+    const lastHit = new Map();
+    const color = colorOf(instrument);
+    effects.push({
+      update(dt) {
+        left -= dt;
+        angle += w.spin * dt;
+        whoosh += w.spin * dt;
+        if (whoosh >= Math.PI) { // one whoosh per half turn
+          whoosh -= Math.PI;
+          events.emit('beamTick', { instrument, kind: 'sweep' });
+        }
+        if ((tick -= dt) <= 0) {
+          tick += w.tick;
+          const o = player.position;
+          for (let k = 0; k < w.count; k++) {
+            const a = angle + (k * 2 * Math.PI) / w.count;
+            const d = { x: Math.sin(a), z: Math.cos(a) };
+            for (const e of hitsLine(enemies.list, o, d, w.range, w.width)) {
+              if (time - (lastHit.get(e) ?? -1e9) < w.hitCooldown) continue;
+              lastHit.set(e, time);
+              hit(e, w, o, instrument, attackId);
+            }
+            vfx.beamTick(o, d, w.range, w.width, color, { streaks: 2 });
+          }
+        }
+        return left > 0;
+      },
+    });
   }
 
   /** kind: 'press' (a new arrow press), 'queued' (pressed during the interval) or 'held' (repeat). */
@@ -129,7 +326,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
 
   function fireCombo(id, level, instrument, band) {
     const c = COMBOS[id];
-    let spec = scaleSpec(c[instrument], level);
+    let spec = { ...scaleSpec(c[instrument], level), combo: true };
     if (band && spec.damage) spec = { ...spec, damage: spec.damage * BAND_BONUS };
     return fire(spec, c.target, instrument, { big: band });
   }
@@ -233,6 +430,13 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       }
     }
 
+    for (let i = timers.length - 1; i >= 0; i--) {
+      if ((timers[i].t -= dt) <= 0) timers.splice(i, 1)[0].fn();
+    }
+    for (let i = effects.length - 1; i >= 0; i--) {
+      if (!effects[i].update(dt)) effects.splice(i, 1);
+    }
+
     updateProjectiles(dt);
   }
 
@@ -240,6 +444,8 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
     for (const p of projectiles) vfx.removeMesh(p.mesh);
     projectiles.length = 0;
     pending.length = 0;
+    timers.length = 0;
+    effects.length = 0;
   }
 
   return {

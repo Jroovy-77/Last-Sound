@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   hitsLine, hitsCone, hitsRing, spreadDirs, resolveShape, scaleSpec, skillCooldown, castCount,
 } from '../src/combat/attacks.js';
+import { applyHit, KNOCK_TIME } from '../src/combat/damage.js';
 
 const e = (x, z) => ({ position: { x, z }, radius: 0.4, alive: true });
 const O = { x: 0, z: 0 };
@@ -54,10 +55,35 @@ describe('hit shapes', () => {
     expect(dirs[0].x).toBeCloseTo(-dirs[2].x);
   });
 
-  it('resolveShape with count fires one line per beam (hits can repeat)', () => {
+  it('resolveShape with count hits an enemy crossed by several beams only once', () => {
     const target = e(0, 3);
     const hits = resolveShape({ shape: 'line', range: 8, width: 3, count: 3, spread: 10 }, [target], O, fwd);
-    expect(hits.length).toBe(3);
+    expect(hits.length).toBe(1);
+  });
+
+  it('resolveShape with count reaches enemies on each beam of a fan', () => {
+    const left = e(-3, 3);
+    const right = e(3, 3);
+    const hits = resolveShape({ shape: 'line', range: 8, width: 0.5, count: 3, spread: 90 }, [left, right], O, fwd);
+    expect(hits).toHaveLength(2);
+  });
+
+  it('spreadDirs with 360 spreads evenly with no overlap', () => {
+    const dirs = spreadDirs(fwd, 4, 360);
+    const angles = dirs.map((d) => Math.round((Math.atan2(d.x, d.z) * 180) / Math.PI) + 0).sort((a, b) => a - b);
+    expect(angles).toEqual([-90, 0, 90, 180]);
+  });
+});
+
+describe('pull', () => {
+  it('drags an enemy toward the origin, stopping short of the center', () => {
+    const en = { alive: true, hp: 5, radius: 0.3, position: { x: 6, z: 0 } };
+    applyHit(en, { damage: 0, pull: 4 }, { x: 0, z: 0 });
+    expect(en.knockVel.x).toBeLessThan(0);
+    expect(Math.abs(en.knockVel.x * KNOCK_TIME)).toBeCloseTo(4);
+    const near = { alive: true, hp: 5, radius: 0.3, position: { x: 1, z: 0 } };
+    applyHit(near, { damage: 0, pull: 4 }, { x: 0, z: 0 });
+    expect(Math.abs(near.knockVel.x * KNOCK_TIME)).toBeCloseTo(0.6);
   });
 });
 

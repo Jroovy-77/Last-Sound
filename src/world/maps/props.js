@@ -584,21 +584,41 @@ export function classicLamp(kit, x, z, fallen = false) {
   if (lit) kit.pool(x, z, 3.4, look.lampPool ?? 0xffc27a, 0.5, deco.chance(look.lampFlicker ?? 0) ? 1 : 0);
 }
 
+/**
+ * Police-style sawhorse barricade, 2 m wide: two posts on foot bars, two red/white striped rails.
+ * fallen = the same barricade tipped flat on the ground (rails side by side, posts lying across),
+ * not solid. Stripes are separate segments so they read from the iso camera.
+ */
 export function barricade(kit, x, z, ry, fallen = false) {
   const f = kit.frame(x, z, ry);
-  const c = 0xd8d3c8;
+  const RED = 0xc4473a;
+  const WHITE = 0xe2ddd2;
+  const d = { cast: false, grad: false };
+  const SEG = 5;
+  const segW = 1.9 / SEG;
+  // a striped rail along local x, centered on (lz), bottom at y, h tall, t thick
+  const rail = (y, lz, h, t, o = {}) => {
+    for (let i = 0; i < SEG; i++) {
+      const sx = -0.95 + segW * (i + 0.5);
+      f.box(sx, y, lz, segW + 0.002, h, t, i % 2 ? WHITE : RED, { ...d, ...o });
+    }
+  };
   if (fallen) {
-    f.box(0, 0, 0, 2, 0.12, 0.9, c, { cast: false });
+    rail(0, -0.16, 0.06, 0.22);
+    rail(0, 0.16, 0.06, 0.18);
+    for (const sx of [-0.85, 0.85]) {
+      f.box(sx, 0, 0.1, 0.07, 0.07, 0.95, PAL.metalDark, d); // posts lying across the rails
+      f.box(sx, 0, 0.62, 0.5, 0.05, 0.08, 0x2a2b2e, d); // foot bar, now upright edge-on
+    }
     return;
   }
-  f.box(-0.9, 0, 0, 0.08, 1, 0.5, PAL.metalDark);
-  f.box(0.9, 0, 0, 0.08, 1, 0.5, PAL.metalDark);
-  f.box(0, 0.65, 0, 2, 0.25, 0.06, 0xc9543a);
-  f.box(0, 0.35, 0, 2, 0.2, 0.06, c);
+  for (const sx of [-0.85, 0.85]) {
+    f.box(sx, 0, 0, 0.07, 0.95, 0.07, PAL.metalDark);
+    f.box(sx, 0, 0, 0.1, 0.05, 0.6, 0x2a2b2e, d); // foot bar
+  }
+  rail(0.68, 0, 0.2, 0.05, { cast: true });
+  rail(0.38, 0, 0.16, 0.05);
   f.collide(0, 0, 2, 0.5);
-  const d = { cast: false, grad: false };
-  for (const sx of [-0.6, 0, 0.6]) f.box(sx, 0.68, 0.035, 0.2, 0.19, 0.01, c, d); // white chevrons on the red bar
-  for (const sx of [-0.9, 0.9]) f.box(sx, 0, 0, 0.14, 0.05, 0.6, 0x2a2b2e, d);
 }
 
 export function crates(kit, x, z) {
