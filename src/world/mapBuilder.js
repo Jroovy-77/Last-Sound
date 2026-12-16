@@ -195,8 +195,6 @@ function createOcclusionFade(map) {
   const { tex, data } = createFadeTexture(groups.length);
   const fade = new Float32Array(groups.length);
   const want = new Uint8Array(groups.length);
-  const cx = groups.map((g) => (g.minX + g.maxX) / 2);
-  const cz = groups.map((g) => (g.minZ + g.maxZ) / 2);
   const RING = 8;
   const pts = Array.from({ length: RING + 1 }, () => new THREE.Vector3());
 
@@ -230,11 +228,15 @@ function createOcclusionFade(map) {
     want.fill(0);
     const R = WORLD.fadeRange;
     for (let i = 0; i < groups.length; i++) {
-      if (Math.abs(cx[i] - target.x) > R || Math.abs(cz[i] - target.z) > R) continue;
       const g = groups[i];
+      // Skip by distance to the box EDGE: a long building can reach the kid while its centre
+      // is far away (the centre test skipped exactly those).
+      if (target.x - g.maxX > R || g.minX - target.x > R || target.z - g.maxZ > R || g.minZ - target.z > R) continue;
       for (const p of pts) {
-        // A ring point inside this building is not visible ground: it must not fade it.
-        if (p.x > g.minX && p.x < g.maxX && p.z > g.minZ && p.z < g.maxZ) continue;
+        // A RING point inside this building is not visible ground: it must not fade it.
+        // The kid's own point (pts[0]) is never skipped: standing inside a building's box
+        // means hugging its wall, which is exactly when it hides the kid.
+        if (p !== pts[0] && p.x > g.minX && p.x < g.maxX && p.z > g.minZ && p.z < g.maxZ) continue;
         dir.subVectors(p, camPos);
         if (hits(camPos, dir, g)) {
           want[i] = 1;

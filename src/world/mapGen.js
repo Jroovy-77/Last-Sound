@@ -142,8 +142,14 @@ export function createKit(seed = 1, size = 120) {
   /** Soft glowing disc on the floor (lamp light, exit light). Not part of any chunk mesh. */
   const pool = (x, z, r, c, i = 1, flicker = 0) => pools.push({ x, z, r, c, i, flicker });
 
-  const beginGroup = () => (gid = ++groupCount);
-  const endGroup = () => (gid = 0);
+  // Groups nest: a prop grouped on its own inside a building's group restores the building's
+  // gid when it ends, so the rest of the building stays in its group.
+  const groupStack = [];
+  const beginGroup = () => {
+    groupStack.push(gid);
+    gid = ++groupCount;
+  };
+  const endGroup = () => (gid = groupStack.pop() ?? 0);
 
   // Per-stage look switches read by the prop recipes (e.g. look.tailLights = 0.15).
   // Empty by default, so stages that don't set them build exactly as before.
@@ -198,7 +204,7 @@ export function generateMap(def) {
 
 /**
  * World AABB per fade group (index gid - 1): {minX, maxX, minZ, maxZ, top}.
- * Uses each part's footprint radius, good enough for occlusion tests (rotations ignored).
+ * Uses each part's yaw-rotated footprint (tilts ignored), good enough for occlusion tests.
  */
 export function groupBounds(parts) {
   const out = [];
@@ -206,11 +212,16 @@ export function groupBounds(parts) {
     if (!p.gid) continue;
     let g = out[p.gid - 1];
     if (!g) g = out[p.gid - 1] = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, top: 0 };
-    const r = Math.max(p.w, p.d) / 2;
-    g.minX = Math.min(g.minX, p.x - r);
-    g.maxX = Math.max(g.maxX, p.x + r);
-    g.minZ = Math.min(g.minZ, p.z - r);
-    g.maxZ = Math.max(g.maxZ, p.z + r);
+    // Footprint of the box rotated by ry (exact for yaw; rx/rz tilt ignored). A plain
+    // max(w, d) radius inflated thin wall signs into big squares around the kid.
+    const c = Math.abs(Math.cos(p.ry));
+    const s = Math.abs(Math.sin(p.ry));
+    const hx = (p.w * c + p.d * s) / 2;
+    const hz = (p.w * s + p.d * c) / 2;
+    g.minX = Math.min(g.minX, p.x - hx);
+    g.maxX = Math.max(g.maxX, p.x + hx);
+    g.minZ = Math.min(g.minZ, p.z - hz);
+    g.maxZ = Math.max(g.maxZ, p.z + hz);
     g.top = Math.max(g.top, p.y + p.h);
   }
   return out;

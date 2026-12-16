@@ -137,6 +137,15 @@ function carriageParts(kit, cx, cz, len, stripe) {
 }
 
 function pillar(kit, x, z, s = 1) {
+  kit.beginGroup(); // fades when it hides the kid
+  try {
+    return pillarParts(kit, x, z, s);
+  } finally {
+    kit.endGroup();
+  }
+}
+
+function pillarParts(kit, x, z, s = 1) {
   kit.box(x, 0, z, s + 0.3, 0.5, s + 0.3, TILE_DARK);
   kit.box(x, 0.5, z, s, 3.4, s, kit.vary(WALL_TILE, 0.04));
   kit.box(x, 3.9, z, s + 0.4, 0.35, s + 0.4, TILE_DARK, { grad: false });
@@ -264,6 +273,15 @@ function escalatorDetail(kit, x, z) {
 
 /** Stairs rising away from local +z up to street light. Returns the trigger point. */
 function stairsUp(kit, x, z, ry) {
+  kit.beginGroup(); // fades when it hides the kid
+  try {
+    return stairsUpParts(kit, x, z, ry);
+  } finally {
+    kit.endGroup();
+  }
+}
+
+function stairsUpParts(kit, x, z, ry) {
   const f = kit.frame(x, z, ry);
   const wall = 0x8d8a84;
   f.box(-1.95, 0, -0.5, 0.3, 3.2, 6, wall, { solid: true });

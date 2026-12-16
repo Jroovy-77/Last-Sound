@@ -430,8 +430,12 @@ export default {
       kit.flat(room.x, room.z + hd - 0.4, room.w - 1.6, 0.06, PAVE_LINE, { layer: 1 });
     }
 
+    // The whole theater (doors and dressing included) fades as one when it hides the kid,
+    // e.g. walking the back alley behind it.
+    kit.beginGroup();
     theater(kit);
     const exits = [theaterDoor(kit, 'front'), theaterDoor(kit, 'side'), theaterDoor(kit, 'back')];
+    kit.endGroup();
 
     // ---- S: fountain square (spawn) ----
     fountain(kit, R.S.x + 7.5, R.S.z + 2);
@@ -441,9 +445,11 @@ export default {
 
     // ---- F: forecourt (front door) ----
     const F = R.F;
+    kit.beginGroup(); // ticket booth
     kit.box(F.x + 10, 0, F.z + 2, 2.4, 2.6, 2.4, 0x6c7f95, { solid: true });
     kit.box(F.x + 10, 2.6, F.z + 2, 3, 0.3, 3, 0x9b4a3f, { grad: false });
     kit.box(F.x + 10, 1.1, F.z + 3.22, 1.6, 0.9, 0.04, PAL.glass, { cast: false });
+    kit.endGroup();
     for (let i = 0; i < 5; i++) {
       const x = F.x - 12 + i * 2.3;
       if (kit.isFree(x, F.z + 1, 2.2, 0.6)) barricade(kit, x, F.z + 1, 0, chance(0.4));
@@ -477,14 +483,18 @@ export default {
     }
 
     // ---- CO: concert lawn (stage + rows of chairs) ----
+    kit.beginGroup(); // stage roof + speaker stacks
     concertArea(kit, R.CO.x - 8, R.CO.z);
+    kit.endGroup();
 
     // ---- MK: market ----
     scatter(kit, R.MK, 5, 3.4, (x, z) => {
+      kit.beginGroup(); // stall awning
       const c = pick([0x9b4a3f, 0x3f6a8a, 0x5f7f5a, 0xb08a3a]);
       kit.box(x, 0, z, 2.6, 0.9, 1.4, PAL.wood, { solid: true });
       for (const [dx, dz] of [[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]]) kit.box(x + dx, 0.9, z + dz, 0.08, 1.4, 0.08, PAL.metalDark, { cast: false });
       kit.box(x, 2.3, z, 3, 0.12, 1.9, c, { rx: chance(0.3) ? 0.4 : 0.08 });
+      kit.endGroup();
     });
     truck(kit, R.MK.x + 4, R.MK.z + 3, Math.PI / 2 + 0.2, 0xd2a634); // food truck
 

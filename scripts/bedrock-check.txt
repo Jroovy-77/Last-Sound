@@ -1,0 +1,7 @@
+﻿file exists: C:\Users\Lenovo\.claude\settings.json
+   line 59: CLAUDE_CODE_USE_BEDROCK
+   line 61: AWS_BEARER_TOKEN_BEDROCK
+   line 62: ANTHROPIC_DEFAULT_OPUS_MODEL
+not found: C:\Users\Lenovo\.claude\settings.local.json
+not found: C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\scripts\..\.claude\settings.json
+not found: C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\scripts\..\.claude\settings.local.json

@@ -49,6 +49,15 @@ export const LAYOUT = {
 
 /** Stairs going down into the dark, opening toward local +z. Returns the trigger point. */
 function subwayEntrance(kit, x, z, ry) {
+  kit.beginGroup(); // the canopy fades when it hides the kid
+  try {
+    return subwayEntranceParts(kit, x, z, ry);
+  } finally {
+    kit.endGroup();
+  }
+}
+
+function subwayEntranceParts(kit, x, z, ry) {
   const f = kit.frame(x, z, ry);
   const wall = 0x8d8a84;
   f.box(-1.9, 0, 0, 0.3, 1.1, 6, wall, { solid: true });
@@ -193,29 +202,39 @@ export default {
 
     // ---- R2: gas station ----
     const R2 = R.R2;
+    kit.beginGroup(); // canopy fades when the kid walks under / behind it
     for (const [dx, dz] of [[-4.5, -2.5], [4.5, -2.5], [-4.5, 2.5], [4.5, 2.5]]) kit.box(R2.x + dx, 0, R2.z + dz, 0.5, 4.2, 0.5, 0xd8d3c8, { solid: true });
     kit.box(R2.x, 4.2, R2.z, 11, 0.45, 7, 0xb5473f, { grad: false });
     kit.box(R2.x, 4.65, R2.z, 11.2, 0.08, 7.2, 0xd8d3c8, { grad: false, cast: false });
+    kit.endGroup();
     for (const dx of [-2.2, 2.2]) {
       kit.box(R2.x + dx, 0, R2.z, 1.2, 0.25, 2.8, PAL.concrete, { grad: false });
       kit.box(R2.x + dx, 0.25, R2.z, 0.6, 1.5, 0.9, 0xd8d3c8, { solid: true });
     }
     car(kit, R2.x - 7.3, R2.z + 0.2, 0.05, pick(PAL.cars));
+    kit.beginGroup();
     kit.box(R2.x + 6, 0, R2.z - 6, 5, 3, 3.5, 0xc4b9a6, { solid: true });
+    kit.endGroup();
 
     // ---- R3: market square (exit candidate) ----
     const R3 = R.R3;
     scatter(kit, R3, 7, 3.4, (x, z) => {
+      kit.beginGroup(); // stall awning fades when it hides the kid
       const c = pick([0x9b4a3f, 0x3f6a8a, 0x5f7f5a, 0xb08a3a]);
       kit.box(x, 0, z, 2.6, 0.9, 1.4, PAL.wood, { solid: true });
       for (const [dx, dz] of [[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]]) kit.box(x + dx, 0.9, z + dz, 0.08, 1.4, 0.08, PAL.metalDark, { cast: false });
       kit.box(x, 2.3, z, 3, 0.12, 1.9, c, { rx: chance(0.3) ? 0.4 : 0.08 });
+      kit.endGroup();
     });
     scatter(kit, R3, 4, 2.2, (x, z) => crates(kit, x, z));
 
     // ---- R4: under the overpass ----
     const R4 = R.R4;
-    for (const dz of [-7, 0, 7]) for (const dx of [-5, 5]) if (kit.isFree(R4.x + dx, R4.z + dz, 2.4, 2.4)) kit.box(R4.x + dx, 0, R4.z + dz, 2, 8, 2, PAL.concrete, { solid: true });
+    for (const dz of [-7, 0, 7]) for (const dx of [-5, 5]) if (kit.isFree(R4.x + dx, R4.z + dz, 2.4, 2.4)) {
+      kit.beginGroup(); // 8 m pillar: fades when it hides the kid
+      kit.box(R4.x + dx, 0, R4.z + dz, 2, 8, 2, PAL.concrete, { solid: true });
+      kit.endGroup();
+    }
     barrier(kit, R4.x, R4.z - 3.5, Math.PI / 2 + 0.3, 5);
     bus(kit, R4.x + 1, R4.z + 4, 0.25);
     scatter(kit, R4, 3, 2.4, (x, z) => rubble(kit, x, z, range(1.2, 2)));
@@ -223,9 +242,11 @@ export default {
     // ---- R5: bus depot ----
     const R5 = R.R5;
     for (const dx of [-7.5, 0, 7.5]) if (chance(0.85)) bus(kit, R5.x + dx, R5.z - 2, range(-0.05, 0.05), pick([0xcf7f31, 0x3f6fa8, 0xd8d3c8]));
+    kit.beginGroup(); // bus stop shelter
     kit.box(R5.x - 6, 0, R5.z + 6.8, 5, 0.1, 1.6, PAL.metalDark, { grad: false });
     kit.box(R5.x - 6, 2.4, R5.z + 6.8, 5.4, 0.12, 1.8, 0x3f6a8a);
     for (const dx of [-8.3, -3.7]) kit.box(R5.x + dx, 0, R5.z + 7.4, 0.1, 2.4, 0.1, PAL.metalDark);
+    kit.endGroup();
     bench(kit, R5.x - 6, R5.z + 7.2, 0);
 
     // ---- R6: dead park ----

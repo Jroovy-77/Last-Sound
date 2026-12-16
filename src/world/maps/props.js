@@ -26,6 +26,27 @@ export const PAL = {
 // ---------- street ----------
 
 /**
+ * Tall street props fade like buildings when they hide the kid (each one its own fade group).
+ * Wrapping keeps the recipes unchanged: same calls, same rng order.
+ */
+const grouped = (fn) => (kit, ...args) => {
+  kit.beginGroup();
+  try {
+    return fn(kit, ...args);
+  } finally {
+    kit.endGroup();
+  }
+};
+export const bus = grouped(busParts);
+export const truck = grouped(truckParts);
+export const streetLamp = grouped(streetLampParts);
+export const trafficLight = grouped(trafficLightParts);
+export const deadTree = grouped(deadTreeParts);
+export const posterColumn = grouped(posterColumnParts);
+export const classicLamp = grouped(classicLampParts);
+export const cafeTable = grouped(cafeTableParts); // umbrella
+
+/**
  * Sedan, length along local z (front = +z). kind: 'car' | 'taxi' | 'van'.
  * Detail parts (wheels with hubcaps, bumpers, lights, grille, mirrors, seams, sloped glass)
  * use no layout randomness, so they never move anything; only kit.vary picks the paint.
@@ -116,7 +137,7 @@ function carLook(kit, f, L, W, roofTop, c) {
   }
 }
 
-export function bus(kit, x, z, ry, color = 0xcf7f31) {
+function busParts(kit, x, z, ry, color = 0xcf7f31) {
   const f = kit.frame(x, z, ry);
   const detail = { cast: false, grad: false };
   const cream = 0xd8d3c8;
@@ -148,7 +169,7 @@ export function bus(kit, x, z, ry, color = 0xcf7f31) {
   if (kit.look.ash) f.box(0, 3.0, 2, 2.2, 0.04, kit.deco.range(3, 5), 0xbdb7ab, detail);
 }
 
-export function truck(kit, x, z, ry, color) {
+function truckParts(kit, x, z, ry, color) {
   const f = kit.frame(x, z, ry);
   const detail = { cast: false, grad: false };
   for (const sz of [-2.4, 0.4, 2.6]) for (const sx of [-1.0, 1.0]) {
@@ -176,7 +197,7 @@ export function truck(kit, x, z, ry, color) {
   if (kit.look.ash) f.box(0, 3.205, -0.9, 2.1, 0.04, 4.2, 0xbdb7ab, detail);
 }
 
-export function streetLamp(kit, x, z, ry, fallen = false) {
+function streetLampParts(kit, x, z, ry, fallen = false) {
   const f = kit.frame(x, z, ry);
   if (fallen) {
     // Lying along local z, base at the pivot.
@@ -201,7 +222,7 @@ export function streetLamp(kit, x, z, ry, fallen = false) {
   }
 }
 
-export function trafficLight(kit, x, z, ry) {
+function trafficLightParts(kit, x, z, ry) {
   const f = kit.frame(x, z, ry);
   f.cyl(0, 0, 0, 0.1, 4.2, PAL.metalDark, { seg: 6 });
   f.box(0, 4.0, 1.6, 0.1, 0.1, 3.2, PAL.metalDark);
@@ -422,8 +443,11 @@ function wallUnit(kit, px, y, face, ax) {
   const ac = deco.chance(0.6);
   const [w, hgt, dep, col] = ac ? [0.8, 0.55, 0.45, 0xb9b6ae] : [1.1, 0.25, 0.3, 0x6a4f3c];
   const yy = ac ? y - 0.75 : y - 0.35;
+  // ax 'z': px = position along x, face = wall plane z. ax 'x': px = wall plane x, face =
+  // position along z (that is how buildingParts calls it). The 'x' branch once swapped the two
+  // and dropped units 20+ m away from their building, stretching its fade bounds over the map.
   if (ax === 'z') kit.box(px + (ac ? deco.range(-0.3, 0.3) : 0), yy, face + dep / 2 + 0.05, w, hgt, dep, col, { cast: true, grad: false });
-  else kit.box(face + dep / 2 + 0.05, yy, px + (ac ? deco.range(-0.3, 0.3) : 0), dep, hgt, w, col, { cast: true, grad: false });
+  else kit.box(px + dep / 2 + 0.05, yy, face + (ac ? deco.range(-0.3, 0.3) : 0), dep, hgt, w, col, { cast: true, grad: false });
 }
 
 const litWindow = (kit) => !!kit.look.litWindows && kit.deco.chance(kit.look.litWindows);
@@ -459,7 +483,7 @@ export function cityBlock(kit, minX, maxX, minZ, maxZ, o = {}) {
 
 // ---------- plaza / park ----------
 
-export function deadTree(kit, x, z) {
+function deadTreeParts(kit, x, z) {
   kit.box(x, 0, z, 1.6, 0.5, 1.6, PAL.concrete);
   // Soil sits on top of the planter (y 0.5). As a ground decal it was hidden inside the box.
   kit.box(x, 0.5, z, 1.3, 0.02, 1.3, 0x4a4036, { cast: false, grad: false });
@@ -510,7 +534,7 @@ export function chair(kit, x, z, ry, fallen = false, color = 0x8a3f3a) {
   f.collide(0, 0, 0.5, 0.5);
 }
 
-export function cafeTable(kit, x, z, umbrella = 'none') {
+function cafeTableParts(kit, x, z, umbrella = 'none') {
   kit.cyl(x, 0, z, 0.25, 0.05, PAL.metalDark, { seg: 6, cast: false });
   kit.cyl(x, 0.05, z, 0.04, 0.68, PAL.metalDark, { seg: 5 });
   kit.cyl(x, 0.72, z, 0.45, 0.05, 0xcfc8bb, { seg: 10 });
@@ -526,7 +550,7 @@ export function cafeTable(kit, x, z, umbrella = 'none') {
 }
 
 /** Round advertising column. */
-export function posterColumn(kit, x, z) {
+function posterColumnParts(kit, x, z) {
   kit.cyl(x, 0, z, 0.75, 0.3, PAL.metalDark, { seg: 10 });
   kit.cyl(x, 0.3, z, 0.65, 2.8, kit.pick([0xb8a27a, 0x9a6b5a, 0x7f8794]), { seg: 10 });
   kit.cyl(x, 3.1, z, 0.8, 0.4, PAL.metalDark, { seg: 10, rt: 0.5 });
@@ -556,7 +580,7 @@ export function posterColumn(kit, x, z) {
 }
 
 /** Old-style double lamp post. */
-export function classicLamp(kit, x, z, fallen = false) {
+function classicLampParts(kit, x, z, fallen = false) {
   if (fallen) {
     const a = kit.range(0, Math.PI * 2);
     kit.cyl(x + Math.sin(a) * 2, 0.14, z + Math.cos(a) * 2, 0.1, 4, 0x3a3d42, { seg: 6, rx: Math.PI / 2, ry: a, center: true });
