@@ -32,7 +32,7 @@ export function createSpawner(enemies, cfg = PROTO_SPAWNER, table = SPAWN_TABLE)
     return null;
   }
 
-  const alive = (kind) => enemies.list.reduce((n, e) => n + (e.alive && e.kind === kind ? 1 : 0), 0);
+  const alive = (kind) => enemies.list.reduce((n, e) => n + (e.alive && e.kind === kind && !e.boss ? 1 : 0), 0);
 
   return {
     get time() { return t; },
@@ -48,13 +48,14 @@ export function createSpawner(enemies, cfg = PROTO_SPAWNER, table = SPAWN_TABLE)
       if (!stage) return;
       t += dt;
       for (const e of enemies.list) {
-        if (!e.alive) continue;
+        if (!e.alive || e.pinned || e.static) continue;
         if (Math.hypot(e.position.x - center.x, e.position.z - center.z) > cfg.despawnDist) {
           const p = randomSpot(center, colliders, bounds, e.radius);
           if (p) e.position.set(p.x, 0, p.z);
         }
       }
-      const room = () => enemies.aliveCount() < cfg.maxOnScreen;
+      const pinned = () => enemies.list.reduce((n, e) => n + (e.alive && e.pinned ? 1 : 0), 0);
+      const room = () => enemies.aliveCount() - pinned() < cfg.maxOnScreen;
       const put = (kind) => {
         const p = randomSpot(center, colliders, bounds, 1);
         if (p) enemies.spawn(kind, p.x, p.z);

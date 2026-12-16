@@ -13,7 +13,7 @@ import { renderSound, level } from './synth.js';
 import { guitarSounds } from './guitar.js';
 import { monsterSounds, MONSTER_PREFIX } from './monsters.js';
 import { createMusic } from './music.js';
-import { COMBOS, ENEMIES, NORMAL_ATTACKS } from '../config.js';
+import { SKILLS, ENEMIES, NORMAL_ATTACKS } from '../config.js';
 
 const PREFIX = { guitar: 'gtr', drum: 'drm', flute: 'flt' };
 
@@ -517,8 +517,9 @@ export function createAudio(events) {
 
   function comboLayers({ id, instrument, band, level = 1 }, repeat) {
     const prefix = PREFIX[instrument];
-    const chord = (COMBOS[id]?.keys?.[2] ?? lastChord).toLowerCase();
-    const pierce = !!COMBOS[id]?.[instrument]?.piercesDome;
+    const chord = (SKILLS[id]?.keys?.[2] ?? lastChord).toLowerCase();
+    const pierce = !!SKILLS[id]?.[instrument]?.piercesDome;
+    const sound = SKILLS[id]?.sound ?? id; // specials borrow one of the four combo sounds
     const hero = id === 'finale' || pierce;
     const bus = hero ? 'hero' : 'sfx';
     const rate = repeat ? 2 : 1; // Lv5's second cast: an octave up
@@ -526,7 +527,7 @@ export function createAudio(events) {
       play(instrument === 'guitar' ? `gtr_${chord}_df` : `${prefix}_${chord}`, { bus });
       play(`${prefix}_combo`, { bus });
     }
-    play(`combo_${id}`, { bus, rate, gain: repeat ? 0.7 : 1, wet: repeat ? 1.6 : 1 });
+    play(`combo_${sound}`, { bus, rate, gain: repeat ? 0.7 : 1, wet: repeat ? 1.6 : 1 });
     if (level >= 2) play('combo_glint', { gain: 0.6 * 10 ** (((level - 2) * 2) / 20), rate, bus });
     if (band && !repeat) play('band_bonus', { gain: 0.8, bus });
     if (id === 'finale' && !repeat) duckMix(-10, 0.5, 0.33); // everything else steps back as the C lands
@@ -637,7 +638,7 @@ export function createAudio(events) {
     else if (enemies) {
       for (const e of enemies.list) {
         if (e.alive && e.kind === 'muffler' &&
-            Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z) < DOME_RADIUS) {
+            Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z) < (e.dome || DOME_RADIUS)) {
           dome = true;
           break;
         }
@@ -688,7 +689,7 @@ export function createAudio(events) {
   function updateTension(player, enemies, paused, t, dt) {
     let nearest = Infinity, close = 0;
     for (const e of enemies?.list ?? []) {
-      if (!e.alive || e.spawning > 0) continue;
+      if (!e.alive || e.spawning > 0 || e.cage) continue;
       const d = Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z);
       nearest = Math.min(nearest, d);
       if (d < 10) close++;

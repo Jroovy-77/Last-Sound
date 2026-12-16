@@ -16,7 +16,8 @@ export function applyHit(enemy, spec, origin, mult = 1) {
   enemy.hp -= damage;
   enemy.flash = 0.12;
 
-  if (spec.stun) enemy.stun = Math.max(enemy.stun || 0, spec.stun);
+  const cc = enemy.ccResist ?? 1; // mini-boss: stun and shoves mostly slide off
+  if (spec.stun) enemy.stun = Math.max(enemy.stun || 0, spec.stun * cc);
   if (spec.slow) {
     enemy.slow = spec.slow;
     enemy.slowTime = Math.max(enemy.slowTime || 0, spec.slowTime || 0);
@@ -26,7 +27,7 @@ export function applyHit(enemy, spec, origin, mult = 1) {
     const dx = origin.x - enemy.position.x;
     const dz = origin.z - enemy.position.z;
     const d = Math.hypot(dx, dz);
-    const dist = Math.min(spec.pull, Math.max(0, d - 0.4));
+    const dist = Math.min(spec.pull * cc, Math.max(0, d - 0.4));
     if (dist > 0) {
       const v = dist / KNOCK_TIME;
       enemy.knockVel = { x: (dx / d) * v, z: (dz / d) * v };
@@ -38,7 +39,7 @@ export function applyHit(enemy, spec, origin, mult = 1) {
     const d = Math.hypot(dx, dz) || 1;
     dx /= d;
     dz /= d;
-    const v = spec.knockback / KNOCK_TIME;
+    const v = (spec.knockback * cc) / KNOCK_TIME;
     enemy.knockVel = { x: dx * v, z: dz * v };
     enemy.knockTime = KNOCK_TIME;
   }

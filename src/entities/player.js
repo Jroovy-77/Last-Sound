@@ -86,6 +86,9 @@ export function createPlayer(scene, spawn) {
     shield: null, // { blocks, time, stunAttacker }
     speedBoost: 0, // extra speed fraction (flute shield)
     speedTime: 0,
+    dashSpeed: PLAYER.dashDistance / PLAYER.dashDuration,
+    slow: 0, // mini-boss slam
+    slowTime: 0,
     rollTime: 0, // > 0 while the roll clip plays (outlasts the dash movement)
     flinch: 0, // > 0 after a hit: code-driven recoil until a hit clip exists
     pose: 0, // > 0 after an attack/cast: code-driven lean until attack clips exist
@@ -112,6 +115,7 @@ export function createPlayer(scene, spawn) {
     state.dashInvuln = Math.max(0, state.dashInvuln - dt);
     state.hitInvuln = Math.max(0, state.hitInvuln - dt);
     state.speedTime = Math.max(0, state.speedTime - dt);
+    state.slowTime = Math.max(0, state.slowTime - dt);
     if (state.shield) {
       state.shield.time -= dt;
       if (state.shield.time <= 0 || state.shield.blocks <= 0) state.shield = null;
@@ -131,6 +135,7 @@ export function createPlayer(scene, spawn) {
       if (hasInput) state.dashDir.copy(move);
       else state.dashDir.set(Math.sin(state.facing), 0, Math.cos(state.facing));
       state.dashTime = PLAYER.dashDuration;
+      state.dashSpeed = PLAYER.dashDistance / PLAYER.dashDuration;
       state.dashCooldown = PLAYER.dashCooldown;
       state.dashInvuln = PLAYER.dashInvuln;
       state.rollTime = PLAYER.rollAnimTime;
@@ -141,10 +146,11 @@ export function createPlayer(scene, spawn) {
     if (state.dashTime > 0) {
       const step = Math.min(dt, state.dashTime);
       state.dashTime = state.dashTime - step < 1e-6 ? 0 : state.dashTime - step;
-      root.position.addScaledVector(state.dashDir, (PLAYER.dashDistance / PLAYER.dashDuration) * step);
+      root.position.addScaledVector(state.dashDir, state.dashSpeed * step);
       faceToward(state.dashDir, dt);
     } else if (hasInput) {
-      const boost = (state.speedTime > 0 ? 1 + state.speedBoost : 1) * (state.calm ? PLAYER.calmSpeedMul : 1);
+      const boost = (state.speedTime > 0 ? 1 + state.speedBoost : 1) * (state.calm ? PLAYER.calmSpeedMul : 1)
+        * (state.slowTime > 0 ? 1 - state.slow : 1);
       root.position.addScaledVector(move, PLAYER.walkSpeed * boost * dt);
       faceToward(move, dt);
     }
@@ -293,5 +299,50 @@ export function createPlayer(scene, spawn) {
     }
   }
 
-  return { object: root, state, position: root.position, update, takeHit, addShield, isInvulnerable, react, celebrate, snap };
+  /** Marching Beat: faster for a while. */
+  function boost(fraction, time) {
+    state.speedBoost = fraction;
+    state.speedTime = time;
+  }
+
+  function slowDown(fraction, time) {
+    state.slow = fraction;
+    state.slowTime = time;
+  }
+
+  /** Gale Dash: a long invulnerable dash (walls still stop it); does not use the Shift cooldown. */
+  function gale(dir, distance, time) {
+    state.dashDir.set(dir.x, 0, dir.z);
+    state.dashTime = time;
+    state.dashSpeed = distance / time;
+    state.dashInvuln = Math.max(state.dashInvuln, time + 0.15);
+    state.rollTime = PLAYER.rollAnimTime;
+    state.actionTime = 0;
+    anim?.play('roll', { once: true, fade: 0.05, restart: true, timeScale: anim.clipDuration('roll') / PLAYER.rollAnimTime });
+  }
+
+  /** Fog Veil: the kid turns half see-through. */
+  const ghostSaved = new Map();
+  function setGhost(on) {
+    root.traverse((o) => {
+      if (!o.isMesh || o === bubble) return;
+      for (const m of [o.material].flat()) {
+        if (on && !ghostSaved.has(m)) {
+          ghostSaved.set(m, { transparent: m.transparent, opacity: m.opacity });
+          m.transparent = true;
+          m.opacity *= 0.45;
+          m.needsUpdate = true;
+        } else if (!on && ghostSaved.has(m)) {
+          Object.assign(m, ghostSaved.get(m));
+          ghostSaved.delete(m);
+          m.needsUpdate = true;
+        }
+      }
+    });
+  }
+
+  return {
+    object: root, state, position: root.position, update, takeHit, addShield, isInvulnerable, react, celebrate, snap,
+    boost, slowDown, gale, setGhost,
+  };
 }

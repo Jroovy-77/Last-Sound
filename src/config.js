@@ -234,6 +234,69 @@ export const COMBOS = {
 };
 export const COMBO_ORDER = ['wave', 'shield', 'echo', 'finale'];
 
+/**
+ * Instrument specials (21): usable only while holding that instrument, unlocked at musician cages.
+ * All 25 key sequences (with COMBOS) are unique. Behaviour per id: combat/specials.js.
+ * Levels scale damage / cooldown / range, radius, width like COMBOS. `sound` = which combo
+ * sound and kid pose it borrows. `shake`: camera kick from Lv2 up.
+ */
+const special = (instrument, name, keys, cooldown, sound, cfg) =>
+  ({ instrument, name, keys, cooldown, sound, [instrument]: { shape: 'special', ...cfg } });
+
+export const SPECIALS = {
+  // guitar
+  chain: special('guitar', 'Chain Strum', ['C', 'G', 'Am'], 6, 'echo', { damage: 2.4, range: 8, jumps: 5, jumpRange: 4.5, falloff: 0.8 }),
+  sustain: special('guitar', 'Sustain', ['C', 'C', 'G'], 10, 'wave', { damage: 0.8, range: 7, duration: 4, tick: 0.5 }),
+  snare: special('guitar', 'String Snare', ['G', 'Am', 'C'], 9, 'wave', { damage: 1, radius: 2.4, duration: 5, rootTime: 2 }),
+  power: special('guitar', 'Power Chord', ['G', 'G', 'C'], 8, 'finale', { damage: 7, range: 12, width: 1.4, shake: true }),
+  feedback: special('guitar', 'Feedback Loop', ['C', 'F', 'C'], 10, 'shield', { damage: 0.6, radius: 2, duration: 6, tick: 0.5, maxStacks: 3, stackTime: 1.1, stackRadius: 0.8 }),
+  serenade: special('guitar', 'Serenade', ['Am', 'C', 'G'], 12, 'echo', { damage: 1.2, radius: 5.5, duration: 3 }),
+  encore: special('guitar', 'Encore Riff', ['F', 'C', 'G'], 14, 'echo', { damage: 0, duration: 5 }),
+  // drum
+  pound: special('drum', 'Ground Pound', ['G', 'G', 'G'], 7, 'finale', { damage: 2.2, radius: 3.6, stun: 2.5, shake: true }),
+  march: special('drum', 'Marching Beat', ['C', 'C', 'C'], 10, 'wave', { damage: 1, radius: 1.9, duration: 5, speed: 0.35, stepLength: 0.8 }),
+  tremor: special('drum', 'Tremor Line', ['F', 'F', 'C'], 7, 'wave', { damage: 2.2, range: 9, width: 1.8, stun: 1.2 }),
+  heartbeat: special('drum', 'Heartbeat', ['Am', 'Am', 'F'], 12, 'shield', { damage: 0.3, radius: 3.2, duration: 4, stun: 0.8, slow: 0.5, slowTime: 2 }),
+  totem: special('drum', 'War Drum Totem', ['F', 'F', 'F'], 14, 'echo', { damage: 1, radius: 2.4, tauntRadius: 7, duration: 6, tick: 1 }),
+  thunder: special('drum', 'Thunder Roll', ['G', 'F', 'G'], 10, 'echo', { damage: 1.2, range: 8, duration: 2, tick: 0.22 }),
+  crescendo: special('drum', 'Crescendo Slam', ['C', 'G', 'F'], 12, 'finale', { damage: 2.2, radius: 2.6, charge: 1.5, stun: 1.2, knockback: 2, shake: true }),
+  // flute
+  gale: special('flute', 'Gale Dash', ['Am', 'G', 'F'], 6, 'wave', { damage: 1, range: 6, width: 1.8, knockback: 3.5 }),
+  frost: special('flute', 'Frost Note', ['Am', 'Am', 'Am'], 10, 'shield', { damage: 0.5, radius: 4.5, slow: 0.7, slowTime: 3 }),
+  whirl: special('flute', 'Whirlwind', ['F', 'Am', 'C'], 10, 'echo', { damage: 0.6, radius: 3, range: 9, duration: 4, tick: 0.5, pull: 1.1 }),
+  trill: special('flute', 'Piercing Trill', ['G', 'Am', 'G'], 7, 'finale', { damage: 4, range: 25, width: 0.4, pierce: true, piercesDome: true }),
+  fog: special('flute', 'Fog Veil', ['F', 'C', 'Am'], 14, 'shield', { damage: 0, radius: 4.5, duration: 4 }),
+  pied: special('flute', 'Pied Melody', ['Am', 'F', 'G'], 10, 'echo', { damage: 0, radius: 6.5, range: 8, duration: 3.5 }),
+  clear: special('flute', 'Clear Air', ['G', 'F', 'Am'], 12, 'wave', { damage: 0, radius: 6, duration: 6, rangeBuff: 1.25 }),
+};
+/** Central combos + specials: everything the skill state, tracker and HUD can name. */
+export const SKILLS = { ...COMBOS, ...SPECIALS };
+/** Muted instrument tints for the special VFX and UI (docs/ui-design.md §2). */
+export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
+
+/** Mini-boss "ผู้คุมเงียบ" (one per stage). Kill it to open the exit (entities/miniboss.js). */
+export const MINIBOSS = {
+  name: 'ผู้คุมเงียบ',
+  hp: 40, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
+  ccResist: 0.35, // stun / knockback that gets through
+  slam: { every: 5, windup: 1, radius: 4, slow: 0.45, slowTime: 2.5 },
+  summon: { kind: 'stalker', count: 4 }, // once, at half hp
+  minSpawnDist: 28,
+};
+
+/** Musician cages (entities/cages.js): clear the guards, break the cage, pick a special. */
+export const CAGES = {
+  count: 3,
+  minSpawnDist: 28, // from the kid's start
+  minGap: 24, // between cages
+  guardRadius: 7,
+  guards: [8, 12],
+  reinforce: { every: 6, count: 2, max: 8 }, // while the kid fights here, until this many extra came
+  aggro: 13, // guards wake when the kid is this close
+  hp: 10,
+  hearRange: 30, // faint music
+};
+
 export const SKILL_LEVELS = {
   max: 5,
   damageMult: 1.3, // Lv2+

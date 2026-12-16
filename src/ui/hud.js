@@ -1,6 +1,7 @@
-import { INSTRUMENTS, INSTRUMENT_INFO, COMBOS, COMBO_ORDER, COMBO_WINDOW, SKILL_LEVELS } from '../config.js';
+import { INSTRUMENTS, INSTRUMENT_INFO, SKILLS as COMBOS, SPECIALS, COMBO_ORDER, COMBO_WINDOW, SKILL_LEVELS } from '../config.js';
 import { addMotes } from './motes.js';
 import { ember, puff, smudge, fogBank, hazeRgb } from './hazeArt.js';
+import { skillIcon } from './icons.js';
 
 // DOM HUD, styled as a frameless "sheet music" layer over the gray world (see style.css, HUD block).
 //   top-left  minimap (minimap.js)          top-right  hearts
@@ -49,6 +50,9 @@ function replay(el, cls) {
   el.classList.add(cls);
 }
 
+// central combos at the bottom, instrument specials stacked above them
+const ROWS = [...Object.keys(SPECIALS), ...COMBO_ORDER];
+
 export function createHud(root, events) {
   root.insertAdjacentHTML(
     'beforeend',
@@ -69,10 +73,10 @@ export function createHud(root, events) {
        <div class="window"><i></i></div>
      </div>
      <div id="hud-combos">
-       ${COMBO_ORDER.map((id) => `<div class="combo locked" data-id="${id}">
+       ${ROWS.map((id) => `<div class="combo locked${SPECIALS[id] ? ' special' : ''}" data-id="${id}"${SPECIALS[id] ? ' hidden' : ''}>
           <div class="cd"><i></i></div>
           <span class="keys">${COMBOS[id].keys.map((k) => `<b>${arrow(k)}</b>`).join('')}</span>
-          <span class="name">${COMBOS[id].name}</span>
+          ${skillIcon(id)}<span class="name">${COMBOS[id].name}</span>
           <span class="meta"><span class="cdt"></span>
             <span class="pips">${Array.from({ length: SKILL_LEVELS.max }, () => '<i></i>').join('')}</span>${LOCK}</span>
         </div>`).join('')}
@@ -243,9 +247,15 @@ export function createHud(root, events) {
 
       const progress = tracker.progress(now);
       let hint = '';
-      for (const id of COMBO_ORDER) {
+      for (const id of ROWS) {
         const c = combos[id];
         const lv = skills.level(id);
+        const special = SPECIALS[id];
+        if (special) {
+          const hide = lv === 0 || special.instrument !== instruments.current;
+          if (c.el.hidden !== hide) c.el.hidden = hide;
+          if (hide) continue;
+        }
         const f = skills.cooldownFraction(id);
         const state = lv === 0 ? 'locked' : f > 0 ? 'cooling' : 'ready';
         if (state !== c.state) {

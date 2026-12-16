@@ -951,3 +951,25 @@ body {
 #cutscene .cs-title.on p { opacity: 1; }
 #cutscene .cs-skip { position: absolute; right: 2em; bottom: 1.4em; margin: 0; font-size: 0.8em; color: rgba(240, 230, 210, 0.55); }
 #cutscene .cs-skip kbd { font: inherit; padding: 0.1em 0.45em; border: 1px solid rgba(240, 230, 210, 0.4); border-radius: 0.3em; }
+
+/* specials only show for the held instrument */
+#hud-combos .combo[hidden] { display: none; }
+/* stage quest under the zone name (same voice as the name) */
+.minimap-quest {
+  margin-top: 0.35em;
+  text-align: center;
+  font-family: var(--serif);
+  color: var(--smoke);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+.minimap-quest[hidden] { display: none; }
+.minimap-quest.done { color: var(--lamp); text-shadow: 0 0 10px var(--lamp), 0 1px 4px rgba(0, 0, 0, 0.8); }
+
+/* skill icons (ui/icons.js) */
+#levelup .lu-card .skill-icon { width: 7em; height: 7em; }
+/* card_louder art has a dark square and frame baked in: fade its edges into the fog */
+#levelup .lu-card .skill-icon.framed { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 90%); mask-image: radial-gradient(closest-side, #000 55%, transparent 90%); }
+.combo .skill-icon { width: 2em; height: 2em; flex: none; }
+.combo.locked .skill-icon { visibility: hidden; }
+.combo.cooling .skill-icon { opacity: 0.5; }

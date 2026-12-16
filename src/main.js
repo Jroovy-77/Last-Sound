@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO, COMBOS, COMBO_ORDER } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -9,6 +9,8 @@ import { createPlayer } from './entities/player.js';
 import { createEnemies } from './entities/enemies.js';
 import { createSpawner } from './entities/spawner.js';
 import { createBoss } from './entities/boss.js';
+import { createMiniboss } from './entities/miniboss.js';
+import { createCages } from './entities/cages.js';
 import { loadModels } from './entities/models.js';
 import { createSpirits } from './entities/spirits.js';
 import { createCombat } from './combat/combat.js';
@@ -70,6 +72,10 @@ const EXIT_RADIUS = 2.5;
 let level = null;
 let activeExit = -1;
 let boss = null; // theater zone only (entities/boss.js)
+let miniboss = null; // stage goals (stages 1-3): kill it to open the exit
+let cages = null;
+let exitOpen = false;
+const questText = (n) => `กำจัด Muffler ${MINIBOSS.name} ${n}/1`;
 const camTarget = new THREE.Vector3();
 const BOSS_ZOOM = 1.6; // boss room: camera 1.5x farther so the 7 m boss and the arena fit
 
@@ -104,8 +110,6 @@ function loadZone(id) {
   // Stage 3: the boss-room entrance is always the theater's front door (exit 0). Other stages:
   // 1 of the candidates at random (design: 1 of 3, re-rolled every attempt).
   activeExit = !level.exits.length ? -1 : id === 'stage3' ? 0 : Math.floor(Math.random() * level.exits.length);
-  level.setActiveExit?.(activeExit);
-  level.exitMarkers?.forEach((m, i) => m.material.color.set(i === activeExit ? 0xfff1c8 : 0x6a6a6a));
 
   minimap.setLevel(level, ZONES[id].name);
   spawner.reset(id); // stage spawn table restarts at 0:00
@@ -113,6 +117,12 @@ function loadZone(id) {
   boss = level.boss
     ? createBoss({ scene, root: document.getElementById('ui'), events, vfx, enemies, player, combat, spot: level.boss })
     : null;
+  cages?.dispose();
+  const hasGoals = !!level.map && !level.boss && ZONES[id].timed;
+  miniboss = hasGoals ? createMiniboss({ level, enemies, player, events, vfx }) : null;
+  cages = hasGoals ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio }) : null;
+  setExitOpen(!miniboss);
+  minimap.setQuest(miniboss ? questText(0) : null);
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
   player.state.calm = !ZONES[id].timed; // practice room / theater: timid walk
@@ -133,8 +143,15 @@ function applyStageLook(env) {
   vignetteEl.style.setProperty('--vig-strength', v.strength);
 }
 
+function setExitOpen(open) {
+  exitOpen = open;
+  level.setActiveExit?.(open ? activeExit : -1);
+  level.exitMarkers?.forEach((m, i) => m.material.color.set(open && i === activeExit ? 0xfff1c8 : 0x6a6a6a));
+}
+const openExit = () => (exitOpen && activeExit >= 0 ? level.exits[activeExit] : null);
+
 function checkExit() {
-  if (activeExit < 0) return;
+  if (activeExit < 0 || !exitOpen) return;
   const e = level.exits[activeExit];
   if (Math.hypot(player.position.x - e.x, player.position.z - e.z) > EXIT_RADIUS) return;
   const next = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
@@ -149,7 +166,7 @@ const spawner = createSpawner(enemies);
 const groove = createGroove(); // Hits: +1 per combo skill cast
 // Damage multiplier per hit: Hits tier x "louder" cards.
 const combat = createCombat({
-  player, enemies, vfx, events, unlockAll,
+  player, enemies, vfx, events, scene, unlockAll,
   damageMult: () => groove.mult * levelUp.damage,
 });
 const spirits = createSpirits(scene, player, combat, events);
@@ -162,6 +179,13 @@ const dmgNums = createDamageNumbers(document.getElementById('ui'), events);
 const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
 // ?sfx: dev sound panel (every sound, simulated events, zone reverbs, Muffler dome)
 if (import.meta.env.DEV && params.has('sfx')) import('./audio/devPanel.js').then((m) => m.createSoundPanel(audio, events, () => player));
+
+events.on('kill', ({ enemy }) => {
+  if (!miniboss || enemy !== miniboss.enemy) return;
+  setExitOpen(true);
+  minimap.setQuest(questText(1), true);
+});
+events.on('clearAir', ({ at, radius }) => minimap.reveal(at, radius));
 
 const stats = { kills: 0 };
 events.on('kill', () => stats.kills++);
@@ -178,7 +202,19 @@ let hitStop = 0;
 let shake = 0;
 let shakeAmp = CAST_FEEL.shake;
 let shakeTime = CAST_FEEL.shakeTime;
-events.on('cast', ({ instrument, band }) => {
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const kickCamera = () => {
+  if (calmMotion) return;
+  shake = shakeTime = CAST_FEEL.shakeTime;
+  shakeAmp = CAST_FEEL.shake;
+};
+events.on('kick', kickCamera); // Crescendo Slam landing
+events.on('cast', ({ id, instrument, band, level }) => {
+  // specials carry their own VFX: no big waves, shake only for the three slams and only from Lv2
+  if (SPECIALS[id]) {
+    if (SPECIALS[id][instrument].shake && level >= 2 && id !== 'crescendo') kickCamera();
+    return;
+  }
   vfx.cast(player.position, INSTRUMENT_INFO[instrument].color, { band, power: band ? 1.3 : 1 });
   hitStop = band ? CAST_FEEL.bandHitStop : CAST_FEEL.hitStop;
   shake = shakeTime = CAST_FEEL.shakeTime;
@@ -225,8 +261,8 @@ const screens = createScreens(
   () => ({
     hearts: player.state.hearts,
     maxHearts: PLAYER.maxHearts,
-    combos: COMBO_ORDER.filter((id) => combat.skills.level(id) > 0)
-      .map((id) => ({ name: COMBOS[id].name, keys: COMBOS[id].keys, level: combat.skills.level(id) })),
+    combos: [...COMBO_ORDER, ...Object.keys(SPECIALS)].filter((id) => combat.skills.level(id) > 0)
+      .map((id) => ({ name: SKILLS[id].name, keys: SKILLS[id].keys, level: combat.skills.level(id) })),
   }),
   settings,
 );
@@ -302,6 +338,8 @@ function step(dt) {
   groove.update(combat.now());
   drops.update(dt, player);
   boss?.update(dt, input);
+  miniboss?.update(dt);
+  cages?.update(dt);
   // PROTOTYPE: no lose screen yet (Phase 7), refill hearts when empty.
   if (player.state.hearts <= 0) player.state.hearts = PLAYER.maxHearts;
   checkExit();
@@ -349,9 +387,9 @@ function frame(now) {
     maxHearts: PLAYER.maxHearts,
     combat,
   });
-  minimap.update({ player, enemies, iso, exit: activeExit >= 0 ? level.exits[activeExit] : null });
+  minimap.update({ player, enemies, iso, exit: openExit(), cages: cages?.list });
   // dash, shield, Muffler dome, exit hum, far-off city; camera pans enemy sounds by their place on screen
-  audio.update({ player, exit: activeExit >= 0 ? level.exits[activeExit] : null, paused, camera: iso.camera, enemies });
+  audio.update({ player, exit: openExit(), paused, camera: iso.camera, enemies });
   const p = player.position;
   debugEl.textContent =
     `${ZONES[zoneId].name} (${zoneId})  fps ${fps.toFixed(0)}` +
@@ -373,4 +411,7 @@ if (import.meta.env.DEV) window.__game = {
     get activeExit() { return activeExit; },
     get paused() { return paused; },
     get boss() { return boss; },
+    get miniboss() { return miniboss; },
+    get cages() { return cages; },
+    get exitOpen() { return exitOpen; },
   };

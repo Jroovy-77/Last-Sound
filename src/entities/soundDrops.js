@@ -22,7 +22,7 @@ export function createSoundDrops(scene, events) {
   }
 
   events.on('kill', ({ enemy }) => {
-    if (enemy.static) return; // boss heart
+    if (enemy.static && !enemy.boss) return; // boss heart, cage
     const value = ENEMIES[enemy.kind]?.song ?? 1;
     drop(enemy.position, value);
   });

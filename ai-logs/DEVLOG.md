@@ -32,5 +32,16 @@ TBD (record source + license here before use).
 | claude-kit-1216-01.txt | Claude Code | Plan, Phase 0-1 (scene, camera, dash), prototype zones, Phase 2 (arrow attacks, 3-beat combos x3 instruments, targeting, Q/E) |
 | [ต้องให้คนเติม: export log file] | Claude Code | Story cutscenes: storyboard, Gemini image prompts, green-screen keying, src/ui/cutscene.js (intro 18 s / outro 20 s), wiring in main.js and boss.js |
 
+## Features (16 Dec, Claude Code)
+- 21 instrument specials (7 each) with dust-and-light VFX scaled by level: `SPECIALS` in config, `src/combat/specials.js`, `src/fx/specialVfx.js`
+- Mini-boss "ผู้คุมเงียบ" (one per stage 1-3) with quest line; the exit opens when it dies
+- Three musician cages per stage: clear the guards, break the cage, pick a special (3 per run, then upgrades)
+- Export this session's chat log into `ai-logs/` with `/export` (not done by the agent)
+
+## Skill icons (16 Dec, Claude Code + Google Gemini)
+- Icons generated with Gemini image generation (some by Claude driving Chrome, some by the player by hand); sources in `Image Skill/`, 256px copies in `public/icons/`, wired in `src/ui/icons.js` (level-up / cage cards and combo list)
+- No art yet: Fog Veil, Pied Melody, Clear Air, new-instrument card
+- Export this session's chat log into `ai-logs/` with `/export` (not done by the agent)
+
 ## [MANUAL] edits
 None yet.

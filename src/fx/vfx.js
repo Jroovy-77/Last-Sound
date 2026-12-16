@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { INSTRUMENT_INFO } from '../config.js';
 import { createParticleLayer, SHAPE } from './particles.js';
 import { FX_LAYER } from './outline.js';
+import { createSpecialVfx } from './specialVfx.js';
 
 // Combat VFX. Each attack is built from layers (docs/vfx-plan.md §2):
 //   1. ground mark  - flat tapered stroke / crescent / thin rim (pooled shader meshes)
@@ -509,7 +510,10 @@ export function createVfx(scene) {
 
   const yawOf = (dir) => Math.atan2(dir.x, dir.z);
 
+  const special = createSpecialVfx(scene);
+
   return {
+    special,
     cast,
     dashStart,
     dashStep,
@@ -660,6 +664,7 @@ export function createVfx(scene) {
     update(dt) {
       ink.update(dt);
       glow.update(dt);
+      special.update(dt);
 
       // orb halo + trail, emitted at the orb's current position
       for (const [m, o] of orbs) {

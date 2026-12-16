@@ -102,11 +102,15 @@ export function createMinimap(root) {
   wrap.id = 'hud-minimap';
   wrap.innerHTML = '<div class="minimap-title"></div>';
   const titleEl = wrap.firstChild;
+  const questEl = document.createElement('div');
+  questEl.className = 'minimap-quest';
+  questEl.hidden = true;
   const canvas = document.createElement('canvas');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   wrap.appendChild(canvas);
+  wrap.appendChild(questEl);
   addMotes(wrap, { n: 12, rise: 8, size: [3, 7] }); // dust drifting off the wiped glass
   root.appendChild(wrap);
   const ctx = canvas.getContext('2d');
@@ -179,13 +183,15 @@ export function createMinimap(root) {
     lastReveal = null;
   }
 
-  function reveal(p) {
-    if (lastReveal && Math.hypot(p.x - lastReveal.x, p.z - lastReveal.z) < REVEAL_STEP) return;
-    lastReveal = { x: p.x, z: p.z };
+  function reveal(p, metres = REVEAL_RADIUS) {
+    if (metres === REVEAL_RADIUS) {
+      if (lastReveal && Math.hypot(p.x - lastReveal.x, p.z - lastReveal.z) < REVEAL_STEP) return;
+      lastReveal = { x: p.x, z: p.z };
+    }
     const e = explored.getContext('2d');
     const x = (p.x - bounds.minX) * PX_PER_M;
     const y = (p.z - bounds.minZ) * PX_PER_M;
-    const r = REVEAL_RADIUS * PX_PER_M;
+    const r = metres * PX_PER_M;
     const g = e.createRadialGradient(x, y, r * 0.6, x, y, r);
     g.addColorStop(0, '#fff');
     g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -205,7 +211,14 @@ export function createMinimap(root) {
   // World offset (dx, dz) -> map offset (u right, v down), in metres.
   const project = (dx, dz, up, right) => [dx * right.x + dz * right.z, -(dx * up.x + dz * up.z)];
 
-  function update({ player, enemies, exit, iso }) {
+  /** One quest line under the zone name; null hides it. */
+  function setQuest(text, done = false) {
+    questEl.hidden = !text;
+    questEl.textContent = text ?? '';
+    questEl.classList.toggle('done', done);
+  }
+
+  function update({ player, enemies, exit, iso, cages = [] }) {
     const up = iso.screenUp;
     const right = iso.screenRight;
     if (!outline) return;
@@ -234,7 +247,7 @@ export function createMinimap(root) {
     ctx.restore();
 
     for (const e of enemies.list) {
-      if (!e.alive) continue;
+      if (!e.alive || e.cage || e.boss) continue;
       const [x, y] = toPx(e.position.x, e.position.z);
       if (x < 0 || y < 0 || x > W || y > H) continue;
       const big = e.kind === 'muffler';
@@ -246,6 +259,29 @@ export function createMinimap(root) {
 
     ctx.restore(); // end of the glass clip
     ctx.drawImage(glass.rim, 0, 0, W, H);
+
+    // Offsets pulled in to an ellipse just inside the rim.
+    const toRim = (x, y, k = 0.74) => {
+      const t = Math.min(1, 1 / Math.max(1e-6, Math.hypot((x - cx) / (cx * k), (y - cy) / (cy * k))));
+      return [cx + (x - cx) * t, cy + (y - cy) * t, t];
+    };
+    const now = performance.now() / 1000;
+    // Musicians: only a faint lamp glimmer at the rim, drifting a little (no exact pointer)
+    for (const c of cages) {
+      if (c.state === 'broken') continue;
+      const [x, y] = toPx(c.x, c.z);
+      const a = Math.atan2(y - cy, x - cx) + Math.sin(now * 0.9 + c.x) * 0.16;
+      blob(ctx, cx + Math.cos(a) * cx * 0.76, cy + Math.sin(a) * cy * 0.76, 13, '217,163,91', 0.3 + 0.12 * Math.sin(now * 2 + c.z));
+    }
+    // Mini-boss: a larger rust dot, slow blink, held at the rim when off the map
+    for (const e of enemies.list) {
+      if (!e.alive || !e.boss) continue;
+      const [x, y] = toRim(...toPx(e.position.x, e.position.z), 0.78);
+      ctx.fillStyle = `rgba(168,67,47,${0.55 + 0.45 * Math.sin(now * 2.6)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Open exit: glowing diamond, or an arrow on the edge when off-map
     if (exit) {
@@ -276,5 +312,5 @@ export function createMinimap(root) {
     ctx.drawImage(kidDot, cx - 12, cy - 12, 24, 24);
   }
 
-  return { setLevel, update };
+  return { setLevel, update, setQuest, reveal: (p, metres) => outline && reveal(p, metres) };
 }

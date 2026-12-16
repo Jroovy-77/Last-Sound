@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import {
   NORMAL_ATTACKS, COMBOS, ATTACK_INTERVAL, BAND_BONUS, SKILL_LEVELS, CHORD_KEYS, INSTRUMENTS,
-  INSTRUMENT_INFO, TARGETING,
+  INSTRUMENT_INFO, TARGETING, SKILLS, SPECIALS,
 } from '../config.js';
+import { SPECIAL_CASTS, levelK, specialTint } from './specials.js';
 import { pickTarget } from './targeting.js';
 import { resolveShape, scaleSpec, specReach, spreadDirs, hitsRing, hitsLine } from './attacks.js';
 import { applyHit } from './damage.js';
@@ -21,9 +22,12 @@ const HOMING_TURN = 8; // rad/s
  *        'quake' {at, radius, instrument, step} (a drum quake / pulse lands),
  *        'beamTick' {instrument, kind: 'beam' | 'sweep'} (a held flute beam ticks)
  */
-export function createCombat({ player, enemies, vfx, events, unlockAll = false, damageMult = () => 1 }) {
-  const skills = createSkillState({ unlocked: unlockAll ? Object.keys(COMBOS) : [] });
-  const tracker = createComboTracker();
+export function createCombat({ player, enemies, vfx, events, scene = null, unlockAll = false, damageMult = () => 1 }) {
+  const skills = createSkillState({ defs: SKILLS, unlocked: unlockAll ? Object.keys(SKILLS) : [] });
+  const tracker = createComboTracker({ combos: SKILLS });
+  let encoreUntil = 0;
+  let charging = false;
+  const buff = { mul: 1, until: 0 }; // Clear Air: longer reach for a while
   const instruments = { owned: unlockAll ? [...INSTRUMENTS] : ['guitar'], current: 'guitar' };
   const projectiles = [];
   const pending = []; // Lv5 second casts
@@ -46,7 +50,9 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false, 
   }
 
   function hit(enemy, spec, origin, instrument, attackId) {
-    const r = applyHit(enemy, spec, origin, damageMult()); // Hits streak bonus (groove.js)
+    // the mini-boss dome halves normal attacks inside it (piercing sound gets through)
+    const dome = !spec.combo && !spec.piercesDome && enemies.domed?.(enemy.position) ? 0.5 : 1;
+    const r = applyHit(enemy, spec, origin, damageMult() * dome); // Hits streak bonus (groove.js)
     if (!r) return;
     vfx.spark(enemy.position, colorOf(instrument));
     events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun });
@@ -117,6 +123,10 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false, 
     const origin = player.position;
     const attackId = ++attackSeq;
     const color = colorOf(instrument);
+
+    if (spec.shape === 'special') {
+      return SPECIAL_CASTS[spec.id](spec, specialContext(spec, instrument, attackId));
+    }
 
     if (spec.shape === 'shield') {
       player.addShield(spec, color);
@@ -259,6 +269,36 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false, 
     return dir;
   }
 
+  /** What one special cast gets to work with (combat/specials.js). */
+  function specialContext(spec, instrument, attackId) {
+    return {
+      player, enemies, scene, events, after,
+      fx: vfx.special,
+      tint: specialTint(instrument),
+      k: levelK(spec.level),
+      pick,
+      dirTo,
+      facing: facingDir,
+      spot: (range, mode = 'nearest') => landingSpot({ range }, mode),
+      hit: (e, s, origin) => hit(e, s, origin, instrument, attackId),
+      addEffect: (e) => effects.push(e),
+      setEncore: (s) => { encoreUntil = time + s; },
+      encorePending: () => time < encoreUntil,
+      setRangeBuff: (mul, s) => { buff.mul = mul; buff.until = time + s; },
+      charging: () => charging,
+      setCharging: (v) => { charging = v; },
+      kick: () => events.emit('kick', {}),
+    };
+  }
+
+  /** Clear Air's reach bonus on a copy of the row. */
+  function reached(spec) {
+    if (time >= buff.until) return spec;
+    const s = { ...spec };
+    for (const k of ['range', 'radius']) if (k in s) s[k] *= buff.mul;
+    return s;
+  }
+
   /** Drum shield: a ring pulse around the kid every `tick` s for `duration` s. */
   function addAura(a, duration, instrument, attackId) {
     let left = duration;
@@ -319,28 +359,35 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false, 
   function normalAttack(chord, kind = 'press') {
     const instrument = instruments.current;
     const row = NORMAL_ATTACKS[chord];
-    const dir = fire(row[instrument], row.target, instrument);
+    const dir = fire(reached(row[instrument]), row.target, instrument);
     attackTimer = ATTACK_INTERVAL;
     events.emit('attack', { chord, instrument, dir, kind });
   }
 
   function fireCombo(id, level, instrument, band) {
-    const c = COMBOS[id];
-    let spec = { ...scaleSpec(c[instrument], level), combo: true };
+    const c = SKILLS[id];
+    let spec = { ...scaleSpec(c[instrument], level), combo: true, id, level };
     if (band && spec.damage) spec = { ...spec, damage: spec.damage * BAND_BONUS };
-    return fire(spec, c.target, instrument, { big: band });
+    if (SPECIALS[id]) vfx.special.castIn(player.position, specialTint(instrument), levelK(level));
+    return fire(reached(spec), c.target, instrument, { big: band });
   }
 
   /** A new arrow press: it is a beat for combos, and a normal attack unless it completes a combo. */
   function beat(chord) {
     const instrument = instruments.current;
     events.emit('beat', { chord, instrument });
-    const match = tracker.push(chord, instrument, time);
+    let match = tracker.push(chord, instrument, time);
+    // a special only answers to its own instrument, and only once unlocked (else: plain attack)
+    const own = match && SPECIALS[match.id];
+    if (own && (own.instrument !== instrument || !skills.isUnlocked(match.id))) match = null;
     if (match) {
       const r = skills.tryCast(match.id);
       if (r.ok) {
         tracker.consume();
+        const encore = time < encoreUntil && match.id !== 'encore';
+        if (encore) encoreUntil = 0;
         const dir = fireCombo(match.id, r.level, instrument, match.band);
+        if (encore) pending.push({ t: 0.45, id: match.id, level: r.level, instrument, band: match.band }); // free replay
         for (let i = 1; i < r.casts; i++) {
           pending.push({ t: SKILL_LEVELS.doubleCastDelay * i, id: match.id, level: r.level, instrument, band: match.band });
         }
@@ -445,7 +492,12 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false, 
     projectiles.length = 0;
     pending.length = 0;
     timers.length = 0;
+    for (const e of effects) e.dispose?.();
     effects.length = 0;
+    encoreUntil = 0;
+    buff.until = 0;
+    charging = false;
+    vfx.special?.clear();
   }
 
   return {
@@ -455,6 +507,13 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false, 
     now: () => time,
     update,
     switchInstrument,
+    /** Dev / tests: fire a skill without the beats or cooldown. */
+    debugCast(id, level = 1) {
+      const instrument = SPECIALS[id]?.instrument ?? instruments.current;
+      instruments.current = instrument;
+      const dir = fireCombo(id, level, instrument, false);
+      events.emit('cast', { id, instrument, level, band: false, dir });
+    },
     clearProjectiles,
   };
 }

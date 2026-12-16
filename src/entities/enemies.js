@@ -250,12 +250,17 @@ export function createEnemies(scene, events, vfx = null) {
     if (!e) {
       const { group, mats, anim, baseScale } = buildMesh(kind);
       scene.add(group);
-      e = { kind, mesh: group, mats, anim, baseScale, position: group.position };
+      e = { kind, mesh: group, mats, anim, baseScale, modelScale: baseScale, position: group.position };
       list.push(e);
     }
     Object.assign(e, {
       alive: true,
       dying: 0,
+      baseScale: e.modelScale,
+      static: false,
+      boss: false,
+      dome: 0,
+      ccResist: 1,
       hp: cfg.hp,
       maxHp: cfg.hp,
       radius: cfg.radius,
@@ -266,6 +271,11 @@ export function createEnemies(scene, events, vfx = null) {
       knockTime: 0,
       knockVel: { x: 0, z: 0 },
       flash: 0,
+      root: 0,
+      lure: null,
+      hop: 0,
+      home: null, // cage guards: {x, z, aggro}
+      pinned: false, // never teleported after the kid, not counted by the spawner's cap
       spawning: 0,
       striking: 0,
       atk: cfg.attack ? { state: 'chase', cd: cfg.attack.cooldown * 0.5, t: 0 } : null,
@@ -295,6 +305,10 @@ export function createEnemies(scene, events, vfx = null) {
 
   const tmp = new THREE.Vector3();
 
+  /** A cage guard waiting at its post: the kid is far and it has not been hurt. */
+  const idleGuard = (e, pp) => !!e.home && e.hp >= e.maxHp
+    && Math.hypot(pp.x - e.home.x, pp.z - e.home.z) > e.home.aggro;
+
   function update(dt, player, colliders) {
     const pp = player.position;
     for (const e of list) {
@@ -311,6 +325,12 @@ export function createEnemies(scene, events, vfx = null) {
       e.slowTime = Math.max(0, e.slowTime - dt);
       e.flash = Math.max(0, e.flash - dt);
       e.striking = Math.max(0, e.striking - dt);
+      e.root = Math.max(0, e.root - dt);
+      if (e.lure && (e.lure.t -= dt) <= 0) e.lure = null;
+      if (e.hop > 0) { // launched by Tremor Line
+        e.hop = Math.max(0, e.hop - dt);
+        e.position.y = Math.sin((e.hop / 0.4) * Math.PI) * 1.1;
+      }
       if (e.spawning > 0) {
         e.spawning = Math.max(0, e.spawning - dt);
         e.mesh.rotation.y = Math.atan2(pp.x - e.position.x, pp.z - e.position.z);
@@ -328,12 +348,15 @@ export function createEnemies(scene, events, vfx = null) {
         e.knockTime -= step;
         e.position.x += e.knockVel.x * step;
         e.position.z += e.knockVel.z * step;
-      } else if (e.stun === 0 && !(e.atk && attackStep(e, ENEMIES[e.kind].attack, dt, player, colliders))) {
-        tmp.set(pp.x - e.position.x, 0, pp.z - e.position.z);
+      } else if (e.stun === 0 && e.root === 0
+        && !(e.atk && !e.lure && !idleGuard(e, pp) && attackStep(e, ENEMIES[e.kind].attack, dt, player, colliders))) {
+        // taunted / charmed / lured, or a cage guard that has not seen the kid: walk there instead
+        const goal = e.lure ?? (idleGuard(e, pp) ? e.home : null);
+        tmp.set((goal ?? pp).x - e.position.x, 0, (goal ?? pp).z - e.position.z);
         const d = tmp.length();
         // Room maps: follow the flow field around walls (no-op on gray-box zones).
-        if (d > 2) colliders.steer?.(e.position, tmp, d);
-        if (d > 1e-3) {
+        if (!goal && d > 2) colliders.steer?.(e.position, tmp, d);
+        if (d > (goal ? 0.3 : 1e-3)) {
           const speed = e.speed * (e.slowTime > 0 ? 1 - e.slow : 1);
           e.position.addScaledVector(tmp.divideScalar(d), Math.min(d, speed * dt));
           e.mesh.rotation.y = Math.atan2(tmp.x, tmp.z);
@@ -344,7 +367,7 @@ export function createEnemies(scene, events, vfx = null) {
       const dx = e.position.x - pp.x;
       const dz = e.position.z - pp.z;
       const dist = Math.hypot(dx, dz);
-      if (!e.atk && dist < e.radius + PLAYER.radius && e.stun === 0) {
+      if (!e.atk && dist < e.radius + PLAYER.radius && e.stun === 0 && !e.lure?.harmless) {
         strike(e);
         hitPlayer(e, player);
         const n = dist || 1;
@@ -411,8 +434,16 @@ export function createEnemies(scene, events, vfx = null) {
     list,
     spawn,
     addStatic,
+    hitPlayer,
+    animate,
     update,
     clear,
     aliveCount: () => list.reduce((n, e) => n + (e.alive ? 1 : 0), 0),
+    /** True inside a living mini-boss silence dome. */
+    domed: (p) => list.some((e) => e.alive && e.dome && Math.hypot(e.position.x - p.x, e.position.z - p.z) <= e.dome),
+    remove(e) {
+      const i = list.indexOf(e);
+      if (i >= 0) list.splice(i, 1);
+    },
   };
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SPIRIT, INSTRUMENTS, INSTRUMENT_INFO } from '../config.js';
+import { SPIRIT, INSTRUMENTS, INSTRUMENT_INFO, SPECIALS } from '../config.js';
 import { instantiate } from './models.js';
 
 // Instrument spirits: the kid's weapons float beside him instead of being held.
@@ -108,7 +108,7 @@ export function createSpirits(scene, player, combat, events) {
       s.casting = s.anim.clipDuration('power') / SPIRIT.powerTimeScale;
       s.action = 0;
     } else s.casting = 0.6;
-    player.react('cast', id);
+    player.react('cast', SPECIALS[id]?.sound ?? id); // specials borrow a combo pose
   });
 
   function update(dt) {

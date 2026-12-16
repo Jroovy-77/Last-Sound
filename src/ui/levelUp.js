@@ -1,5 +1,6 @@
-import { COMBOS, INSTRUMENTS, INSTRUMENT_INFO, SKILL_LEVELS, SOUND } from '../config.js';
+import { COMBOS, SKILLS, INSTRUMENTS, INSTRUMENT_INFO, SKILL_LEVELS, SOUND } from '../config.js';
 import { cardFog, backGlow, smudge } from './hazeArt.js';
+import { skillIcon } from './icons.js';
 
 // Sound bar (left edge, vertical, fills bottom-up) + upgrade cards (docs/ui-design.md 6.9):
 // each card is a patch of fog; the selected one is lit from behind.
@@ -23,6 +24,7 @@ export function createLevelUp(root, events, combat) {
   const state = { sound: 0, level: 0, damage: 1 };
   let cards = null; // open cards, or null
   let queued = 0; // level-ups waiting (a big pickup can fill the bar twice)
+  const offers = []; // cage cards waiting behind an open panel
 
   const bar = document.createElement('div');
   bar.id = 'hud-sound';
@@ -48,14 +50,14 @@ export function createLevelUp(root, events, combat) {
   function pool() {
     const { skills, instruments } = combat;
     const out = [];
-    for (const id of skills.lockedIds()) {
+    for (const id of skills.lockedIds().filter((k) => COMBOS[k])) { // specials come from cages only
       const c = COMBOS[id];
-      out.push({ kind: 'unlock', title: `New skill: ${c.name}`, desc: `Play ${c.keys.map((k) => ARROW[k]).join(' ')}`, apply: () => skills.unlock(id) });
+      out.push({ kind: 'unlock', id, title: `New skill: ${c.name}`, desc: `Play ${c.keys.map((k) => ARROW[k]).join(' ')}`, apply: () => skills.unlock(id) });
     }
     for (const id of skills.unlockedIds()) {
       const l = skills.level(id);
       if (l >= SKILL_LEVELS.max) continue;
-      out.push({ kind: 'up', title: `${COMBOS[id].name} Lv${l + 1}`, desc: LEVEL_TEXT[l + 1], apply: () => skills.upgrade(id) });
+      out.push({ kind: 'up', id, title: `${SKILLS[id].name} Lv${l + 1}`, desc: LEVEL_TEXT[l + 1], apply: () => skills.upgrade(id) });
     }
     for (const inst of INSTRUMENTS) {
       if (instruments.owned.includes(inst)) continue;
@@ -65,7 +67,7 @@ export function createLevelUp(root, events, combat) {
       });
     }
     out.push({
-      kind: 'dmg', title: 'Louder', desc: `All damage +${Math.round(SOUND.damageCard * 100)}%`,
+      kind: 'dmg', id: 'louder', title: 'Louder', desc: `All damage +${Math.round(SOUND.damageCard * 100)}%`,
       apply: () => { state.damage += SOUND.damageCard; },
     });
     return out;
@@ -80,15 +82,28 @@ export function createLevelUp(root, events, combat) {
   function open() {
     const all = pool().sort(() => Math.random() - 0.5);
     // no skill yet: the first level always offers one, so Hits can start
-    if (!combat.skills.unlockedIds().length) all.sort((a, b) => (b.kind === 'unlock') - (a.kind === 'unlock'));
-    cards = all.slice(0, 3).sort(() => Math.random() - 0.5);
-    panel.innerHTML = '<h2>Sound full · choose one</h2><div class="lu-cards">' +
+    if (!combat.skills.unlockedIds().some((k) => COMBOS[k])) all.sort((a, b) => (b.kind === 'unlock') - (a.kind === 'unlock'));
+    show(all.slice(0, 3).sort(() => Math.random() - 0.5), 'Sound full · choose one');
+    events.emit('levelUp', { level: state.level });
+  }
+
+  function show(list, heading) {
+    cards = list;
+    panel.innerHTML = `<h2>${heading}</h2><div class="lu-cards">` +
       cards.map((c, i) => `<button class="lu-card ${c.kind}" data-i="${i}"${c.color ? ` style="--c:${c.color};--glow:${c.glow}"` : ''}>` +
-        `<b>${c.title}</b><span>${c.desc}</span></button>`).join('') + '</div>' +
+        `${skillIcon(c.id)}<b>${c.title}</b><span>${c.desc}</span></button>`).join('') + '</div>' +
       '<p class="lu-hint"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> choose · <kbd class="wide">Enter</kbd> take</p>';
     panel.hidden = false;
     select(0);
-    events.emit('levelUp', { level: state.level });
+  }
+
+  /** Show these cards now, or right after the ones already open. */
+  function offer(list, heading) {
+    if (cards) offers.push([list, heading]);
+    else {
+      show(list, heading);
+      events.emit('levelUp', { level: state.level });
+    }
   }
 
   function pick(i) {
@@ -97,7 +112,8 @@ export function createLevelUp(root, events, combat) {
     cards = null;
     panel.hidden = true;
     events.emit('cardPick', { index: i });
-    if (queued > 0) { queued--; open(); }
+    if (offers.length) show(...offers.shift());
+    else if (queued > 0) { queued--; open(); }
   }
 
   panel.addEventListener('mouseover', (e) => {
@@ -110,7 +126,7 @@ export function createLevelUp(root, events, combat) {
   });
   window.addEventListener('keydown', (e) => {
     if (!cards || e.repeat) return;
-    if (document.querySelector('#screen:not([hidden])')) return; // pause / menu on top owns the keys
+    if (document.querySelector('#screen:not([hidden]), #cutscene:not([hidden])')) return; // menu / cutscene on top owns the keys
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') select(sel - 1);
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') select(sel + 1);
     else if (e.code === 'Enter' || e.code === 'NumpadEnter') pick(sel);
@@ -137,5 +153,6 @@ export function createLevelUp(root, events, combat) {
     get damage() { return state.damage; },
     get level() { return state.level; },
     pick,
+    offer,
   };
 }
