@@ -1,81 +1,254 @@
-import { INSTRUMENTS, INSTRUMENT_INFO, COMBOS, COMBO_ORDER } from '../config.js';
+import { INSTRUMENTS, INSTRUMENT_INFO, COMBOS, COMBO_ORDER, COMBO_WINDOW, SKILL_LEVELS } from '../config.js';
 
-// DOM HUD: hearts (top-right; minimap is top-left, see minimap.js), instruments (bottom-left), last 3 beats (bottom center),
-// combo list with progress + cooldown (bottom-right). Timer and Song bar come in Phases 6-7.
+// DOM HUD, styled as a frameless "sheet music" layer over the gray world (see style.css, HUD block).
+//   top-left  minimap (minimap.js)          top-right  hearts
+//   bottom-left instruments (Q / E)         bottom-centre last 3 beats on a staff + combo window
+//   bottom-right combo list (keys, name, level pips, cooldown)
+//   centre: zone banner, cast / fizzle toast, hurt flash on the screen edge.
+// Steady values (hearts, owned instruments, cooldowns, beats) are read in update() and written to
+// the DOM only when they change. One-shot feedback (pops, flashes, shakes) reacts to game events.
+// Top-centre stays free for the stage timer and Song bar (Phases 6-7).
 
-const ARROWS = { C: '↑', G: '→', Am: '↓', F: '←' };
+const ROT = { C: 0, G: 90, Am: 180, F: 270 }; // arrow key per chord: ↑ → ↓ ←
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
-export function createHud(root) {
+const arrow = (chord) =>
+  `<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${ROT[chord]}deg)" aria-hidden="true">` +
+  '<path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg>';
+
+const HEART_PATH = 'M12 20.5s-7.6-4.7-9.6-9.4C.9 7.4 3.4 3.8 7 3.8c2.1 0 3.7 1.1 5 2.9 1.3-1.8 2.9-2.9 5-2.9 3.6 0 6.1 3.6 4.6 7.3-2 4.7-9.6 9.4-9.6 9.4z';
+const heart = () =>
+  `<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path class="h-fill" d="${HEART_PATH}"/>` +
+  `<path class="h-line" d="${HEART_PATH}"/><path class="h-shine" d="M6.6 6.8c-1.3.3-2 1.6-1.8 2.9"/></svg>`;
+
+const ICONS = {
+  guitar:
+    '<path d="M21.5 4.5l6 6M24.5 7.5L16 16"/>' +
+    '<path d="M16.6 15.4c-2.3-2.3-6.4-1.9-7.6.9-.9 2-.1 3.2-2 5-2.3 2.2-2.1 5.1-.1 7.1s4.9 2.2 7.1-.1c1.8-1.9 3-1.1 5-2 2.8-1.2 3.2-5.3.9-7.6z"/>' +
+    '<circle cx="13" cy="21" r="1.9"/><path d="M9.5 24.5l3 3"/>',
+  drum:
+    '<ellipse cx="16" cy="15" rx="10" ry="3.8"/><path d="M6 15v8.5c0 2.2 4.5 3.9 10 3.9s10-1.7 10-3.9V15"/>' +
+    '<path d="M6 19l20 5.5M26 19L6 24.5"/><path d="M11 11L6.5 4.5M21 11l4.5-6.5"/>',
+  flute:
+    '<path d="M5.5 26.5L26.5 5.5" class="thick"/><path d="M23 9l1.6 1.6"/>' +
+    '<circle cx="19" cy="13" r="1" class="dot"/><circle cx="16" cy="16" r="1" class="dot"/>' +
+    '<circle cx="13" cy="19" r="1" class="dot"/><circle cx="10" cy="22" r="1" class="dot"/>',
+};
+const icon = (inst) => `<svg class="inst-icon" viewBox="0 0 32 32" aria-hidden="true">${ICONS[inst]}</svg>`;
+const LOCK =
+  '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/>' +
+  '<path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>';
+
+/** Restart a one-shot CSS animation class. */
+function replay(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth; // reflow so the animation starts again
+  el.classList.add(cls);
+}
+
+export function createHud(root, events) {
   root.insertAdjacentHTML(
     'beforeend',
-    `<div id="hud-hearts"></div>
+    `<div id="hud-hurt"></div>
+     <div id="hud-banner" aria-live="polite"><div class="sub"></div><div class="title"></div><div class="rule"></div></div>
+     <div id="hud-toast" aria-live="polite"></div>
+     <div id="hud-hearts" role="img"></div>
      <div id="hud-instruments">
-       <span class="hud-key">Q</span>
-       ${INSTRUMENTS.map((i) => `<div class="inst" data-inst="${i}" style="--c:${hex(INSTRUMENT_INFO[i].color)}">${INSTRUMENT_INFO[i].name}</div>`).join('')}
-       <span class="hud-key">E</span>
+       <kbd>Q</kbd>
+       ${INSTRUMENTS.map((i) => `<div class="inst" data-inst="${i}" style="--c:${hex(INSTRUMENT_INFO[i].color)}">
+          <div class="disc">${icon(i)}</div><span class="label">${INSTRUMENT_INFO[i].name}</span>
+        </div>`).join('')}
+       <kbd>E</kbd>
      </div>
-     <div id="hud-beats">${[0, 1, 2].map(() => '<div class="beat"></div>').join('')}</div>
+     <div id="hud-beats">
+       <div class="staff">${[0, 1, 2].map(() => '<div class="beat"><span class="glyph"></span></div>').join('')}</div>
+       <div class="window"><i></i></div>
+     </div>
      <div id="hud-combos">
-       ${COMBO_ORDER.map((id) => `<div class="combo" data-id="${id}">
+       ${COMBO_ORDER.map((id) => `<div class="combo locked" data-id="${id}">
           <div class="cd"></div>
-          <span class="keys">${COMBOS[id].keys.map((k) => `<b>${ARROWS[k]}</b>`).join('')}</span>
+          <span class="keys">${COMBOS[id].keys.map((k) => `<b>${arrow(k)}</b>`).join('')}</span>
           <span class="name">${COMBOS[id].name}</span>
-          <span class="lv"></span>
+          <span class="meta"><span class="cdt"></span>
+            <span class="pips">${Array.from({ length: SKILL_LEVELS.max }, () => '<i></i>').join('')}</span>${LOCK}</span>
         </div>`).join('')}
      </div>`,
   );
 
-  const heartsEl = root.querySelector('#hud-hearts');
+  const $ = (s) => root.querySelector(s);
+  const heartsEl = $('#hud-hearts');
+  const hurtEl = $('#hud-hurt');
+  const bannerEl = $('#hud-banner');
+  const toastEl = $('#hud-toast');
+  const beatsEl = $('#hud-beats');
+  const windowEl = beatsEl.querySelector('.window');
+  const windowBar = windowEl.firstElementChild;
   const instEls = Object.fromEntries([...root.querySelectorAll('.inst')].map((el) => [el.dataset.inst, el]));
-  const beatEls = [...root.querySelectorAll('.beat')];
-  const comboEls = Object.fromEntries(
+  const beatEls = [...beatsEl.querySelectorAll('.beat')];
+  const combos = Object.fromEntries(
     [...root.querySelectorAll('.combo')].map((el) => [
       el.dataset.id,
-      { el, cd: el.querySelector('.cd'), lv: el.querySelector('.lv'), keys: [...el.querySelectorAll('.keys b')] },
+      {
+        el,
+        cd: el.querySelector('.cd'),
+        cdt: el.querySelector('.cdt'),
+        pips: [...el.querySelectorAll('.pips i')],
+        keys: [...el.querySelectorAll('.keys b')],
+        state: '',
+        lv: -1,
+        prog: -1,
+        cdText: '',
+      },
     ]),
   );
 
-  let lastHearts = '';
+  let hearts = -1;
+  let maxHearts = -1;
+  let beatKey = '';
+  let instKey = '';
+  let toastTimer = 0;
+  let bannerTimer = 0;
+  const played = []; // last 3 beats as the HUD saw them (the tracker empties itself on a cast)
+  let holdUntil = 0; // keep the 3 combo beats lit for a moment after a cast
 
-  return {
-    update({ hearts, maxHearts, combat }) {
-      const h = `${hearts}/${maxHearts}`;
-      if (h !== lastHearts) {
-        lastHearts = h;
-        heartsEl.innerHTML = Array.from({ length: maxHearts }, (_, i) =>
-          `<span class="heart${i < hearts ? '' : ' empty'}">♥</span>`).join('');
-      }
+  function renderHearts(h, max) {
+    if (max !== maxHearts) {
+      heartsEl.innerHTML = Array.from({ length: max }, heart).join('');
+      maxHearts = max;
+    }
+    const els = heartsEl.children;
+    for (let i = 0; i < max; i++) {
+      const full = i < h;
+      els[i].classList.toggle('empty', !full);
+      if (!full && i < hearts) replay(els[i], 'break'); // this heart was just lost
+      if (full && hearts >= 0 && i >= hearts) replay(els[i], 'regain');
+    }
+    heartsEl.classList.toggle('low', h === 1);
+    heartsEl.setAttribute('aria-label', `หัวใจ ${h} จาก ${max}`);
+    hearts = h;
+  }
 
-      const { instruments, skills, tracker } = combat;
-      for (const i of INSTRUMENTS) {
-        instEls[i].classList.toggle('owned', instruments.owned.includes(i));
-        instEls[i].classList.toggle('active', instruments.current === i);
-      }
+  function toast(text, kind, color) {
+    toastEl.textContent = text;
+    toastEl.className = kind;
+    toastEl.style.setProperty('--c', color || '');
+    replay(toastEl, 'show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1100);
+  }
 
-      const now = combat.now();
-      const recent = tracker.recent(now);
+  if (events) {
+    events.on('beat', ({ chord, instrument }) => {
+      played.push({ chord, instrument });
+      if (played.length > 3) played.shift();
+      holdUntil = 0;
+      beatKey = ''; // force a redraw so the newest slot pops even when the glyph repeats
+      beatsEl.classList.remove('cast');
+      replay(beatsEl, 'pulse');
+    });
+    events.on('cast', ({ id, instrument, level, band }) => {
+      const c = combos[id];
+      replay(c?.el, 'fire');
+      holdUntil = performance.now() + 520;
+      beatKey = '#cast'; // redraw (clear) the slots once the hold ends
       beatEls.forEach((el, i) => {
-        const b = recent[i];
-        el.textContent = b ? ARROWS[b.chord] : '';
-        el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '#444');
+        const b = played[i];
+        el.firstElementChild.innerHTML = b ? arrow(b.chord) : '';
+        el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '');
         el.classList.toggle('on', !!b);
       });
+      replay(beatEls[2], 'pop');
+      replay(beatsEl, 'cast');
+      const name = COMBOS[id].name + (level > 1 ? `  Lv${level}` : '');
+      toast(band ? `${name} · เต็มวง!` : name, band ? 'cast band' : 'cast', hex(INSTRUMENT_INFO[instrument].color));
+    });
+    events.on('fizzle', ({ id, reason }) => {
+      replay(combos[id]?.el, 'deny');
+      toast(reason === 'locked' ? `${COMBOS[id].name} · ยังไม่ปลด` : `${COMBOS[id].name} · รอคูลดาวน์`, 'fizzle');
+    });
+    events.on('switch', ({ instrument }) => replay(instEls[instrument], 'swap'));
+    events.on('playerHit', () => {
+      replay(heartsEl, 'shake');
+      replay(hurtEl, 'flash');
+    });
+    events.on('shieldBlock', () => replay(heartsEl, 'shielded'));
+  }
+
+  return {
+    /** Big zone title in the centre, fades out by itself. */
+    showBanner(title, sub = '') {
+      bannerEl.querySelector('.title').textContent = title;
+      bannerEl.querySelector('.sub').textContent = sub;
+      replay(bannerEl, 'show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => bannerEl.classList.remove('show'), 2600);
+    },
+
+    update({ hearts: h, maxHearts: max, combat }) {
+      if (h !== hearts || max !== maxHearts) renderHearts(h, max);
+
+      const { instruments, skills, tracker } = combat;
+      const ik = instruments.current + '|' + instruments.owned.join(',');
+      if (ik !== instKey) {
+        instKey = ik;
+        for (const i of INSTRUMENTS) {
+          instEls[i].classList.toggle('owned', instruments.owned.includes(i));
+          instEls[i].classList.toggle('active', instruments.current === i);
+        }
+      }
+
+      // Last 3 beats: glyph in the colour of the instrument that played it, newest one pops.
+      const now = combat.now();
+      const recent = tracker.recent(now);
+      const bk = recent.map((b) => b.chord + b.instrument + b.t).join('|');
+      const holding = performance.now() < holdUntil;
+      if (!holding && beatsEl.classList.contains('cast')) beatsEl.classList.remove('cast');
+      if (!holding && bk !== beatKey) {
+        beatKey = bk;
+        if (!recent.length) played.length = 0;
+        beatEls.forEach((el, i) => {
+          const b = recent[i];
+          el.firstElementChild.innerHTML = b ? arrow(b.chord) : '';
+          el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '');
+          el.classList.toggle('on', !!b);
+          if (b && i === recent.length - 1) replay(el, 'pop');
+        });
+      }
+      // Combo window: how long until the played beats expire.
+      const left = recent.length && recent.length < 3 ? 1 - (now - recent[recent.length - 1].t) / COMBO_WINDOW : 0;
+      windowEl.classList.toggle('live', left > 0);
+      windowBar.style.transform = `scaleX(${Math.max(0, left).toFixed(3)})`;
 
       const progress = tracker.progress(now);
       for (const id of COMBO_ORDER) {
-        const c = comboEls[id];
+        const c = combos[id];
         const lv = skills.level(id);
         const f = skills.cooldownFraction(id);
-        c.el.classList.toggle('locked', lv === 0);
-        c.el.classList.toggle('ready', lv > 0 && f === 0);
-        c.lv.textContent = lv ? `Lv${lv}` : '🔒';
-        c.cd.style.width = `${Math.round(f * 100)}%`;
-        const p = lv > 0 && f === 0 ? progress[id] : 0;
-        c.keys.forEach((k, i) => {
-          k.classList.toggle('done', i < p);
-          k.classList.toggle('next', p > 0 && i === p);
-        });
+        const state = lv === 0 ? 'locked' : f > 0 ? 'cooling' : 'ready';
+        if (state !== c.state) {
+          if (state === 'ready' && c.state === 'cooling') replay(c.el, 'refresh');
+          c.el.classList.remove('locked', 'cooling', 'ready');
+          c.el.classList.add(state);
+          c.state = state;
+        }
+        if (lv !== c.lv) {
+          c.lv = lv;
+          c.pips.forEach((p, i) => p.classList.toggle('on', i < lv));
+          c.el.setAttribute('aria-label', `${COMBOS[id].name} เลเวล ${lv}`);
+        }
+        c.cd.style.transform = `scaleX(${f.toFixed(3)})`;
+        const t = state === 'cooling' ? skills.cooldownLeft(id).toFixed(1) : '';
+        if (t !== c.cdText) c.cdt.textContent = c.cdText = t;
+        const p = state === 'ready' ? progress[id] : 0;
+        if (p !== c.prog) {
+          c.prog = p;
+          c.el.classList.toggle('primed', p > 0);
+          c.keys.forEach((k, i) => {
+            k.classList.toggle('done', i < p);
+            k.classList.toggle('next', p > 0 && i === p);
+          });
+        }
       }
     },
   };

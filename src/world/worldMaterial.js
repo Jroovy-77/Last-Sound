@@ -57,6 +57,8 @@ export function applyWorldEnv(env) {
   const h = env.heightFog;
   worldUniforms.uHFog.value.set(h?.density ?? 0, h?.height ?? 1, h?.scale ?? 0.08, h?.start ?? 10);
   worldUniforms.uGlowSat.value = env.glowSaturation ?? 0.7;
+  // Per-stage color amount: the world gets less gray as the kid nears the boss (stage 3, theater).
+  worldUniforms.uSaturation.value = env.saturation ?? WORLD.saturation;
 }
 
 const NOISE = /* glsl */ `

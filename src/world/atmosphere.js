@@ -99,7 +99,123 @@ function patches(ctx, S, rand, n) {
   }
 }
 
+/** Square tile grid with dark grout; every tile a slightly different shade, some cracked. */
+function tileGrid(ctx, S, rand, n, base) {
+  const t = S / n;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const v = Math.round(base + (rand() - 0.5) * 26);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(i * t, j * t, t, t);
+      // soft bevel: lighter top-left edge, darker bottom-right
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(i * t, j * t, t, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.1)';
+      ctx.fillRect(i * t, j * t + t - 3, t, 2);
+      if (rand() < 0.05) {
+        ctx.strokeStyle = 'rgba(30,30,30,0.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(i * t + rand() * t, j * t);
+        ctx.lineTo(i * t + rand() * t, j * t + t * 0.5);
+        ctx.lineTo(i * t + rand() * t, j * t + t);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.fillStyle = 'rgba(40,40,40,0.85)';
+  for (let i = 0; i <= n; i++) {
+    ctx.fillRect(i * t - 1, 0, 2, S);
+    ctx.fillRect(0, i * t - 1, S, 2);
+  }
+}
+
+/**
+ * Herringbone paving: brick-sized stones laid in a zig-zag (90° pairs), each a slightly
+ * different shade, dark joints. One 512 px tile = 8 x 8 herringbone cells, seamless.
+ */
+function herringbone(ctx, S, rand, cells, base) {
+  const u = S / cells; // cell = one 2:1 stone pair
+  const stone = (x, y, w, h) => {
+    const v = Math.round(base + (rand() - 0.5) * 34);
+    wrapped(S, x + w / 2, y + h / 2, Math.max(w, h), (px, py) => {
+      const ox = px - w / 2;
+      const oy = py - h / 2;
+      ctx.fillStyle = `rgb(${v},${v - 2},${v - 5})`;
+      ctx.fillRect(ox, oy, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fillRect(ox, oy, w, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.fillRect(ox, oy + h - 2, w, 2);
+      ctx.strokeStyle = 'rgba(45,40,38,0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(ox + 0.75, oy + 0.75, w - 1.5, h - 1.5);
+    });
+  };
+  for (let i = 0; i < cells; i++) {
+    for (let j = 0; j < cells; j++) {
+      const x = i * u;
+      const y = j * u;
+      // alternate cells flip the pair so rows zig-zag
+      if ((i + j) % 2 === 0) {
+        stone(x, y, u, u / 2);
+        stone(x, y + u / 2, u / 2, u / 2);
+        stone(x + u / 2, y + u / 2, u / 2, u / 2);
+      } else {
+        stone(x, y, u / 2, u);
+        stone(x + u / 2, y, u / 2, u / 2);
+        stone(x + u / 2, y + u / 2, u / 2, u / 2);
+      }
+    }
+  }
+}
+
+/** Worn floorboards along x, staggered butt joints, a few nail dots and scuffs. */
+function boards(ctx, S, rand, rows, base) {
+  const h = S / rows;
+  for (let r = 0; r < rows; r++) {
+    let x = -rand() * S * 0.3;
+    while (x < S) {
+      const w = S * (0.25 + rand() * 0.35);
+      const v = Math.round(base + (rand() - 0.5) * 30);
+      wrapped(S, x + w / 2, r * h + h / 2, w, (px, py) => {
+        const ox = px - w / 2;
+        const oy = py - h / 2;
+        ctx.fillStyle = `rgb(${v},${v - 6},${v - 12})`;
+        ctx.fillRect(ox, oy, w, h);
+        // grain streaks
+        for (let k = 0; k < 3; k++) {
+          ctx.fillStyle = `rgba(0,0,0,${0.04 + rand() * 0.05})`;
+          ctx.fillRect(ox, oy + rand() * h, w, 1);
+        }
+        ctx.fillStyle = 'rgba(30,22,18,0.75)';
+        ctx.fillRect(ox, oy, 2, h); // butt joint
+        ctx.fillStyle = 'rgba(30,22,18,0.4)';
+        ctx.fillRect(ox + 6, oy + h * 0.3, 2, 2);
+        ctx.fillRect(ox + 6, oy + h * 0.7, 2, 2);
+      });
+      x += w;
+    }
+  }
+  ctx.fillStyle = 'rgba(30,22,18,0.8)';
+  for (let r = 0; r <= rows; r++) ctx.fillRect(0, r * h - 1, S, 2);
+}
+
 const GROUND_RECIPES = {
+  /** Plaza stone paving: herringbone + rain blotches + grit. */
+  paving(ctx, S, rand) {
+    herringbone(ctx, S, rand, 8, 212);
+    blotches(ctx, S, rand, 34, 50, 150, 0.14);
+    blotches(ctx, S, rand, 70, 10, 34, 0.1);
+    speckle(ctx, S, rand, 5000, 70, 230, 0.25);
+    cracks(ctx, S, rand, 3, 60, 0.3);
+  },
+  /** Theater floor: old boards, dusty blotches. */
+  boards(ctx, S, rand) {
+    boards(ctx, S, rand, 12, 214);
+    blotches(ctx, S, rand, 30, 50, 140, 0.16);
+    speckle(ctx, S, rand, 3000, 80, 220, 0.2);
+  },
   /** Worn asphalt: big soft tone shifts, coarse aggregate, cracks, repair patches. */
   asphalt(ctx, S, rand) {
     ctx.fillStyle = 'rgb(214,214,214)';
@@ -110,6 +226,13 @@ const GROUND_RECIPES = {
     speckle(ctx, S, rand, 9000, 120, 255, 0.35);
     speckle(ctx, S, rand, 2500, 40, 90, 0.4);
     cracks(ctx, S, rand, 5, 50, 0.35);
+  },
+  /** Grimy station floor tiles: grid + damp blotches + dirt speckle. */
+  tile(ctx, S, rand) {
+    tileGrid(ctx, S, rand, 16, 205);
+    blotches(ctx, S, rand, 30, 50, 140, 0.18);
+    blotches(ctx, S, rand, 60, 10, 30, 0.12);
+    speckle(ctx, S, rand, 4000, 60, 200, 0.25);
   },
 };
 
@@ -211,7 +334,8 @@ export function buildPools(pools) {
   const m = new THREE.Matrix4();
   const c = new THREE.Color();
   pools.forEach((p, i) => {
-    m.makeScale(p.r * 2, 1, p.r * 2).setPosition(p.x, 0.04 + (i % 4) * 0.004, p.z);
+    // above every floor decal (decals top out below ~0.1 m) so the glow never shares their depth
+    m.makeScale(p.r * 2, 1, p.r * 2).setPosition(p.x, 0.12 + (i % 4) * 0.003, p.z);
     mesh.setMatrixAt(i, m);
     mesh.setColorAt(i, c.setHex(p.c).multiplyScalar(p.i));
   });

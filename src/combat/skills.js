@@ -50,6 +50,9 @@ export function createSkillState({ defs = COMBOS, unlocked = [] } = {}) {
       return s.level === 0 ? 0 : s.cooldown / maxCooldown(id);
     },
 
+    /** Seconds until ready (0 when ready or locked). */
+    cooldownLeft: (id) => state[id].cooldown,
+
     snapshot: () => Object.fromEntries(ids.map((id) => [id, state[id].level])),
     restore(snap) {
       for (const id of ids) {

@@ -57,13 +57,13 @@ const EXIT_RADIUS = 2.5;
 let level = null;
 let activeExit = -1;
 
-const banner = document.createElement('div');
-banner.style.cssText =
-  'position:absolute;left:0;right:0;top:22%;text-align:center;font-size:34px;font-weight:700;' +
-  'color:#f2efe8;text-shadow:0 2px 12px #000a;letter-spacing:2px;pointer-events:none;' +
-  'opacity:0;transition:opacity 0.6s';
-document.getElementById('ui').appendChild(banner);
-let bannerTimer = 0;
+// Banner subtitle per zone: the tutorial room, the 3 stages, then the boss.
+const zoneSubtitle = (id) => {
+  const i = ZONE_ORDER.indexOf(id);
+  if (id === 'tutorial') return 'บทนำ';
+  if (id === 'theater') return 'บทสุดท้าย';
+  return i > 0 ? `ด่าน ${i}` : '';
+};
 
 function loadZone(id) {
   if (level) {
@@ -90,9 +90,7 @@ function loadZone(id) {
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
   iso.snapTo(player.position);
-  banner.textContent = ZONES[id].name;
-  banner.style.opacity = 1;
-  bannerTimer = 2.5;
+  hud.showBanner(ZONES[id].name, zoneSubtitle(id));
 }
 
 // Screen-edge darkening (CSS, no GPU cost). Under the HUD: #ui children added later sit on top.
@@ -122,7 +120,7 @@ const enemies = createEnemies(scene, events);
 const spawner = createProtoSpawner(enemies);
 const combat = createCombat({ player, enemies, vfx, events, unlockAll });
 const spirits = createSpirits(scene, player, combat, events);
-const hud = createHud(document.getElementById('ui'));
+const hud = createHud(document.getElementById('ui'), events);
 const minimap = createMinimap(document.getElementById('ui'));
 
 const stats = { kills: 0 };
@@ -139,8 +137,15 @@ window.addEventListener('resize', () => {
 const pauseEl = document.createElement('div');
 pauseEl.id = 'pause';
 pauseEl.hidden = true;
-pauseEl.innerHTML = '<h1>หยุดเกม</h1><p>Esc เล่นต่อ</p>' +
-  '<p class="pause-keys">WASD เดิน · Shift พุ่งหลบ · ลูกศร โจมตี · 3 ลูกศร = คอมโบ · Q/E เปลี่ยนเครื่องดนตรี</p>';
+pauseEl.innerHTML =
+  '<div class="pause-card"><div class="pause-sub">Last Sound</div><h1>หยุดเกม</h1><div class="rule"></div>' +
+  '<p class="resume"><kbd>Esc</kbd> เล่นต่อ</p>' +
+  '<dl class="pause-keys">' +
+  '<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>เดินหลบ</dd>' +
+  '<dt><kbd class="wide">Shift</kbd></dt><dd>พุ่งหลบ</dd>' +
+  '<dt><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><kbd>←</kbd></dt><dd>บีทโจมตี · 3 บีทต่อกัน = คอมโบ</dd>' +
+  '<dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>สลับเครื่องดนตรี</dd>' +
+  '</dl></div>';
 document.getElementById('ui').appendChild(pauseEl);
 let paused = false;
 
@@ -157,11 +162,17 @@ function setPaused(v) {
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (e.code === 'Escape') setPaused(!paused);
+  if (e.code === 'F3') {
+    e.preventDefault();
+    debugEl.hidden = !debugEl.hidden;
+  }
 });
 // Auto-pause when the tab loses focus.
 window.addEventListener('blur', () => { if (!paused) setPaused(true); });
 
+// Dev readout: hidden by default so it does not cover the HUD; F3 or ?debug shows it.
 const debugEl = document.getElementById('debug');
+debugEl.hidden = !params.has('debug');
 loadZone(zoneId);
 
 function step(dt) {
@@ -192,7 +203,6 @@ function frame(now) {
       step(SIM.fixedDt);
       acc -= SIM.fixedDt;
     }
-    if (bannerTimer > 0 && (bannerTimer -= frameDt) <= 0) banner.style.opacity = 0;
     vfx.update(frameDt);
     spirits.update(frameDt);
   }

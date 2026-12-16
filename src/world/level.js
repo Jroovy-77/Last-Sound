@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { WORLD } from '../config.js';
 import { ZONES, zoneObstacles } from './zones.js';
-import { STAGES } from './maps/index.js';
+import { STAGES, BOSS_MAP } from './maps/index.js';
 import { generateMap } from './mapGen.js';
 import { buildStage, indexColliders, addFlowField } from './mapBuilder.js';
 import { worldMaterial, glowMaterial } from './worldMaterial.js';
@@ -9,7 +9,7 @@ import { worldMaterial, glowMaterial } from './worldMaterial.js';
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
 
 // Zones with a real 3D map (src/world/maps). Other zones still use the gray-box data.
-const STAGE_MAPS = { stage1: STAGES[0], stage2: STAGES[1], stage3: STAGES[2] };
+const STAGE_MAPS = { stage1: STAGES[0], stage2: STAGES[1], stage3: STAGES[2], theater: BOSS_MAP };
 
 /** Real stage map: merged chunk meshes, same return shape as the gray-box path. */
 function buildMapZone(scene, zoneId, zone) {
@@ -56,6 +56,7 @@ function buildMapZone(scene, zoneId, zone) {
     bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half },
     setActiveExit: stage.setActiveExit,
     occlusion: stage.occlusion, // building fade state (debug / tests)
+    boss: map.boss, // boss zone: where the boss stands + fight area (null on stages)
     update(dt, target, camera, renderer) {
       colliders.retarget(target.x, target.z);
       stage.update(dt, target, camera, renderer);

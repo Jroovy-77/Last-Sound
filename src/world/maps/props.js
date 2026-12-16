@@ -68,7 +68,7 @@ export function car(kit, x, z, ry, color, kind = 'car') {
     roofTop = 1.74;
   } else {
     f.box(0, 0.74, -0.2, 1.56, 0.48, 2.1, PAL.glass);
-    for (const sx of [-1, 1]) f.box(sx * 0.785, 0.74, -0.15, 0.04, 0.48, 0.14, c, detail); // B-pillars
+    for (const sx of [-1, 1]) f.box(sx * 0.785, 0.735, -0.15, 0.04, 0.49, 0.14, c, detail); // B-pillars, 5 mm proud of the glass top
     f.box(0, 1.22, -0.25, 1.5, 0.08, 1.7, c, { grad: false });
     f.box(0, 0.98, 0.98, 1.48, 0.04, 0.66, PAL.glass, { ...detail, rx: 0.62 }); // windshield
     f.box(0, 0.98, -1.4, 1.48, 0.04, 0.56, PAL.glass, { ...detail, rx: -0.68 }); // rear window
@@ -107,7 +107,7 @@ function carLook(kit, f, L, W, roofTop, c) {
     f.box(deco.range(-0.1, 0.1), roofTop + 0.005, -0.25, deco.range(0.9, 1.3), 0.035, deco.range(1, 1.5), ash, { cast: false, grad: false });
     if (deco.chance(0.7)) f.box(0, 0.76, 1.45, deco.range(1, 1.5), 0.03, deco.range(0.5, 0.9), ash, { cast: false, grad: false, rx: 0.04 });
     if (deco.chance(0.5)) {
-      f.cyl(deco.range(-0.4, 0.4), 0.014, deco.range(-1, 1), deco.range(0.5, 0.9), 0.02, 0x2a2826, { seg: 9, cast: false, grad: false });
+      f.cyl(deco.range(-0.4, 0.4), kit.decalY(), deco.range(-1, 1), deco.range(0.5, 0.9), 0.02, 0x2a2826, { seg: 9, cast: false, grad: false });
     }
     for (const sx of [-1.05, 1.05]) {
       if (!deco.chance(look.ash)) continue;
@@ -268,7 +268,7 @@ export function cone(kit, x, z, fallen = false) {
   }
   kit.box(x, 0, z, 0.42, 0.05, 0.42, 0xd2652e, { cast: false });
   kit.cyl(x, 0.05, z, 0.18, 0.6, 0xd2652e, { seg: 6, rt: 0.2 });
-  kit.cyl(x, 0.3, z, 0.12, 0.12, 0xe6e2d6, { seg: 6, rt: 0.8, cast: false, grad: false });
+  kit.cyl(x, 0.3, z, 0.13, 0.12, 0xe6e2d6, { seg: 6, rt: 0.78, cast: false, grad: false }); // 1 cm outside the cone surface
 }
 
 export function bench(kit, x, z, ry) {
@@ -340,7 +340,8 @@ function buildingParts(kit, x, z, w, d, h, color, o) {
   }
   storefront(kit, x, z, w, d, h, c);
   // Cornice + rooftop clutter (seen from above by the iso camera).
-  kit.box(x, h, z, w + 0.3, 0.35, d + 0.3, kit.vary(c, 0.1), { grad: false });
+  const oh = corniceOverhang(h);
+  kit.box(x, h, z, w + oh * 2, 0.35, d + oh * 2, kit.vary(c, 0.1), { grad: false });
   const roofY = h + 0.35;
   const ac = 1 + Math.floor(kit.rand() * 3);
   for (let i = 0; i < ac; i++) {
@@ -349,12 +350,18 @@ function buildingParts(kit, x, z, w, d, h, color, o) {
   if (kit.chance(0.4)) {
     const tx = x + kit.range(-w / 4, w / 4);
     const tz = z + kit.range(-d / 4, d / 4);
-    kit.box(tx, roofY, tz, 1.6, 0.8, 1.6, PAL.metalDark);
+    kit.box(tx, roofY, tz, 1.6, 0.82, 1.6, PAL.metalDark); // 2 cm above the 0.8 AC units: equal tops z-fight
     kit.cyl(tx, roofY + 0.8, tz, 0.9, 1.6, PAL.wood, { seg: 8 });
     kit.cyl(tx, roofY + 2.4, tz, 0.95, 0.4, PAL.metalDark, { seg: 8, rt: 0.1 });
   }
   if (o.billboard ?? kit.chance(0.15)) billboard(kit, x, roofY, z, kit.chance(0.5) ? 0 : Math.PI / 2, Math.min(w, 7), 2.6);
 }
+
+/**
+ * Cornice/parapet overhang, 15-18 cm picked from the building height (no rng). Neighbors with
+ * flush walls would otherwise get cornice faces in the same plane and z-fight.
+ */
+const corniceOverhang = (h) => 0.15 + ((h * 37) % 1) * 0.03;
 
 /** Scale a hex color's brightness (no randomness: safe inside layout code). */
 const shade = (hex, f) => {
@@ -392,15 +399,20 @@ function storefront(kit, x, z, w, d, h, c) {
       const sl = Math.min(fc.len - 2, deco.range(2, 4));
       const st = deco.range(-(fc.len - sl) / 2 + 1, (fc.len - sl) / 2 - 1);
       const sh = deco.range(0.9, 2);
-      along(st, 0.15, 2.2 - sh, sl, sh, 0.05, 0x8e9196);
-      for (let k = 2.2 - sh + 0.15; k < 2.2; k += 0.22) along(st, 0.18, k, sl, 0.03, 0.02, 0x6c6f74);
+      // Top at 2.22 (not 2.2) so it never shares the window glass top face; ribs 2 cm shorter
+      // so their ends are not flush with the shutter's ends (both would z-fight).
+      along(st, 0.15, 2.22 - sh, sl, sh, 0.05, 0x8e9196);
+      for (let k = 2.2 - sh + 0.15; k < 2.2; k += 0.22) along(st, 0.18, k, sl - 0.02, 0.03, 0.02, 0x6c6f74);
     }
     // Drainpipe at the corner of the visible faces.
     if (fc.ax === 'z') kit.cyl(x + w / 2 - 0.25, 0, z + d / 2 + 0.15, 0.07, h, PAL.metalDark, { seg: 6, cast: false, grad: false });
   }
   // Parapet lip on the visible roof edges.
-  kit.box(x, h + 0.35, z + d / 2 + 0.05, w + 0.3, 0.3, 0.2, shade(c, 0.92), detail);
-  kit.box(x + w / 2 + 0.05, h + 0.35, z, 0.2, 0.3, d + 0.3, shade(c, 0.92), detail);
+  // Outer edge follows the cornice overhang (oh), so neighbors' lips never share a plane.
+  const lip = corniceOverhang(h) - 0.1;
+  const oh = lip + 0.1;
+  kit.box(x, h + 0.35, z + d / 2 + lip, w + oh * 2, 0.3, 0.2, shade(c, 0.92), detail);
+  kit.box(x + w / 2 + lip, h + 0.35, z, 0.2, 0.3, d + oh * 2, shade(c, 0.92), detail);
 }
 
 /** Occasional AC unit / flower box under a window (deco stream). */
@@ -449,7 +461,8 @@ export function cityBlock(kit, minX, maxX, minZ, maxZ, o = {}) {
 
 export function deadTree(kit, x, z) {
   kit.box(x, 0, z, 1.6, 0.5, 1.6, PAL.concrete);
-  kit.flat(x, z, 1.3, 1.3, 0x4a4036, { layer: 3 });
+  // Soil sits on top of the planter (y 0.5). As a ground decal it was hidden inside the box.
+  kit.box(x, 0.5, z, 1.3, 0.02, 1.3, 0x4a4036, { cast: false, grad: false });
   kit.cyl(x, 0.5, z, 0.2, 2.6, 0x5e4c3e, { seg: 6, rt: 0.6 });
   for (let i = 0; i < 3; i++) {
     const a = kit.range(0, Math.PI * 2);
@@ -457,6 +470,25 @@ export function deadTree(kit, x, z) {
       { seg: 5, rt: 0.4, ry: a, rx: 0.8, center: true });
   }
   kit.collide(x, z, 1.6, 1.6);
+  // Detail (deco stream): planter rim, thin twigs, dead leaves in the soil and on the ground.
+  const { deco } = kit;
+  const d = { cast: false, grad: false };
+  kit.box(x, 0.5, z + 0.75, 1.62, 0.06, 0.12, shade(PAL.concrete, 1.08), d);
+  kit.box(x + 0.75, 0.5, z, 0.12, 0.06, 1.62, shade(PAL.concrete, 1.08), d);
+  for (let i = 0; i < 4; i++) {
+    const a = deco.range(0, Math.PI * 2);
+    kit.cyl(x + Math.sin(a) * 0.9, deco.range(2.9, 3.6), z + Math.cos(a) * 0.9, 0.03, deco.range(0.6, 1), 0x5e4c3e,
+      { seg: 4, rt: 0.3, ry: a, rx: deco.range(0.9, 1.3), center: true, cast: false });
+  }
+  for (let i = 0; i < 5; i++) {
+    kit.box(x + deco.range(-0.55, 0.55), 0.52 + i * 0.002, z + deco.range(-0.55, 0.55), 0.12, 0.01, 0.08,
+      deco.pick([0x8a6a3e, 0x6e4f34, 0x9a7a4a]), { ...d, ry: deco.range(0, 3) });
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = deco.range(0, Math.PI * 2);
+    const r = deco.range(1, 2.2);
+    kit.flat(x + Math.sin(a) * r, z + Math.cos(a) * r, 0.14, 0.09, deco.pick([0x8a6a3e, 0x6e4f34, 0x9a7a4a]), { layer: 5, ry: deco.range(0, 3) });
+  }
 }
 
 export function chair(kit, x, z, ry, fallen = false, color = 0x8a3f3a) {
@@ -499,6 +531,28 @@ export function posterColumn(kit, x, z) {
   kit.cyl(x, 0.3, z, 0.65, 2.8, kit.pick([0xb8a27a, 0x9a6b5a, 0x7f8794]), { seg: 10 });
   kit.cyl(x, 3.1, z, 0.8, 0.4, PAL.metalDark, { seg: 10, rt: 0.5 });
   kit.collide(x, z, 1.4, 1.4);
+  // Detail (deco stream). Posters are flat sheets just outside the column (r 0.65) on the
+  // two faces the camera sees (+x, +z); depth slots 0.69 / 0.71 so stacked sheets differ.
+  const { deco } = kit;
+  const d = { cast: false, grad: false };
+  const posters = [0x8a2a33, 0xc9a24a, 0x3f4f6a, 0xd8cfb8, 0x6a3f5a];
+  for (const [ax, az] of [[1, 0], [0, 1]]) {
+    for (let k = 0; k < 2; k++) {
+      const out = 0.69 + k * 0.02;
+      const y = deco.range(0.7, 1.6);
+      const hgt = deco.range(0.7, 1.1);
+      const c = deco.pick(posters);
+      if (ax) kit.box(x + out, y, z + deco.range(-0.15, 0.15), 0.01, hgt, 0.5, c, d);
+      else kit.box(x + deco.range(-0.15, 0.15), y, z + out, 0.5, hgt, 0.01, c, d);
+    }
+  }
+  kit.cyl(x, 2.85, z, 0.68, 0.1, 0xb08a3a, { ...d, seg: 10 }); // brass band
+  kit.cyl(x, 3.5, z, 0.08, 0.35, PAL.metalDark, { ...d, seg: 6, rt: 0.2 }); // finial
+  for (let i = 0; i < 3; i++) {
+    const a = deco.range(0, Math.PI * 2);
+    kit.flat(x + Math.sin(a) * deco.range(1, 1.8), z + Math.cos(a) * deco.range(1, 1.8), 0.3, 0.42, deco.pick(posters),
+      { layer: 5, ry: deco.range(0, 3) });
+  }
 }
 
 /** Old-style double lamp post. */
@@ -514,6 +568,20 @@ export function classicLamp(kit, x, z, fallen = false) {
   kit.box(x, 3.8, z, 1.4, 0.08, 0.08, 0x3a3d42);
   for (const s of [-0.65, 0.65]) kit.cyl(x + s, 3.5, z, 0.16, 0.4, 0x6a6d72, { seg: 6, rt: 0.6 });
   kit.collide(x, z, 0.44, 0.44);
+  // Detail (deco stream): collars, scroll brackets, globes hanging under the caps, finial.
+  const { deco, look } = kit;
+  const d = { cast: false, grad: false };
+  const iron = 0x3a3d42;
+  kit.cyl(x, 0.6, z, 0.13, 0.14, iron, { ...d, seg: 6 });
+  kit.cyl(x, 2.3, z, 0.11, 0.12, iron, { ...d, seg: 6 });
+  kit.cyl(x, 3.88, z, 0.05, 0.32, iron, { ...d, seg: 5, rt: 0.2 });
+  for (const s of [-0.35, 0.35]) kit.box(x + s, 3.55, z, 0.05, 0.3, 0.05, iron, { ...d, rz: s > 0 ? -0.6 : 0.6 });
+  const lit = look.lampsOn && deco.chance(look.lampsOn);
+  for (const s of [-0.65, 0.65]) {
+    const on = lit && deco.chance(0.8);
+    kit.box(x + s, 3.16, z, 0.22, 0.32, 0.22, on ? (look.lampColor ?? PAL.lampGlow) : 0xcfc6b2, { ...d, glow: on });
+  }
+  if (lit) kit.pool(x, z, 3.4, look.lampPool ?? 0xffc27a, 0.5, deco.chance(look.lampFlicker ?? 0) ? 1 : 0);
 }
 
 export function barricade(kit, x, z, ry, fallen = false) {
@@ -528,6 +596,9 @@ export function barricade(kit, x, z, ry, fallen = false) {
   f.box(0, 0.65, 0, 2, 0.25, 0.06, 0xc9543a);
   f.box(0, 0.35, 0, 2, 0.2, 0.06, c);
   f.collide(0, 0, 2, 0.5);
+  const d = { cast: false, grad: false };
+  for (const sx of [-0.6, 0, 0.6]) f.box(sx, 0.68, 0.035, 0.2, 0.19, 0.01, c, d); // white chevrons on the red bar
+  for (const sx of [-0.9, 0.9]) f.box(sx, 0, 0, 0.14, 0.05, 0.6, 0x2a2b2e, d);
 }
 
 export function crates(kit, x, z) {
@@ -559,7 +630,7 @@ export function ashDrift(kit, x, z, len = 2, yaw = 0, color = 0xb9b3a8) {
   const n = 2 + Math.floor(deco.rand() * 2);
   for (let i = 0; i < n; i++) {
     const s = 1 - i * 0.3;
-    kit.box(x + deco.range(-0.2, 0.2), 0, z + deco.range(-0.2, 0.2), len * s * deco.range(0.35, 0.55), 0.05 + 0.05 * s, len * s,
+    kit.box(x + deco.range(-0.2, 0.2), 0, z + deco.range(-0.2, 0.2), len * s * deco.range(0.35, 0.55), (0.05 + 0.05 * s) * deco.range(0.8, 1.2), len * s,
       deco.vary(color, 0.05), { ry: yaw + deco.range(-0.3, 0.3), cast: false, grad: false });
   }
 }
@@ -590,8 +661,9 @@ export function crack(kit, x, z, len = 3, color = 0x2c2c2e) {
 /** Dark irregular stain (oil, burn mark, water). */
 export function stain(kit, x, z, r = 0.8, color = 0x2f2d2b) {
   const { deco } = kit;
+  const y = kit.decalY();
   for (let i = 0; i < 3; i++) {
-    kit.cyl(x + deco.range(-r, r) * 0.4, 0.016 + i * 0.002, z + deco.range(-r, r) * 0.4, r * deco.range(0.5, 1), 0.02,
+    kit.cyl(x + deco.range(-r, r) * 0.4, y + i * 0.0008, z + deco.range(-r, r) * 0.4, r * deco.range(0.5, 1), 0.02,
       deco.vary(color, 0.08), { seg: 7, ry: deco.range(0, 3), cast: false, grad: false });
   }
 }
@@ -615,4 +687,14 @@ export function litter(kit, x, z, color = 0xd9d3c4) {
     kit.flat(x + deco.range(-0.8, 0.8), z + deco.range(-0.8, 0.8), deco.range(0.22, 0.36), deco.range(0.28, 0.42),
       deco.vary(color, 0.1), { layer: 5, ry: deco.range(0, Math.PI) });
   }
+}
+
+/** Shallow puddle: dark wet patch with a lighter sheen where it catches the light. */
+export function puddle(kit, x, z, r = 1) {
+  const { deco } = kit;
+  const y = kit.decalY();
+  kit.cyl(x, y, z, r, 0.02, deco.vary(0x2c3438, 0.06), { seg: 9, ry: deco.range(0, 3), cast: false, grad: false });
+  kit.cyl(x + deco.range(-0.3, 0.3) * r, y + 0.0008, z + deco.range(-0.3, 0.3) * r, r * deco.range(0.6, 0.85), 0.02, 0x3e4b52,
+    { seg: 8, ry: deco.range(0, 3), cast: false, grad: false });
+  kit.cyl(x + r * 0.35, y + 0.0016, z - r * 0.2, r * 0.25, 0.02, 0x7d8e96, { seg: 6, cast: false, grad: false });
 }

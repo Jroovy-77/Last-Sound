@@ -125,7 +125,9 @@ function bakeParts(map) {
 }
 
 function buildGround(map) {
-  const size = map.size + 80;
+  // env.groundMargin: floor past the map edge (outdoor stages run on into the fog; an indoor
+  // room sets ~1 so the floor stops at its walls and the void outside stays dark).
+  const size = map.size + (map.env.groundMargin ?? 80);
   const g = new THREE.PlaneGeometry(size, size, 1, 1);
   g.rotateX(-Math.PI / 2);
   const c = new THREE.Color(map.env.ground);
@@ -311,7 +313,7 @@ export function buildStage(scene, group, map) {
     if (ex) beacon.position.set(ex.x, 8, ex.z);
     if (exitPool) {
       exitPool.visible = !!ex;
-      if (ex) exitPool.position.set(ex.x, 0.06, ex.z);
+      if (ex) exitPool.position.set(ex.x, 0.135, ex.z);
     }
   }
 

@@ -84,9 +84,17 @@ export function createKit(seed = 1, size = 120) {
   const box = (x, y, z, w, h, d, c, o) => add('box', x, y, z, w, h, d, c, o);
   /** Cylinder of radius r (w = d = 2r). o.rt = top radius ratio (0 = cone). */
   const cyl = (x, y, z, r, h, c, o) => add('cyl', x, y, z, r * 2, h, r * 2, c, o);
-  /** Flat ground decal. layer orders stacked decals without z-fighting. */
+  // Decals on the same layer overlap at random. If two tops sat at exactly the same height
+  // they would z-fight (flicker). Each decal gets its own tiny lift (cycles through 8 slots of
+  // 1.5 mm, always below the next layer's 12 mm), so any two overlapping decals differ.
+  let decalSeq = 0;
+  const decalLift = () => (decalSeq++ % 8) * 0.0015;
+  /** Base height for a raised floor decal (stains, puddles): 16 mm + its own lift slot. */
+  const decalY = () => 0.016 + (decalSeq++ % 12) * 0.0025;
+
+  /** Flat ground decal. layer orders stacked decals; decalLift keeps equal layers apart. */
   const flat = (x, z, w, d, c, o = {}) =>
-    add('box', x, (o.layer || 0) * 0.012, z, w, 0.02, d, c, { ry: o.ry, cast: false, grad: false });
+    add('box', x, (o.layer || 0) * 0.012 + decalLift(), z, w, 0.02, d, c, { ry: o.ry, cast: false, grad: false });
 
   /**
    * Local frame for props built around a pivot with a yaw.
@@ -143,7 +151,7 @@ export function createKit(seed = 1, size = 120) {
 
   return {
     parts, colliders, pools, size, rand, range, chance, pick, vary, box, cyl, flat, frame, collide, reserve, isFree,
-    deco, pool, look, beginGroup, endGroup,
+    deco, pool, look, beginGroup, endGroup, decalY,
   };
 }
 
@@ -184,6 +192,7 @@ export function generateMap(def) {
     pools: kit.pools,
     spawn: layout.spawn,
     exits: layout.exits,
+    boss: layout.boss ?? null, // boss zone only: {x, z, y, stage, arena}
   };
 }
 
