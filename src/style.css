@@ -869,6 +869,20 @@ body {
 @keyframes qte-miss { 25% { transform: translateX(-0.4em); } 50% { transform: translateX(0.35em); } 75% { transform: translateX(-0.2em); } }
 .qte-hint { position: relative; margin-top: 0.6em; padding: 0.2em 3em; font-style: italic; letter-spacing: 0.14em; color: var(--fog); background: var(--boss-smudge) center / 100% 100% no-repeat; }
 @media (prefers-reduced-motion: reduce) { .qte-glow, .qte-stage.miss { animation: none; } }
+/* final chord: cracks blaze, light floods from the centre to white, then sinks to the cutscene dark */
+#boss-qte.bursting .qte-fissures i { animation: qte-blaze 1.2s ease-in forwards; }
+@keyframes qte-blaze { to { transform: rotate(var(--rot)) scale(3, 4); box-shadow: 0 0 3em #fff3d0; } }
+#boss-qte.bursting .qte-stage, #boss-qte.bursting .qte-hint { animation: qte-out 0.6s ease-out forwards; }
+@keyframes qte-out { to { opacity: 0; transform: scale(1.2); } }
+#boss-burst { position: absolute; inset: 0; z-index: 19; pointer-events: none; }
+#boss-burst[hidden] { display: none; }
+#boss-burst .light, #boss-burst .dark { position: absolute; inset: 0; opacity: 0; }
+#boss-burst .light { background: radial-gradient(circle at 50% 45%, #fffdf4 0%, #fff3d8 35%, #f4dcb0 70%, #e9c890 100%); }
+#boss-burst .dark { background: #0b0a08; }
+#boss-burst.go .light { animation: burst-light 3s ease-in forwards; }
+#boss-burst.go .dark { animation: burst-dark 3s ease-in-out forwards; }
+@keyframes burst-light { 0% { opacity: 0; transform: scale(0.2); border-radius: 50%; } 40% { opacity: 1; transform: scale(1.6); border-radius: 50%; } 100% { opacity: 1; transform: scale(1.6); } }
+@keyframes burst-dark { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
 #boss-win {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle, #fffdf6 0%, #f4ead0cc 45%, #0000 80%); color: #2a2018; text-align: center;
@@ -1079,6 +1093,8 @@ body {
 /* ---- Story cutscenes (ui/cutscene.js): full-screen ink-wash canvas over everything ---- */
 #cutscene { position: fixed; inset: 0; z-index: 20; background: #0b0a08; pointer-events: auto; }
 #cutscene[hidden] { display: none; }
+#cutscene:not([hidden]) { animation: cs-in 0.9s ease-out; } /* rises out of the dark it was cut from */
+@keyframes cs-in { from { opacity: 0; } }
 #cutscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #cutscene .cs-sub {
   position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; opacity: 0;

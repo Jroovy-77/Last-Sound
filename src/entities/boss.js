@@ -201,13 +201,17 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
 
   function win() {
     phase = 3;
-    ui.qte.hide();
     ui.unsteal();
-    player.object.visible = true;
     if (swallowed && !combat.instruments.owned.includes(swallowed)) combat.instruments.owned.push(swallowed);
     play('burst', 2);
-    // The ending is the outro cutscene (main.js on bossDefeated); #boss-win stays hidden.
-    events.emit('bossDefeated', {});
+    events.emit('bossBurst', {});
+    // The belly bursts into light, then sinks to the cutscene's dark; only then the outro
+    // cutscene starts (main.js on bossDefeated), so the cut is never seen. #boss-win stays hidden.
+    ui.burst().then(() => {
+      ui.qte.hide();
+      player.object.visible = true;
+      events.emit('bossDefeated', {});
+    });
   }
 
   offs.push(events.on('kill', ({ enemy }) => {

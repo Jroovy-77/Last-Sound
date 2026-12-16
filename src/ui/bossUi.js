@@ -27,6 +27,7 @@ export function createBossUi(root) {
     <div class="qte-stage"><div class="qte-fog"></div><div class="qte-glow"></div><div class="qte-key"></div>
     <div class="qte-next"><span></span><span></span></div><div class="qte-sparks"></div></div>
     <div class="qte-hint">Press the arrows</div></div>
+    <div id="boss-burst" hidden><div class="light"></div><div class="dark"></div></div>
     <div id="boss-win" hidden><h1>The world can hear again</h1><p>The end · Thanks for playing</p></div>`);
   const $ = (s) => root.querySelector(s);
   const hud = $('#boss-hud');
@@ -44,7 +45,8 @@ export function createBossUi(root) {
   const qteSparks = qteEl.querySelector('.qte-sparks');
   const suckEl = $('#boss-suck');
   const winEl = $('#boss-win');
-  const els = [hud, phaseEl, suckEl, qteEl, winEl];
+  const burstEl = $('#boss-burst');
+  const els = [hud, phaseEl, suckEl, qteEl, burstEl, winEl];
 
   root.style.setProperty('--boss-smudge', smudge());
   root.style.setProperty('--boss-fog', fogBank());
@@ -71,10 +73,10 @@ export function createBossUi(root) {
       qteNext.forEach((el, n) => { el.textContent = ARROW[chords[i + 1 + n]] ?? ''; });
       replay(qteKey, 'pop');
       while (qteFissures.children.length < i) addFissure(qteFissures.children.length);
-      qteDark.style.opacity = String(Math.min(0.97, 0.75 + qteDarkness));
+      qteDark.style.opacity = String(Math.min(1, 0.93 + qteDarkness));
     },
     hit() {
-      qteDarkness = Math.max(0, qteDarkness - 0.05);
+      qteDarkness = Math.max(0, qteDarkness - 0.02);
       for (let n = 0; n < 7; n++) { // sparks drift up off the arrow
         const sp = document.createElement('i');
         sp.style.setProperty('--dx', `${(Math.random() - 0.5) * 9}em`);
@@ -85,7 +87,7 @@ export function createBossUi(root) {
       }
     },
     miss() {
-      qteDarkness = Math.min(0.22, qteDarkness + 0.06);
+      qteDarkness = Math.min(0.07, qteDarkness + 0.03);
       replay(qteStage, 'miss');
     },
     hide() { qteEl.hidden = true; suckEl.hidden = true; },
@@ -141,6 +143,14 @@ export function createBossUi(root) {
     unsteal() {
       stealTimers.splice(0).forEach(clearTimeout);
       for (const el of root.querySelectorAll('#hud-instruments .inst')) el.classList.remove('stealing', 'stolen');
+    },
+    /** Last chord: the fissures blaze, light floods out from the centre to white, holds, then sinks
+     *  to the cutscene's dark (#0b0a08). Resolves when the screen is fully dark. */
+    burst() {
+      qteEl.classList.add('bursting');
+      burstEl.hidden = false;
+      replay(burstEl, 'go');
+      return new Promise((done) => fxTimers.push(setTimeout(done, 3000)));
     },
     /** Sucked in: a soft circle of view closes to black over `seconds`. */
     suckIn(seconds) {

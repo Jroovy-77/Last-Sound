@@ -312,10 +312,10 @@ window.addEventListener('blur', () => { if (!screens.isOpen && !cutscene.active)
 const debugEl = document.getElementById('debug');
 debugEl.hidden = !params.has('debug');
 // Boss beaten from inside the belly: a beat of quiet, then the ending, then back to the title.
-events.on('bossDefeated', () => setTimeout(() => {
+events.on('bossDefeated', () => { // boss.js already played the burst-to-dark transition
   setPaused(true);
   cutscene.play('outro').then(() => { loadZone(firstZone); screens.open('title'); });
-}, 900));
+});
 loadZone(zoneId);
 if (!params.has('zone')) { setPaused(true); screens.open('title'); }
 
