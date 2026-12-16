@@ -249,6 +249,7 @@ export function createHud(root, events) {
       if (ik !== instKey) {
         instKey = ik;
         for (const i of INSTRUMENTS) {
+          // only owned / active here: the boss's 'stolen' / 'stealing' classes (ui/bossUi.js) stay
           instEls[i].classList.toggle('owned', instruments.owned.includes(i));
           instEls[i].classList.toggle('active', instruments.current === i);
         }

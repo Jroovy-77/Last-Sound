@@ -611,8 +611,7 @@ body {
 .scr-combos .k { color: var(--lamp); font-size: 0.7em; letter-spacing: 0.08em; }
 .scr-combos small { position: absolute; top: 0.2em; right: 0.4em; font-size: 0.6em; color: var(--fog); }
 .scr-combos .none { width: auto; border: 0; background: none; color: var(--fog); font-style: italic; }
-#screen.pause .scr-menu { flex-flow: row wrap; justify-content: center; }
-#screen.pause .scr-menu button { min-width: 0; padding-inline: 0.9em; }
+#screen.pause .scr-menu { flex-flow: column; align-items: center; } /* pause menu stays a vertical list */
 #screen.pause { overflow: auto; }
 
 /* songbook: its own page of skill cards */
@@ -699,45 +698,191 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { .ebar.in, .ebar.hit .ebar-track { animation: none; } }
 
-/* ---------- boss (entities/boss.js) ---------- */
+/* ---------- boss (ui/bossUi.js) ---------- */
+/* top-centre on a dark smudge of fog; the hearts are rust embers, the bar a thin streak of light */
 #boss-hud {
   position: absolute;
   left: 50%;
-  top: 14px;
+  top: calc(var(--pad) * 0.6 + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
-  text-align: center;
-  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 22em;
+  padding: 0.4em 3em 0.6em;
+  background: var(--boss-smudge) center / 100% 100% no-repeat;
 }
 #boss-hud[hidden] { display: none; }
-.boss-name {
-  font: 600 18px Georgia, 'Times New Roman', serif;
-  letter-spacing: 2px;
-  color: #ece6d6;
-  text-shadow: 0 1px 4px #000;
+.boss-name { font-size: 1.25em; letter-spacing: 0.14em; color: var(--smoke); }
+.boss-hearts { font-size: 1.05em; letter-spacing: 0.4em; text-indent: 0.4em; color: #c2553c; text-shadow: 0 0 0.5em rgba(168, 67, 47, 0.8); }
+.boss-hearts span.gone { color: var(--fog-deep); text-shadow: none; }
+.boss-hp {
+  width: 17em;
+  height: 0.28em;
+  margin-top: 0.25em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(var(--shade), 0.8), rgba(var(--shade), 0) 75%);
+  overflow: hidden;
 }
-.boss-hearts { font-size: 18px; letter-spacing: 6px; color: #ff6a5a; text-shadow: 0 0 8px #ff6a5a88; }
-.boss-hearts span.gone { color: #3a3a3e; text-shadow: none; }
-.boss-hp { margin: 4px auto 0; width: 300px; height: 6px; background: #0009; border-radius: 3px; overflow: hidden; }
-.boss-hp i { display: block; height: 100%; background: #ff6a5a; transform-origin: left; opacity: 0.45; }
+.boss-hp i {
+  display: block;
+  height: 100%;
+  border-radius: 50% 40% 60% 45%;
+  background: linear-gradient(90deg, rgba(168, 67, 47, 0.2), #c2553c 30%, #e08a5e);
+  transform-origin: left;
+  opacity: 0.45;
+  transition: opacity 0.3s;
+}
 #boss-hud.open .boss-hp i { opacity: 1; }
-.boss-banner {
-  position: absolute; left: 0; right: 0; top: 30%; text-align: center;
-  font-size: 28px; font-weight: 700; color: #f2efe8; text-shadow: 0 2px 12px #000c;
-  opacity: 0; transition: opacity 0.5s; pointer-events: none;
+/* skill name: a small line of smoke under the bar (the red ground tell is the real warning) */
+.boss-skill {
+  margin-top: 0.35em;
+  padding: 0.15em 2.4em;
+  font-size: 0.95em;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #e3b39a;
+  background: var(--boss-smudge) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.boss-skill.show { animation: boss-skill 2s ease-out forwards; }
+@keyframes boss-skill {
+  0% { opacity: 0; transform: translateY(-0.3em); }
+  10% { opacity: 1; transform: none; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* phase banner: words rise out of a bank of fog lit from behind in rust */
+#boss-phase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 30%;
+  padding: 1.6em 0 1.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  background: var(--boss-glow) center / 40% 100% no-repeat, var(--boss-fog) center / min(64em, 100%) 80% no-repeat;
+  opacity: 0;
+}
+#boss-phase .sub { font-size: 0.95em; letter-spacing: 0.5em; text-indent: 0.5em; text-transform: uppercase; color: #e08a5e; }
+#boss-phase .title { font-size: 3.2em; letter-spacing: 0.1em; color: var(--smoke); white-space: nowrap; }
+#boss-phase .rule { background: radial-gradient(ellipse at center, rgba(194, 85, 60, 0.75), rgba(194, 85, 60, 0) 70%); }
+#boss-phase.show { animation: boss-phase 2.8s ease-out forwards; }
+@keyframes boss-phase {
+  0% { opacity: 0; transform: translateY(0.5em) scale(0.97); }
+  14% { opacity: 1; transform: none; }
+  86% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-0.3em); }
+}
+/* stolen instrument (hud.js leaves these classes alone): the icon breaks into its own coloured
+   fog that drifts off toward the boss, then the slot stays dark with a thin rust slash */
+.inst.stealing .disc, .inst.stolen .disc { position: relative; }
+.inst.stealing .disc { animation: steal-shake 0.45s ease-out; }
+.inst.stealing .disc::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: var(--steal-puff) center / contain no-repeat;
+  opacity: 0;
+  animation: steal-puff 1.2s ease-out forwards;
+}
+@keyframes steal-shake {
+  20% { transform: translateX(-0.12em) scale(1.1); } 40% { transform: translateX(0.1em) scale(1.05); }
+  60% { transform: translateX(-0.06em); } 100% { transform: none; }
+}
+@keyframes steal-puff {
+  0% { opacity: 0.95; transform: scale(0.7); }
+  100% { opacity: 0; transform: translate(2.5em, -4em) scale(2); }
+}
+.inst.stolen .disc { opacity: 0.3; color: var(--fog-deep); }
+.inst.stolen .disc::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 48%;
+  height: 0.14em;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #c2553c 30%, #c2553c 70%, transparent);
+  transform: rotate(-38deg);
+}
+.inst.stolen .label { opacity: 0.7; color: #c2553c; text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) {
+  .boss-skill.show, #boss-phase.show { animation-name: fade-only; }
+  .inst.stealing .disc { animation: none; }
 }
 #boss-qte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #boss-qte[hidden] { display: none; }
-.qte-dark { position: absolute; inset: 0; background: radial-gradient(circle at center, #1a0a12 0%, #000 70%); opacity: 0.8; transition: opacity 0.3s; }
-.qte-key {
-  position: relative; width: 120px; height: 120px; border-radius: 22px; border: 3px solid var(--c, #fff);
-  display: flex; align-items: center; justify-content: center; font-size: 72px; color: #fff;
-  box-shadow: 0 0 30px var(--c, #fff); background: #000a;
+/* sucked in: a soft iris of view closes to black (registered property so it can transition) */
+@property --suck-r { syntax: '<percentage>'; inherits: false; initial-value: 120%; }
+#boss-suck {
+  position: absolute;
+  inset: 0;
+  --suck-r: 120%;
+  background: radial-gradient(circle at 50% 42%, transparent calc(var(--suck-r) - 14%), rgba(4, 3, 3, 0.85) calc(var(--suck-r) - 4%), #030202 var(--suck-r));
+  pointer-events: none;
 }
-.qte-key.pop { animation: qte-pop 0.25s ease-out; }
-@keyframes qte-pop { from { transform: scale(1.35); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
-.qte-hint { position: relative; margin-top: 18px; color: #bbb; font-size: 15px; }
-.qte-cracks { position: relative; margin-top: 12px; display: flex; gap: 8px; }
-.qte-cracks span { width: 22px; height: 4px; background: #ffe7a8; box-shadow: 0 0 10px #ffd76a; border-radius: 2px; }
+#boss-suck[hidden] { display: none; }
+#boss-suck.closing { --suck-r: 0%; transition: --suck-r var(--suck-t, 0.6s) cubic-bezier(0.55, 0, 0.9, 0.5); }
+/* belly QTE: no boxes, the arrow is light in fog; cracks of light open in the dark with each hit */
+.qte-dark { position: absolute; inset: 0; background: radial-gradient(circle at center, #1a0d0e 0%, #030202 72%); opacity: 0.8; transition: opacity 0.3s; }
+.qte-fissures { position: absolute; inset: 0; pointer-events: none; }
+.qte-fissures i {
+  position: absolute;
+  height: 0.22em;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 231, 180, 0.9) 35%, #fff6dc 50%, rgba(255, 231, 180, 0.9) 65%, transparent);
+  box-shadow: 0 0 0.8em rgba(255, 214, 140, 0.55);
+  transform: rotate(var(--rot)) scaleX(1);
+  transform-origin: center;
+  animation: qte-fissure 0.5s ease-out;
+}
+@keyframes qte-fissure { from { transform: rotate(var(--rot)) scaleX(0); opacity: 0; } }
+.qte-stage { position: relative; width: 26em; height: 16em; display: flex; align-items: center; justify-content: center; }
+.qte-fog { position: absolute; inset: 18% -10%; background: var(--boss-fog) center / 100% 100% no-repeat; opacity: 0.9; }
+.qte-glow { position: absolute; inset: -10% 22%; background: center / 100% 100% no-repeat; animation: qte-breathe 2.6s ease-in-out infinite; }
+@keyframes qte-breathe { 50% { opacity: 0.7; transform: scale(0.94); } }
+.qte-key {
+  position: relative;
+  font: 600 6em/1 var(--serif);
+  color: #fff8ea;
+  text-shadow: 0 0 0.12em var(--c, #fff), 0 0 0.4em rgba(var(--c-rgb, 255,255,255), 0.9), 0 0 0.9em rgba(var(--c-rgb, 255,255,255), 0.6);
+}
+.qte-key.pop { animation: qte-pop 0.3s ease-out; }
+@keyframes qte-pop { from { transform: scale(1.4); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+.qte-next { position: absolute; left: 70%; display: flex; gap: 0.9em; font: 600 2em/1 var(--serif); color: var(--fog); }
+.qte-next span { opacity: 0.45; }
+.qte-next span + span { opacity: 0.22; font-size: 0.8em; }
+.qte-sparks { position: absolute; left: 50%; top: 50%; }
+.qte-sparks i {
+  position: absolute;
+  width: 0.35em;
+  height: 0.35em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8ea, rgba(var(--c-rgb, 255,255,255), 0.8) 45%, transparent 70%);
+  animation: qte-spark 0.7s ease-out forwards;
+}
+@keyframes qte-spark { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+.qte-stage.miss { animation: qte-miss 0.25s; }
+@keyframes qte-miss { 25% { transform: translateX(-0.4em); } 50% { transform: translateX(0.35em); } 75% { transform: translateX(-0.2em); } }
+.qte-hint { position: relative; margin-top: 0.6em; padding: 0.2em 3em; font-style: italic; letter-spacing: 0.14em; color: var(--fog); background: var(--boss-smudge) center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .qte-glow, .qte-stage.miss { animation: none; } }
+/* final chord: cracks blaze, light floods from the centre to white, then sinks to the cutscene dark */
+#boss-qte.bursting .qte-fissures i { animation: qte-blaze 1.2s ease-in forwards; }
+@keyframes qte-blaze { to { transform: rotate(var(--rot)) scale(3, 4); box-shadow: 0 0 3em #fff3d0; } }
+#boss-qte.bursting .qte-stage, #boss-qte.bursting .qte-hint { animation: qte-out 0.6s ease-out forwards; }
+@keyframes qte-out { to { opacity: 0; transform: scale(1.2); } }
+#boss-burst { position: absolute; inset: 0; z-index: 19; pointer-events: none; }
+#boss-burst[hidden] { display: none; }
+#boss-burst .light, #boss-burst .dark { position: absolute; inset: 0; opacity: 0; }
+#boss-burst .light { background: radial-gradient(circle at 50% 45%, #fffdf4 0%, #fff3d8 35%, #f4dcb0 70%, #e9c890 100%); }
+#boss-burst .dark { background: #0b0a08; }
+#boss-burst.go .light { animation: burst-light 3s ease-in forwards; }
+#boss-burst.go .dark { animation: burst-dark 3s ease-in-out forwards; }
+@keyframes burst-light { 0% { opacity: 0; transform: scale(0.2); border-radius: 50%; } 40% { opacity: 1; transform: scale(1.6); border-radius: 50%; } 100% { opacity: 1; transform: scale(1.6); } }
+@keyframes burst-dark { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
 #boss-win {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle, #fffdf6 0%, #f4ead0cc 45%, #0000 80%); color: #2a2018; text-align: center;
@@ -948,6 +1093,8 @@ body {
 /* ---- Story cutscenes (ui/cutscene.js): full-screen ink-wash canvas over everything ---- */
 #cutscene { position: fixed; inset: 0; z-index: 20; background: #0b0a08; pointer-events: auto; }
 #cutscene[hidden] { display: none; }
+#cutscene:not([hidden]) { animation: cs-in 0.9s ease-out; } /* rises out of the dark it was cut from */
+@keyframes cs-in { from { opacity: 0; } }
 #cutscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 #cutscene .cs-sub {
   position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; opacity: 0;

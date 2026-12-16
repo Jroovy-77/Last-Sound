@@ -401,13 +401,28 @@ export const BOSS = {
   comboMult: 3,
   heartOpen: 6, // s the heart stays open
   heartClosed: 2.5, // s closed (untargetable) between openings
-  // Golden-mic slam on a spotlight circle where the kid stands. every = s between slams per phase.
-  slam: { every: [6, 4], windup: 1.2, radius: 3 },
+  // Skill runner (entities/bossSkills.js). [a, b] = per phase. flash = s before the hit moment,
+  // recover then rest[phase] between skills. Every tell >= 1 s (wave 0.9 + its travel time).
+  skills: {
+    flash: 0.25,
+    recover: 0.6,
+    rest: [1.5, 1.0],
+    slam: { tell: [1.2, 1.0], radius: 3 }, // Golden Mic Slam on the kid's spot
+    wave: { tell: [1.0, 0.9], charge: 2.5, speed: 8, thick: 1, maxRadius: 24 }, // Sound Wave ring
+    suction: { tell: 1.0, pull: 2, pullSpeed: 2, radius: 3.5 }, // Mic Suction, phase 2 only
+  },
+  walk: { speed: 0.9, minDist: 3 }, // slow walk toward the kid, stops this close
+  zoom: 1.6, // camera distance multiplier in the boss room (the 7 m boss and the arena fit)
+  // Intro (entities/bossIntro.js), s per step (4.0 total): camera pans to the boss on the stage,
+  // it crouches, jumps (peak jumpPeak m over the stage) and lands at (spot.x, landZ), then pans back.
+  intro: { panTo: 1.0, crouch: 0.4, jump: 0.8, hold: 1.0, panBack: 0.8, jumpPeak: 4, landZ: -6 },
   // Minions per phase: count at once every `every` s, at most `max` alive (no Stalkers in here).
   summon: [
     [{ kind: 'leaker', count: 3, every: 12, max: 6 }],
     [{ kind: 'leaker', count: 3, every: 10, max: 6 }, { kind: 'woofer', count: 2, every: 15, max: 4 }],
   ],
+  // Phase 2 -> 3: the kid is sucked into the mouth over `time` s; the last `close` s the screen irises shut.
+  suck: { time: 1.5, close: 0.6, mouthY: 5, zoomTo: 0.9 },
   // Phase 3 inside the belly: press these in order (wrong = that one comes back, darkness closes in).
   qte: ['C', 'Am', 'G', 'Am', 'C', 'F', 'G', 'C'], // ends on the F -> G -> C cadence
 };
