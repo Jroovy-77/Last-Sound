@@ -9,7 +9,7 @@ import { FX_LAYER } from './outline.js';
 // Depth: lifted to Y, no depth write, negative polygonOffset (docs/visual-plan.md §8.1).
 // Meshes are pooled; nothing is allocated per tell once the pool is warm.
 
-const Y = 0.04;
+const Y = 0.1; // above the arena floor decals (tops up to ~0.0905), below light pools (0.12+)
 const RED = 0xff2a2a;
 const RIM_M = 0.18; // rim width in metres
 
@@ -114,7 +114,7 @@ export function createBossTell(scene) {
   }
 
   return {
-    /** Accepts a skill-runner 'tell' event as is; extra fields are ignored. */
+    /** Accepts a skill-runner 'tell' event as is; extra fields are ignored. The returned { mesh } is pooled: invalid once its life ends. */
     circle({ at, radius, life, flash = 0.25, arrowsIn = false }) {
       const c = acquire();
       c.on = true;

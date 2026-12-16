@@ -66,7 +66,7 @@ describe('bossTell depth safety and band', () => {
     expect(m.polygonOffsetUnits).toBe(-2);
     expect(m.transparent).toBe(true);
     expect(m.fog).toBe(false);
-    expect(mesh.position.y).toBeCloseTo(0.04, 6);
+    expect(mesh.position.y).toBeCloseTo(0.1, 6);
   });
 
   it('band(null) hides the wave mesh', () => {
@@ -75,6 +75,12 @@ describe('bossTell depth safety and band', () => {
     tell.band({ at: { x: 1, z: 1 }, r: 3, thick: 1.2 });
     const shown = scene.children.filter((c) => c.visible);
     expect(shown.length).toBe(1);
+    const bm = shown[0].material;
+    expect(bm.depthWrite === false && bm.polygonOffset === true).toBe(true);
+    expect(bm.polygonOffsetFactor).toBe(-2);
+    expect(bm.polygonOffsetUnits).toBe(-2);
+    expect(bm.transparent && bm.fog === false).toBe(true);
+    expect(shown[0].position.y).toBeCloseTo(0.1, 6);
     tell.band(null);
     expect(scene.children.every((c) => !c.visible)).toBe(true);
   });
