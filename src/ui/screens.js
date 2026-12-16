@@ -66,7 +66,6 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
         btn('Start', () => { closeAll(); actions.start(); }),
         btn('How to play', () => open('howto')),
         ...(settings ? [btn('Settings', () => open('settings'))] : []),
-        ...(import.meta.env.DEV && actions.bossTest ? [btn('Boss test', () => { closeAll(); actions.bossTest(); })] : []),
       ],
       foot: () => NAV,
       onEsc: null,

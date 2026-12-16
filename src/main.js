@@ -266,7 +266,6 @@ const screens = createScreens(
     resume: () => setPaused(false),
     restart: () => { loadZone(zoneId); setPaused(false); },
     quit: () => loadZone(firstZone),
-    bossTest: () => { location.search = '?zone=theater&all=1'; }, // dev: reload straight into the boss room
     sound: (k) => audio.play(...MENU_SOUND[k]),
     changed: () => { applySettings(); saveSettings(settings); },
   },
