@@ -160,7 +160,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     player.object.visible = true;
     if (swallowed && !combat.instruments.owned.includes(swallowed)) combat.instruments.owned.push(swallowed);
     play('burst', 2);
-    winEl.hidden = false;
+    // The ending is the outro cutscene (main.js on bossDefeated); #boss-win stays hidden.
     events.emit('bossDefeated', {});
   }
 

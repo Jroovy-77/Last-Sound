@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO, COMBOS, COMBO_ORDER } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -18,6 +18,8 @@ import { createHud } from './ui/hud.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
 import { createScreens } from './ui/screens.js';
+import { createCutscene } from './ui/cutscene.js';
+import { loadSettings, saveSettings } from './ui/settings.js';
 import { createHitsCounter } from './ui/hitsCounter.js';
 import { createGroove } from './combat/groove.js';
 import { createSoundDrops } from './entities/soundDrops.js';
@@ -174,10 +176,20 @@ events.on('playerHit', () => groove.hurt());
 const CAST_FEEL = { hitStop: 0.07, bandHitStop: 0.1, shake: 0.12, shakeTime: 0.16 };
 let hitStop = 0;
 let shake = 0;
+let shakeAmp = CAST_FEEL.shake;
+let shakeTime = CAST_FEEL.shakeTime;
 events.on('cast', ({ instrument, band }) => {
   vfx.cast(player.position, INSTRUMENT_INFO[instrument].color, { band, power: band ? 1.3 : 1 });
   hitStop = band ? CAST_FEEL.bandHitStop : CAST_FEEL.hitStop;
-  shake = CAST_FEEL.shakeTime;
+  shake = shakeTime = CAST_FEEL.shakeTime;
+  shakeAmp = CAST_FEEL.shake;
+});
+// Losing a heart: a longer freeze and a harder camera jolt than a cast, so the hit is felt.
+const HURT_FEEL = { hitStop: 0.12, shake: 0.32, shakeTime: 0.3 };
+events.on('playerHit', () => {
+  hitStop = Math.max(hitStop, HURT_FEEL.hitStop);
+  shake = shakeTime = HURT_FEEL.shakeTime;
+  shakeAmp = HURT_FEEL.shake;
 });
 
 window.addEventListener('resize', () => {
@@ -190,15 +202,33 @@ window.addEventListener('resize', () => {
 // UI-level keys, handled outside the fixed-step sim so they work while paused.
 // The sim is paused whenever a screen is open; the title opens on load (?zone=... skips it).
 let paused = false;
+const settings = loadSettings();
+function applySettings() {
+  audio.setVolume({ music: settings.music, sfx: settings.sfx });
+  document.getElementById('ui').classList.toggle('calm', !settings.motion); // style.css: same as reduced motion
+}
+applySettings();
+const MENU_SOUND = { move: ['card_hover', { gain: 0.6 }], ok: ['card_pick', { gain: 0.7 }], back: ['card_hover', { gain: 0.5, rate: 0.8 }] };
+// Story cutscenes: intro after Start, outro after the boss (ui/cutscene.js). The sim stays paused.
+const cutscene = createCutscene(document.getElementById('ui'), { audio: () => audio.context, volume: () => settings.sfx });
 const screens = createScreens(
   document.getElementById('ui'),
   {
-    start: () => setPaused(false),
+    start: () => cutscene.play('intro').then(() => setPaused(false)),
     resume: () => setPaused(false),
     restart: () => { loadZone(zoneId); setPaused(false); },
     quit: () => loadZone(firstZone),
+    sound: (k) => audio.play(...MENU_SOUND[k]),
+    changed: () => { applySettings(); saveSettings(settings); },
   },
   () => ({ title: ZONES[zoneId].name, sub: zoneSubtitle(zoneId) }),
+  () => ({
+    hearts: player.state.hearts,
+    maxHearts: PLAYER.maxHearts,
+    combos: COMBO_ORDER.filter((id) => combat.skills.level(id) > 0)
+      .map((id) => ({ name: COMBOS[id].name, keys: COMBOS[id].keys, level: combat.skills.level(id) })),
+  }),
+  settings,
 );
 
 function setPaused(v) {
@@ -212,6 +242,10 @@ function setPaused(v) {
 
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
+  if (cutscene.active) {
+    cutscene.handleKey(e);
+    return;
+  }
   if (screens.isOpen) {
     screens.handleKey(e);
     return;
@@ -223,11 +257,16 @@ window.addEventListener('keydown', (e) => {
   }
 });
 // Auto-pause when the tab loses focus.
-window.addEventListener('blur', () => { if (!screens.isOpen) { setPaused(true); screens.open('pause'); } });
+window.addEventListener('blur', () => { if (!screens.isOpen && !cutscene.active) { setPaused(true); screens.open('pause'); } });
 
 // Dev readout: hidden by default so it does not cover the HUD; F3 or ?debug shows it.
 const debugEl = document.getElementById('debug');
 debugEl.hidden = !params.has('debug');
+// Boss beaten from inside the belly: a beat of quiet, then the ending, then back to the title.
+events.on('bossDefeated', () => setTimeout(() => {
+  setPaused(true);
+  cutscene.play('outro').then(() => { loadZone(firstZone); screens.open('title'); });
+}, 900));
 loadZone(zoneId);
 if (!params.has('zone')) { setPaused(true); screens.open('title'); }
 
@@ -288,10 +327,11 @@ function frame(now) {
     spirits.update(frameDt);
   }
   iso.follow(cameraTarget(), frameDt, level.boss ? BOSS_ZOOM : 1);
+  if (shake > 0 && !paused && !settings.shake) shake = 0;
   if (shake > 0 && !paused) {
     // small, fast camera kick on combo release (decays to 0; no lasting offset)
     shake = Math.max(0, shake - frameDt);
-    const a = CAST_FEEL.shake * (shake / CAST_FEEL.shakeTime);
+    const a = shakeAmp * (shake / shakeTime);
     iso.camera.position.x += (Math.random() * 2 - 1) * a;
     iso.camera.position.z += (Math.random() * 2 - 1) * a;
   }
@@ -326,6 +366,7 @@ requestAnimationFrame(frame);
 
 // Dev-only handle for browser verification.
 if (import.meta.env.DEV) window.__game = {
+  cutscene,
     player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },

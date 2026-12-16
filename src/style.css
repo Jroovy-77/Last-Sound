@@ -176,10 +176,16 @@ body {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(168, 67, 47, 0) 50%, rgba(140, 45, 28, 0.55) 100%);
+  background:
+    radial-gradient(ellipse 75% 70% at 50% 50%, rgba(168, 67, 47, 0) 40%, rgba(150, 42, 24, 0.5) 75%, rgba(90, 20, 10, 0.88) 100%),
+    rgba(60, 14, 8, 0.22);
 }
-#hud-hurt.flash { animation: hurt 0.6s ease-out; }
-@keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
+#hud-hurt.flash { animation: hurt 0.8s ease-out; }
+/* one heart left: the red edge keeps breathing at the screen border */
+#hud-hurt.low { animation: hurt-low 0.86s ease-in-out infinite; }
+#hud-hurt.low.flash { animation: hurt 0.8s ease-out; }
+@keyframes hurt { 0% { opacity: 1; } 25% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes hurt-low { 0%, 100% { opacity: 0.12; } 20% { opacity: 0.4; } }
 
 /* ---- instruments (bottom-left): drawn with a finger in the dust ---- */
 #hud-instruments {
@@ -468,7 +474,8 @@ body {
   background: radial-gradient(ellipse 70% 65% at 50% 50%, rgba(var(--shade), 0.72), rgba(var(--shade), 0.94));
 }
 #screen[hidden] { display: none; }
-#screen.title { background: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(38, 33, 26, 0.86), rgba(var(--shade), 0.97)); }
+/* title: its own painted backdrop (hazeArt titleBack); the game world stays hidden until the intro cutscene */
+#screen.title, #screen.howto, #screen.settings.from-title { background: #14130f var(--title-back) center / cover no-repeat; }
 .scr-card { display: flex; flex-direction: column; align-items: center; animation: scr-in 0.5s ease-out; }
 @keyframes scr-in { from { opacity: 0; } }
 .scr-logo {
@@ -510,14 +517,19 @@ body {
   right: 10%;
   top: 30%;
   bottom: 18%;
-  border-radius: 50% 40% 55% 45% / 60%;
-  background: radial-gradient(ellipse at center, rgba(217, 163, 91, 0.34), rgba(217, 163, 91, 0) 72%);
+  left: -10%;
+  right: -10%;
+  top: -60%;
+  bottom: -60%;
+  background: var(--menu-glow) center / 100% 100% no-repeat;
   opacity: 0;
-  transform: scaleX(0.6);
+  transform: scale(0.6, 0.4);
   transition: opacity 0.2s, transform 0.25s;
   z-index: -1;
 }
-.scr-menu button.sel::before { opacity: 1; transform: none; }
+.scr-menu button.sel::before { opacity: 0.7; transform: none; }
+/* the title owns the screen: HUD pieces hide under it */
+#ui:has(#screen.title:not([hidden])) > [id^="hud-"] { visibility: hidden; }
 .scr-menu button:focus-visible { outline: 1px dashed var(--lamp); outline-offset: 2px; }
 .scr-keys {
   display: grid;
@@ -534,6 +546,64 @@ body {
 .scr-keys kbd.wide { min-width: 3.4em; }
 #screen.pause .scr-keys { margin-top: 2em; font-size: 0.85em; opacity: 0.8; }
 
+/* fog rolling in from both sides when a menu opens (baked fogBank sprite, slid by transform) */
+.scr-veil { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scr-veil::before, .scr-veil::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 70%;
+  background: var(--fogbank) center / 100% 100% no-repeat;
+  opacity: 0.9;
+}
+.scr-veil::before { right: -8%; }
+.scr-veil::after { left: -8%; transform: scaleX(-1); }
+.scr-veil.in::before { animation: veil-r 0.45s ease-out; }
+.scr-veil.in::after { animation: veil-l 0.45s ease-out; }
+@keyframes veil-r { from { transform: translateX(60%); opacity: 0; } }
+@keyframes veil-l { from { transform: scaleX(-1) translateX(60%); opacity: 0; } }
+#screen.title .scr-veil { opacity: 0.6; }
+
+/* pause / settings / quit: the menu floats in a patch of dark fog frayed at the rim */
+#screen.pause .scr-card, #screen.settings .scr-card {
+  position: relative;
+  padding: 3em 5.5em 2.6em;
+  animation: card-in 0.35s ease-out;
+}
+#screen.pause .scr-card::before, #screen.settings .scr-card::before {
+  content: '';
+  position: absolute;
+  inset: -2.5em -3.5em;
+  z-index: -1;
+  background: var(--menu-fog) center / 100% 100% no-repeat;
+}
+@keyframes card-in { from { opacity: 0; transform: scale(0.95) translateY(0.6em); } }
+#screen.quit .scr-tag { margin: -0.6em 0 1.4em; }
+
+/* pause reminder: hearts left and the combos learned */
+.scr-info { display: flex; flex-direction: column; align-items: center; gap: 0.8em; margin: -0.4em 0 1.6em; }
+.scr-hearts { display: flex; gap: 0.15em; }
+.scr-hearts i { width: 1.8em; height: 1.8em; background: var(--ash) center / contain no-repeat; }
+.scr-hearts i.on { background-image: var(--lit); }
+.scr-combos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 0.25em 2em; font-size: 0.92em; color: var(--smoke); }
+.scr-combos li { display: flex; gap: 0.7em; }
+.scr-combos .k { color: var(--lamp); letter-spacing: 0.1em; min-width: 3.4em; text-align: right; }
+.scr-combos small { color: var(--fog); }
+.scr-combos .none { grid-column: 1 / -1; color: var(--fog); font-style: italic; }
+
+/* settings rows: label left, value right */
+.scr-menu button.opt { display: flex; justify-content: space-between; align-items: center; gap: 2em; min-width: 17em; }
+.scr-lbl { pointer-events: none; }
+.scr-val { color: var(--lamp); min-width: 2.5em; text-align: right; }
+.scr-bar { display: flex; gap: 0.18em; }
+.scr-bar i { width: 0.45em; height: 0.8em; border-radius: 40%; background: var(--fog-deep); }
+.scr-bar i.on { background: var(--lamp); }
+
+/* key reminder under the title menu */
+.scr-nav { margin: 2.4em 0 0; font-size: 0.8em; letter-spacing: 0.08em; color: var(--fog); }
+.scr-nav kbd { font-size: 0.9em; }
+
 /* small windows: tighter HUD so the corners do not meet */
 @media (max-width: 1000px), (max-height: 620px) {
   #hud-combos { min-width: 0; }
@@ -544,7 +614,9 @@ body {
 }
 
 /* reduced motion: no pops, shakes, pulses or drifting fog; things only fade */
+#ui.calm *, #ui.calm *::before, #ui.calm *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
+  .scr-veil::before, .scr-veil::after, #screen .scr-card, #screen .scr-card::before,
   #hud-hearts, .heart, .heart .h-core, .inst, .inst .disc, .beat, .combo, .combo .keys b, .combo .keys .arrow, #hud-hint, #hud-hint .h-key::before,
   .scr-card, .scr-logo { animation: none !important; transition: none !important; }
   #hud-banner.show { animation-name: fade-only; }
@@ -845,3 +917,37 @@ body {
 }
 #levelup .lu-hint { margin: 0; font-size: 0.85em; color: var(--fog); opacity: 0.6; letter-spacing: 0.04em; }
 #levelup .lu-hint kbd { margin: 0 0.1em; }
+
+/* ---- Story cutscenes (ui/cutscene.js): full-screen ink-wash canvas over everything ---- */
+#cutscene { position: fixed; inset: 0; z-index: 20; background: #0b0a08; pointer-events: auto; }
+#cutscene[hidden] { display: none; }
+#cutscene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#cutscene .cs-sub {
+  position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; opacity: 0;
+  text-shadow: 0 0 0.5em rgba(10, 8, 6, 0.9), 0 0 1.4em rgba(10, 8, 6, 0.7);
+}
+#cutscene .cs-sub p { margin: 0; }
+#cutscene .cs-en { font: italic 1.55em/1.35 Georgia, 'Times New Roman', serif; color: #f6efe0; letter-spacing: 0.02em; }
+#cutscene .cs-th { margin-top: 0.35em !important; font: 1.05em/1.5 'Sarabun', 'Leelawadee UI', 'Noto Sans Thai', sans-serif; color: #e3d6b8; }
+#cutscene .cs-title {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-bottom: 14%; color: #241b13;
+}
+#cutscene .cs-title[hidden] { display: none; }
+#cutscene .cs-title h1 {
+  margin: 0; font: 400 3.6em/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.32em;
+  text-shadow: 0 0 0.35em rgba(250, 242, 226, 0.95), 0 0 1.2em rgba(250, 242, 226, 0.8);
+  transition: letter-spacing 3.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+#cutscene .cs-title.on h1 { letter-spacing: 0.12em; }
+#cutscene .cs-title h1 span { display: inline-block; opacity: 0; transform: translateY(0.18em); filter: blur(6px);
+  transition: opacity 0.9s ease calc(var(--i) * 0.09s), transform 1.1s ease calc(var(--i) * 0.09s), filter 1.1s ease calc(var(--i) * 0.09s); }
+#cutscene .cs-title.on h1 span { opacity: 1; transform: none; filter: none; }
+#cutscene .cs-rule { display: block; width: 0; height: 1px; margin: 0.9em 0 0.7em; background: rgba(36, 27, 19, 0.6);
+  box-shadow: 0 0 0.6em rgba(250, 242, 226, 0.9); transition: width 1.4s ease 0.9s; }
+#cutscene .cs-title.on .cs-rule { width: 9em; }
+#cutscene .cs-title p { margin: 0; font: italic 1.05em Georgia, serif; letter-spacing: 0.08em; opacity: 0;
+  text-shadow: 0 0 0.6em rgba(250, 242, 226, 0.95); transition: opacity 1.2s ease 1.6s; }
+#cutscene .cs-title.on p { opacity: 1; }
+#cutscene .cs-skip { position: absolute; right: 2em; bottom: 1.4em; margin: 0; font-size: 0.8em; color: rgba(240, 230, 210, 0.55); }
+#cutscene .cs-skip kbd { font: inherit; padding: 0.1em 0.45em; border: 1px solid rgba(240, 230, 210, 0.4); border-radius: 0.3em; }

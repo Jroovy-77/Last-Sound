@@ -1,6 +1,6 @@
 // The Hits song: a synthesized loop that grows with the streak (combat/groove.js, +1 per skill cast).
 // C - G - Am - F, one bar each, at GROOVE.bpm, so the kid's chords sit on it.
-// Layers by tier: 0 pulse (soft kick + tick, so the beat is always heard) · 1 bass · 2 drums ·
+// Layers by tier: 0 silent (no metronome) · 1 bass · 2 drums ·
 // 3 chord pad · 4 lead arpeggio. Notes are scheduled a little ahead on the AudioContext clock;
 // a layer joins or leaves on the next note, so a tier change is heard within one 8th note.
 import { GROOVE } from '../config.js';
@@ -83,9 +83,8 @@ export function createMusic(ctx, out, cfg = GROOVE) {
     const bar = BARS[Math.floor(step / 8) % 4];
     const inBar = step % 8;
     const onBeat = inBar % 2 === 0;
-    // 0: pulse — the beat is always audible
-    if (onBeat) kick(t, tier >= 2 ? 0.55 : 0.3);
-    if (tier < 2 && onBeat) hiss(t, 0.05, 0.03, 7000);
+    // 0: silent (the metronome pulse was cut); the kick comes in with the drums
+    if (tier >= 2 && onBeat) kick(t, 0.55);
     // 1: bass, 8ths, octave jump on the off-beats
     if (tier >= 1) osc('sawtooth', bar.root * (onBeat ? 1 : 2) / 2, t, eighth * 0.8, 0.14, { lp: 500 });
     // 2: drums — hats on 8ths, snare on beats 2 and 4

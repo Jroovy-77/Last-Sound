@@ -233,9 +233,10 @@ function makeTension(ctx, out) {
 
 export function createAudio(events) {
   let ctx = null;
-  let master, duck, sfxBus, heroBus, worldBus, tensionBus, domeLp, domeGain, domeSend, reverb, reverbSend, hum, bed, tension;
+  let master, duck, musicBus, fxVol, heroVol, sfxBus, heroBus, worldBus, tensionBus, domeLp, domeGain, domeSend, reverb, reverbSend, hum, bed, tension;
   let zone = 'stage1';
   let music = null;
+  const vol = { music: 1, sfx: 1 };
   // guitar.js replaces sounds.json's saw-based guitar beats (gtr_c, gtr_g, gtr_am, gtr_f)
   const sounds = [
     ...guitarSounds(),
@@ -344,27 +345,37 @@ export function createAudio(events) {
     master.connect(limiter).connect(ctx.destination);
     duck = ctx.createGain(); // "the silence bites": the mix dips when the kid is hurt, and under the finale
     duck.connect(master);
+    // settings volume (setVolume): music + background track on one bus, everything else on another
+    musicBus = ctx.createGain();
+    musicBus.gain.value = vol.music;
+    musicBus.connect(duck);
+    fxVol = ctx.createGain();
+    fxVol.gain.value = vol.sfx;
+    fxVol.connect(duck);
+    heroVol = ctx.createGain();
+    heroVol.gain.value = vol.sfx;
+    heroVol.connect(master);
     domeLp = ctx.createBiquadFilter();
     domeLp.type = 'lowpass';
     domeLp.frequency.value = 20000;
     domeGain = ctx.createGain();
-    domeLp.connect(domeGain).connect(duck);
+    domeLp.connect(domeGain).connect(fxVol);
     sfxBus = ctx.createGain();
     sfxBus.connect(domeLp);
     heroBus = ctx.createGain();
-    heroBus.connect(master);
+    heroBus.connect(heroVol);
     worldBus = ctx.createGain();
-    worldBus.connect(duck);
+    worldBus.connect(fxVol);
     tensionBus = ctx.createGain();
-    tensionBus.connect(duck);
+    tensionBus.connect(fxVol);
     reverb = ctx.createConvolver();
     reverbSend = ctx.createGain();
     domeSend = ctx.createGain();
-    reverbSend.connect(domeSend).connect(reverb).connect(duck);
+    reverbSend.connect(domeSend).connect(reverb).connect(fxVol);
     hum = makeHum(ctx, sfxBus);
     bed = makeBed(ctx, worldBus);
     tension = makeTension(ctx, tensionBus);
-    music = createMusic(ctx, duck); // the Hits song (combat/groove.js keeps time with it)
+    music = createMusic(ctx, musicBus); // the Hits song (combat/groove.js keeps time with it)
     music.start();
     applyZone();
     return ctx;
@@ -710,7 +721,7 @@ export function createAudio(events) {
     if (!bgGain) {
       bgGain = ctx.createGain();
       bgGain.gain.value = 0;
-      bgGain.connect(tensionBus);
+      bgGain.connect(musicBus);
       bgNext = t + 0.05;
     }
     if (t < bgNext - 1) return;
@@ -757,5 +768,15 @@ export function createAudio(events) {
     get inDome() { return inDome; },
     get context() { return ctx; },
     setMusicTier(t) { music?.setTier(t); },
+    /** Settings volume, 0..1 each. Safe before the audio context exists (applied when it starts). */
+    setVolume({ music: m = vol.music, sfx = vol.sfx } = {}) {
+      vol.music = m;
+      vol.sfx = sfx;
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      musicBus.gain.setTargetAtTime(m, t, 0.05);
+      fxVol.gain.setTargetAtTime(sfx, t, 0.05);
+      heroVol.gain.setTargetAtTime(sfx, t, 0.05);
+    },
   };
 }

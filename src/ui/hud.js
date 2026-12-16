@@ -143,6 +143,7 @@ export function createHud(root, events) {
       if (full && hearts >= 0 && i >= hearts) replay(els[i], 'regain');
     }
     heartsEl.classList.toggle('low', h === 1);
+    hurtEl.classList.toggle('low', h === 1);
     heartsEl.setAttribute('aria-label', `Hearts ${h} of ${max}`);
     hearts = h;
   }
@@ -278,7 +279,7 @@ export function createHud(root, events) {
         if (p === 2) hint = id;
       }
       // 2 of 3 beats in: a hazy pop-up rises over the staff with the arrow that finishes the combo
-      if (holding || recent.length !== 2) hint = '';
+      if (holding) hint = ''; // progress() reads the last 2 beats, so a longer run that ends on 2 matching beats hints too
       if (hint !== hintKey) {
         hintKey = hint;
         if (hint) {

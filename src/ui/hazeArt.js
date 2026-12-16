@@ -198,3 +198,68 @@ export function backGlow(rgb = '217,163,91') {
     return `url(${c.toDataURL()})`;
   });
 }
+
+/** Title backdrop (covers the game world): dark ash, banks of fog, one warm lamp glow in the haze. */
+export function titleBack() {
+  return memo('titleBack', () => {
+    const W = 640;
+    const H = 360;
+    const [c, g] = canvas(W, H);
+    const rand = rng(61);
+    g.fillStyle = '#14130f';
+    g.fillRect(0, 0, W, H);
+    blob(g, W / 2, H * 0.44, 300, '58,47,33', 0.75); // lamp-lit haze behind the logo
+    blob(g, W / 2, H * 0.44, 140, '120,92,58', 0.35);
+    for (let i = 0; i < 120; i++) { // fog banks, thicker near the ground
+      const y = H * (0.35 + rand() * 0.7);
+      blob(g, rand() * W, y, 40 + rand() * 70, rand() < 0.7 ? '74,70,62' : '110,103,92', 0.05 + rand() * 0.07);
+    }
+    for (let i = 0; i < 16; i++) { // dim silhouettes of a dead skyline, sunk in the fog
+      const w = 20 + rand() * 46;
+      const h = 30 + rand() * 90;
+      const x = rand() * W;
+      g.fillStyle = `rgba(28,26,22,${0.25 + rand() * 0.25})`;
+      g.fillRect(x, H * 0.72 - h, w, h + H * 0.3);
+    }
+    for (let i = 0; i < 60; i++) { // fog drifting over the skyline
+      blob(g, rand() * W, H * (0.6 + rand() * 0.35), 30 + rand() * 60, '74,70,62', 0.08 + rand() * 0.08);
+    }
+    for (let i = 0; i < 260; i++) { // dust specks
+      g.fillStyle = `rgba(200,190,170,${0.04 + rand() * 0.12})`;
+      g.fillRect(rand() * W, rand() * H, 1, 1);
+    }
+    const v = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.62); // vignette
+    v.addColorStop(0, 'rgba(20,19,15,0)');
+    v.addColorStop(1, 'rgba(20,19,15,0.9)');
+    g.fillStyle = v;
+    g.fillRect(0, 0, W, H);
+    return `url(${c.toDataURL('image/jpeg', 0.9)})`;
+  });
+}
+
+/** Pause card: a wide patch of dark fog with dry-brush specks fraying its rim (like the minimap). */
+export function menuFog() {
+  return memo('menuFog', () => {
+    const W = 480;
+    const H = 400;
+    const [c, g] = canvas(W, H);
+    const rand = rng(53);
+    for (let i = 0; i < 140; i++) {
+      blob(g, 50 + rand() * (W - 100), 50 + rand() * (H - 100), 36 + rand() * 40, '20,19,15', 0.2 + rand() * 0.16);
+    }
+    for (let i = 0; i < 40; i++) { // pale wisps drifting through it
+      blob(g, rand() * W, rand() * H, 14 + rand() * 30, '120,113,100', 0.03 + rand() * 0.05);
+    }
+    feather(g, W, H, 0.55);
+    g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 700; i++) { // dry-brush specks around the rim
+      const a = rand() * Math.PI * 2;
+      const d = 0.72 + rand() * 0.26;
+      const x = W / 2 + Math.cos(a) * d * W / 2;
+      const y = H / 2 + Math.sin(a) * d * H / 2;
+      g.fillStyle = `rgba(${rand() < 0.5 ? '30,28,24' : '150,142,128'},${0.08 + rand() * 0.22})`;
+      g.fillRect(x, y, 1 + rand() * 2.5, 1 + rand() * 2);
+    }
+    return `url(${c.toDataURL()})`;
+  });
+}
