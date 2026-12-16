@@ -481,3 +481,50 @@ body {
   #hud-toast.show { animation-name: fade; }
 }
 @keyframes fade { 0% { opacity: 0; transform: translateX(-50%); } 15%, 70% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
+
+/* ---- enemy health bars (enemyBars.js): only after the first hit ---- */
+#hud-enemybars { position: absolute; inset: 0; overflow: hidden; }
+.ebar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+  will-change: transform;
+}
+.ebar-track {
+  position: relative;
+  width: 3em;
+  height: 0.32em;
+  border-radius: 1px;
+  background: rgba(var(--shade), 0.8);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.ebar-track i { position: absolute; inset: 0; transform-origin: left; }
+.ebar .chip { background: #f3e6cf; }
+.ebar .fill { background: linear-gradient(to bottom, #f06a55, #b8261c 60%, #8e1a13); }
+.ebar.low .fill { background: linear-gradient(to bottom, #ff8a5c, #d63a1f); }
+.ebar.in { animation: ebar-in 0.18s ease-out; }
+.ebar.hit .ebar-track { animation: ebar-hit 0.18s ease-out; }
+.ebar.out { opacity: 0; transition: opacity 0.35s; }
+@keyframes ebar-in { from { opacity: 0; } }
+@keyframes ebar-hit { 0% { box-shadow: 0 0 0 1px #fff, 0 0 6px rgba(255, 255, 255, 0.7); } }
+/* big enemy: wider, name plate, one tick per hit point */
+.ebar.big .ebar-track { width: 7em; height: 0.48em; border: 1px solid rgba(236, 230, 214, 0.35); }
+.ebar.big .ebar-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n) - 1px), rgba(0, 0, 0, 0.55) 0 calc(100% / var(--n)));
+}
+.ebar-name {
+  font-size: 0.82em;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  text-shadow: 0 1px 2px #000, 0 0 4px #000;
+}
+@media (prefers-reduced-motion: reduce) { .ebar.in, .ebar.hit .ebar-track { animation: none; } }

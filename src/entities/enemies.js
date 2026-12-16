@@ -127,6 +127,7 @@ export function createEnemies(scene, events) {
       e.spawning = cfg.spawnTime;
       e.anim.play('spawn', { once: true, restart: true, fade: 0, timeScale: e.anim.clipDuration('spawn') / cfg.spawnTime });
     }
+    events.emit('enemySpawn', { enemy: e });
     return e;
   }
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -12,8 +12,11 @@ import { loadModels } from './entities/models.js';
 import { createSpirits } from './entities/spirits.js';
 import { createCombat } from './combat/combat.js';
 import { createVfx } from './fx/vfx.js';
+import { createOutline } from './fx/outline.js';
 import { createHud } from './ui/hud.js';
 import { createMinimap } from './ui/minimap.js';
+import { createEnemyBars } from './ui/enemyBars.js';
+import { createAudio } from './audio/audio.js';
 
 // Keyboard-only game: warn on touch-only devices (design: mobile shows a warning).
 const isTouchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
@@ -69,6 +72,7 @@ function loadZone(id) {
   if (level) {
     level.dispose();
     enemies.clear();
+    enemyBars.clear();
     combat.clearProjectiles();
   }
   // Gray-box zones keep the default lights; real maps set their own in buildZone.
@@ -80,6 +84,7 @@ function loadZone(id) {
 
   zoneId = id;
   level = buildZone(scene, id);
+  audio.setZone(id); // zone reverb
   applyStageLook(level.map?.env);
   // 1 of the exit candidates opens at random (design: 1 of 3, re-rolled every attempt).
   activeExit = level.exits.length ? Math.floor(Math.random() * level.exits.length) : -1;
@@ -117,15 +122,31 @@ function checkExit() {
 
 const input = createInput();
 const vfx = createVfx(scene);
+const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
 const enemies = createEnemies(scene, events);
 const spawner = createProtoSpawner(enemies);
 const combat = createCombat({ player, enemies, vfx, events, unlockAll });
 const spirits = createSpirits(scene, player, combat, events);
 const hud = createHud(document.getElementById('ui'), events);
 const minimap = createMinimap(document.getElementById('ui'));
+const enemyBars = createEnemyBars(document.getElementById('ui'));
+const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
+// ?sfx: dev sound panel (every sound, simulated events, zone reverbs, Muffler dome)
+if (import.meta.env.DEV && params.has('sfx')) import('./audio/devPanel.js').then((m) => m.createSoundPanel(audio, events, () => player));
 
 const stats = { kills: 0 };
 events.on('kill', () => stats.kills++);
+
+// Combo release feedback (design-doc: hit-stop on cast): echo waves + blown dust, a short freeze,
+// a small camera kick. Band bonus (all 3 instruments) hits harder.
+const CAST_FEEL = { hitStop: 0.07, bandHitStop: 0.1, shake: 0.12, shakeTime: 0.16 };
+let hitStop = 0;
+let shake = 0;
+events.on('cast', ({ instrument, band }) => {
+  vfx.cast(player.position, INSTRUMENT_INFO[instrument].color, { band, power: band ? 1.3 : 1 });
+  hitStop = band ? CAST_FEEL.bandHitStop : CAST_FEEL.hitStop;
+  shake = CAST_FEEL.shakeTime;
+});
 
 window.addEventListener('resize', () => {
   iso.camera.aspect = window.innerWidth / window.innerHeight;
@@ -176,8 +197,14 @@ const debugEl = document.getElementById('debug');
 debugEl.hidden = !params.has('debug');
 loadZone(zoneId);
 
+let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
 function step(dt) {
   player.update(dt, input.moveAxis(), input.dashPressed(), iso, level.colliders);
+  const dashing = player.state.dashTime > 0;
+  if (dashing && !dashWas) vfx.dashStart(player.position, player.state.dashDir);
+  if (dashing) vfx.dashStep(player.position, player.state.dashDir);
+  else if (dashWas) vfx.dashEnd(player.position, player.state.dashDir);
+  dashWas = dashing;
   if (ZONES[zoneId].timed) {
     spawner.update(dt, player.position, level.colliders, level.bounds, {
       mufflerChance: zoneId === 'stage1' ? 0 : 0.08,
@@ -198,7 +225,9 @@ function frame(now) {
   const frameDt = Math.min((now - last) / 1000, SIM.maxFrameDt);
   last = now;
   fps += (1 / Math.max(frameDt, 1e-3) - fps) * 0.05;
-  if (!paused) {
+  if (!paused && hitStop > 0) {
+    hitStop -= frameDt; // freeze sim and VFX on the cast flash frame
+  } else if (!paused) {
     acc += frameDt;
     while (acc >= SIM.fixedDt) {
       step(SIM.fixedDt);
@@ -208,10 +237,18 @@ function frame(now) {
     spirits.update(frameDt);
   }
   iso.follow(player.position, frameDt);
+  if (shake > 0 && !paused) {
+    // small, fast camera kick on combo release (decays to 0; no lasting offset)
+    shake = Math.max(0, shake - frameDt);
+    const a = CAST_FEEL.shake * (shake / CAST_FEEL.shakeTime);
+    iso.camera.position.x += (Math.random() * 2 - 1) * a;
+    iso.camera.position.z += (Math.random() * 2 - 1) * a;
+  }
   sun.position.copy(player.position).add(sunOffset);
   sun.target.position.copy(player.position);
   level.update?.(frameDt, player.position, iso.camera, renderer); // real maps: cutaway, beacon
-  renderer.render(scene, iso.camera);
+  outline.render(scene, iso.camera);
+  enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
 
   hud.update({
     hearts: player.state.hearts,
@@ -219,6 +256,8 @@ function frame(now) {
     combat,
   });
   minimap.update({ player, enemies, iso, exit: activeExit >= 0 ? level.exits[activeExit] : null });
+  // dash, shield, Muffler dome, exit hum, far-off city; camera pans enemy sounds by their place on screen
+  audio.update({ player, exit: activeExit >= 0 ? level.exits[activeExit] : null, paused, camera: iso.camera, enemies });
   const p = player.position;
   debugEl.textContent =
     `${ZONES[zoneId].name} (${zoneId})  fps ${fps.toFixed(0)}` +
@@ -233,7 +272,7 @@ requestAnimationFrame(frame);
 
 // Dev-only handle for browser verification.
 if (import.meta.env.DEV) window.__game = {
-    player, iso, scene, enemies, combat, events, stats, loadZone, spirits,
+    player, iso, scene, enemies, combat, events, stats, loadZone, spirits, outline, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },
     get activeExit() { return activeExit; },

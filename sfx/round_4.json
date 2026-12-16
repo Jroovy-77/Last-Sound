@@ -1,0 +1,9 @@
+{"sounds": {
+ "muffler_slam": {"said": "self-check of render_3", "changed": "a mid felt thud at 450 Hz and more saturation, so it reads on small speakers"},
+ "timer_warn": {"said": "self-check of render_3", "changed": "harder strike reaches the bell's upper partials"},
+ "card_hover": {"said": "self-check of render_3", "changed": "rings 10x longer (was a 1 ms click)"},
+ "dash_ready": {"said": "self-check of render_3", "changed": "rings longer (was a 3 ms click)"},
+ "timer_tick": {"said": "self-check of render_3", "changed": "rings a little longer"},
+ "switch_drm": {"said": "self-check of render_3", "changed": "high-passed at 400 Hz, softer strike, 3 dB quieter"},
+ "player_hurt": {"said": "self-check of render_3", "changed": "string snap 5 dB louder"}
+}}

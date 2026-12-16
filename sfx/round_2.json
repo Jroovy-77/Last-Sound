@@ -1,0 +1,12 @@
+{"sounds": {
+ "drm_c": {"said": "self-check of render_1", "changed": "tom now on its written pitch (modal takes one pitch); louder snare, mid shell crack, more saturation for small speakers"},
+ "drm_g": {"said": "self-check of render_1", "changed": "same as drm_c"},
+ "drm_am": {"said": "self-check of render_1", "changed": "same as drm_c"},
+ "drm_f": {"said": "self-check of render_1", "changed": "same as drm_c"},
+ "gtr_c": {"said": "self-check of render_1", "changed": "brighter strings (low-pass opens higher), louder pick, less triangle"},
+ "gtr_g": {"said": "self-check of render_1", "changed": "same as gtr_c"},
+ "gtr_am": {"said": "self-check of render_1", "changed": "same as gtr_c"},
+ "gtr_f": {"said": "self-check of render_1", "changed": "same as gtr_c"},
+ "gtr_combo": {"said": "self-check of render_1", "changed": "rake 8 dB louder, sub 6 dB quieter"},
+ "combo_finale": {"said": "self-check of render_1", "changed": "peak_at moved to the C chord"}
+}}

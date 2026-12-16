@@ -14,9 +14,10 @@ const HOMING_TURN = 8; // rad/s
 /**
  * Arrow beats → normal attacks; 3 beats in a row → combo skills. Also projectiles + Q/E switching.
  * Emits: 'beat' {chord, instrument}, 'attack' {chord, instrument, dir},
- *        'cast' {id, instrument, level, band, dir}, 'fizzle' {id, reason},
+ *        'cast' {id, instrument, level, band, dir}, 'castRepeat' {id, instrument, level} (Lv5 2nd cast),
+ *        'fizzle' {id, reason}, 'attack'.kind = 'press' | 'queued' | 'held',
  *        (dir = {x,z} the attack went, or null for self-only moves like shield)
- *        'hit' {enemy, damage, instrument}, 'kill' {enemy}, 'switch' {instrument}
+ *        'hit' {enemy, damage, instrument, stun}, 'kill' {enemy, attackId}, 'switch' {instrument}
  */
 export function createCombat({ player, enemies, vfx, events, unlockAll = false }) {
   const skills = createSkillState({ unlocked: unlockAll ? Object.keys(COMBOS) : [] });
@@ -28,6 +29,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
   let attackTimer = 0; // shared by all arrows
   let queued = null; // one buffered beat pressed during the attack interval
   let heldCode = null; // last pressed arrow still held → repeat
+  let attackSeq = 0; // one id per fire(): audio counts kills per attack (multi-kill)
 
   const colorOf = (inst) => INSTRUMENT_INFO[inst].color;
   const facingDir = () => ({ x: Math.sin(player.state.facing), z: Math.cos(player.state.facing) });
@@ -39,12 +41,12 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
     return d < 1e-4 ? facingDir() : { x: dx / d, z: dz / d };
   }
 
-  function hit(enemy, spec, origin, instrument) {
+  function hit(enemy, spec, origin, instrument, attackId) {
     const r = applyHit(enemy, spec, origin);
     if (!r) return;
     vfx.spark(enemy.position, colorOf(instrument));
-    events.emit('hit', { enemy, damage: r.damage, instrument });
-    if (r.killed) events.emit('kill', { enemy });
+    events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun });
+    if (r.killed) events.emit('kill', { enemy, attackId });
   }
 
   /** N distinct living enemies nearest to the kid within range. */
@@ -59,6 +61,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
   /** Run one attack row. Always fires (the player pressed a key); aims at a target if one is in reach. */
   function fire(spec, mode, instrument, { big = false } = {}) {
     const origin = player.position;
+    const attackId = ++attackSeq;
     const color = colorOf(instrument);
 
     if (spec.shape === 'shield') {
@@ -70,7 +73,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       const targets = nearestN(spec.count, spec.range);
       for (const t of targets) {
         const at = { x: t.position.x, z: t.position.z };
-        for (const e of hitsRing(enemies.list, at, spec.radius)) hit(e, spec, at, instrument);
+        for (const e of hitsRing(enemies.list, at, spec.radius)) hit(e, spec, at, instrument, attackId);
         vfx.ring(at, spec.radius, color);
       }
       if (!targets.length) vfx.ring(origin, spec.radius, color);
@@ -97,6 +100,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
           dir: { ...d },
           spec,
           instrument,
+          attackId,
           travelled: 0,
           target: homingTarget,
           hitSet: new Set(),
@@ -105,7 +109,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       return dir;
     }
 
-    for (const e of resolveShape(spec, enemies.list, origin, dir)) hit(e, spec, origin, instrument);
+    for (const e of resolveShape(spec, enemies.list, origin, dir)) hit(e, spec, origin, instrument, attackId);
     if (spec.shape === 'line') {
       for (const d of spreadDirs(dir, spec.count, spec.spread)) vfx.line(origin, d, spec.range, spec.width, color);
     } else if (spec.shape === 'cone') vfx.cone(origin, dir, spec.range, spec.angle, color);
@@ -114,12 +118,13 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
     return dir;
   }
 
-  function normalAttack(chord) {
+  /** kind: 'press' (a new arrow press), 'queued' (pressed during the interval) or 'held' (repeat). */
+  function normalAttack(chord, kind = 'press') {
     const instrument = instruments.current;
     const row = NORMAL_ATTACKS[chord];
     const dir = fire(row[instrument], row.target, instrument);
     attackTimer = ATTACK_INTERVAL;
-    events.emit('attack', { chord, instrument, dir });
+    events.emit('attack', { chord, instrument, dir, kind });
   }
 
   function fireCombo(id, level, instrument, band) {
@@ -183,7 +188,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
         if (!e.alive || p.hitSet.has(e)) continue;
         if (Math.hypot(e.position.x - p.pos.x, e.position.z - p.pos.z) <= p.spec.radius + e.radius) {
           p.hitSet.add(e);
-          hit(e, p.spec, p.pos, p.instrument);
+          hit(e, p.spec, p.pos, p.instrument, p.attackId);
           if (!p.spec.pierce) done = true;
         }
       }
@@ -213,9 +218,9 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       if (queued) {
         const c = queued;
         queued = null;
-        normalAttack(c);
+        normalAttack(c, 'queued');
       } else if (heldCode) {
-        normalAttack(CHORD_KEYS[heldCode]); // hold = repeat (repeats are not combo beats)
+        normalAttack(CHORD_KEYS[heldCode], 'held'); // hold = repeat (repeats are not combo beats)
       }
     }
 
@@ -224,6 +229,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
       if (pending[i].t <= 0) {
         const p = pending.splice(i, 1)[0];
         fireCombo(p.id, p.level, p.instrument, p.band);
+        events.emit('castRepeat', { id: p.id, instrument: p.instrument, level: p.level });
       }
     }
 

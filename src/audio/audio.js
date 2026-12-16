@@ -1,0 +1,664 @@
+// Game audio: synthesizes every sound of sounds.json (and the Karplus-Strong guitars of guitar.js) in
+// the browser (synth.js), then plays them on game events through one AudioContext (docs/sfx-plan.md).
+//
+// Signal flow:
+//   voices ─► sfxBus ─► dome low-pass ─► duck ─► master ─► limiter ─► out
+//          └► reverbSend ─► domeSend ─► zone reverb ─► duck
+//   world bed + far-off events ─► worldBus (silent in a Muffler dome) ─► duck
+//   heroBus (finale, flute that pierces the dome) ─► master   (escapes both the dome and the duck)
+//   tension bed + heartbeat ─► tensionBus ─► duck   (stays on inside a dome: the pressure never lets go)
+import { Vector3 } from 'three';
+import project from './sounds.json';
+import { renderSound } from './synth.js';
+import { guitarSounds } from './guitar.js';
+import { monsterSounds, MONSTER_PREFIX } from './monsters.js';
+import { COMBOS, ENEMIES, NORMAL_ATTACKS } from '../config.js';
+
+const PREFIX = { guitar: 'gtr', drum: 'drm', flute: 'flt' };
+
+// Zone reverb (docs/sfx-plan.md section 6): decay s (to -60 dB), pre-delay s, damping Hz, send.
+// Room tone: brown-noise bed low-pass Hz, level, and an optional mains-like hum (Hz).
+// tension: how far the tension bed may rise in the zone (docs/sfx-plan.md 4.9).
+const ZONE = {
+  tutorial: { decay: 0.6, pre: 0.005, damp: 6000, send: 0.18, bedHz: 180, bed: 0.010, hum: 60, far: false, tension: 0.3 },
+  stage1: { decay: 2.8, pre: 0.04, damp: 5000, send: 0.32, bedHz: 150, bed: 0.022, far: true, tension: 0.8 },
+  stage2: { decay: 3.5, pre: 0.02, damp: 3200, send: 0.36, bedHz: 90, bed: 0.026, hum: 50, far: true, tension: 1 },
+  stage3: { decay: 2.2, pre: 0.06, damp: 5500, send: 0.3, bedHz: 250, bed: 0.022, far: true, tension: 0.9 },
+  theater: { decay: 4.0, pre: 0.03, damp: 4500, send: 0.34, bedHz: 120, bed: 0.006, far: false, tension: 0.6 },
+};
+const MAX_VOICES = 6; // per sound id
+// Many enemies can be hit in one frame: at most `max` plays of a sound per `win` seconds.
+const THROTTLE = {
+  hit_spark: { win: 0.03, max: 3 },
+  hit_spark_heavy: { win: 0.03, max: 2 },
+  stun_ring: { win: 0.08, max: 1 },
+  enemy_burst: { win: 0.04, max: 3 },
+  enemy_burst_big: { win: 0.1, max: 1 },
+  amb_heart: { win: 0.25, max: 1 },
+};
+for (const p of Object.values(MONSTER_PREFIX)) { // a swarm hit at once: a couple of cries, not twenty
+  THROTTLE[`${p}_hurt`] = { win: 0.08, max: 2 };
+  THROTTLE[`${p}_die`] = { win: 0.06, max: 2 };
+  THROTTLE[`${p}_spawn`] = { win: 0.2, max: 1 };
+  THROTTLE[`${p}_call`] = { win: 0.35, max: 1 };
+}
+const EXIT_HUM_RANGE = 45; // m: the exit's hum is heard from here (docs/sfx-plan.md 4.5)
+const EXIT_REVEAL_DIST = 25; // m: light breaks through the fog (design doc)
+const PICKUP_CHAIN = 0.6; // s: Song pickups closer than this climb the pentatonic steps
+const PICKUP_STEPS = 6;
+const KILL_CHAIN = 1.2; // s: kills closer than this climb enemy_burst_1..8
+const KILL_STEPS = 8;
+const MULTI_KILL = 3; // kills by one attack
+const FAR_EVENTS = ['dist_creak', 'dist_debris', 'dist_bang', 'dist_gust'];
+const DOME_RADIUS = ENEMIES.muffler.domeRadius;
+const CALL_RANGE = 20; // m: monsters further away do not call
+// Player sounds the demons swallowed: heard now and then reversed, slowed and dull, far off.
+const STOLEN = ['gtr_c_df', 'gtr_am_df', 'flt_g', 'flt_f', 'drm_c', 'combo_wave'];
+
+/** Synthetic stereo impulse response: decaying noise, darker as it fades. */
+function makeImpulse(ctx, { decay, pre, damp }) {
+  const sr = ctx.sampleRate;
+  const len = Math.ceil((pre + decay) * sr);
+  const ir = ctx.createBuffer(2, len, sr);
+  const k = Math.log(1000) / decay; // -60 dB at `decay`
+  for (let c = 0; c < 2; c++) {
+    const d = ir.getChannelData(c);
+    let lp = 0;
+    for (let i = Math.floor(pre * sr); i < len; i++) {
+      const t = i / sr - pre;
+      // one-pole low-pass whose cut-off falls over the tail (air and walls take the highs first)
+      const fc = damp * Math.exp(-t * 1.2) + 300;
+      const alpha = 1 - Math.exp((-2 * Math.PI * fc) / sr);
+      lp += alpha * (Math.random() * 2 - 1 - lp);
+      d[i] = lp * Math.exp(-k * t);
+    }
+  }
+  return ir;
+}
+
+function noiseLoop(ctx, brown) {
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  let b = 0;
+  for (let i = 0; i < d.length; i++) {
+    const w = Math.random() * 2 - 1;
+    b = brown ? (b + 0.02 * w) / 1.02 : w;
+    d[i] = brown ? b * 3.5 : w;
+  }
+  const n = ctx.createBufferSource();
+  n.buffer = buf;
+  n.loop = true;
+  n.start();
+  return n;
+}
+
+/** The exit's hum: "the world's last sound" — a soft C2+G2 drone, a slowly beating C3 and air. */
+function makeHum(ctx, out) {
+  const g = ctx.createGain();
+  g.gain.value = 0;
+  for (const [f, a] of [[65.41, 1], [98.0, 0.6], [130.81, 0.35], [131.01, 0.35]]) { // 0.2 Hz beat on C3
+    const o = ctx.createOscillator();
+    o.frequency.value = f;
+    const og = ctx.createGain();
+    og.gain.value = a;
+    o.connect(og).connect(g);
+    o.start();
+  }
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 380;
+  const ng = ctx.createGain();
+  ng.gain.value = 0.25;
+  noiseLoop(ctx, false).connect(lp).connect(ng).connect(g);
+  g.connect(out);
+  return g;
+}
+
+/** The dead city's room tone: brown noise, slow gusts, and a faint hum in some rooms. */
+function makeBed(ctx, out) {
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  const gust = ctx.createGain(); // level wanders with two slow LFOs
+  gust.gain.value = 0.75;
+  for (const [rate, depth] of [[0.07, 0.18], [0.19, 0.08]]) {
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = rate;
+    const amt = ctx.createGain();
+    amt.gain.value = depth;
+    lfo.connect(amt).connect(gust.gain);
+    lfo.start();
+  }
+  const level = ctx.createGain();
+  level.gain.value = 0;
+  noiseLoop(ctx, true).connect(lp).connect(gust).connect(level);
+  const hum = ctx.createOscillator();
+  const humGain = ctx.createGain();
+  humGain.gain.value = 0;
+  const hum2 = ctx.createOscillator(); // a second harmonic, so laptop speakers hint at it
+  const hum2Gain = ctx.createGain();
+  hum2Gain.gain.value = 0;
+  hum.connect(humGain).connect(level);
+  hum2.connect(hum2Gain).connect(level);
+  hum.start();
+  hum2.start();
+  level.connect(out);
+  return {
+    set(z, t) {
+      lp.frequency.setTargetAtTime(z.bedHz, t, 0.3);
+      level.gain.setTargetAtTime(z.bed, t, 0.8);
+      hum.frequency.value = z.hum || 50;
+      hum2.frequency.value = (z.hum || 50) * 3;
+      humGain.gain.setTargetAtTime(z.hum ? 0.35 : 0, t, 0.5);
+      hum2Gain.gain.setTargetAtTime(z.hum ? 0.12 : 0, t, 0.5);
+    },
+  };
+}
+
+/**
+ * The tension bed: what the city sounds like with something hunting in it. Quiet, and it rises with
+ * `intensity` (0..1): a C pedal so the player's chords still sit on it, a slow 0.4 Hz beating in the
+ * low end, the city breathing (band-passed noise swelling at 0.11 Hz), and at high intensity a
+ * tritone above (F#, against the C) made rough by a 47 Hz flutter, the range the ear hears as alarm.
+ */
+function makeTension(ctx, out) {
+  const osc = (type, f) => {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = f;
+    o.start();
+    return o;
+  };
+  const gain = (v = 0) => {
+    const g = ctx.createGain();
+    g.gain.value = v;
+    return g;
+  };
+  // low pedal: two saws on C2 a little apart, a sine on C1, all dark
+  const low = gain();
+  const lowLp = ctx.createBiquadFilter();
+  lowLp.type = 'lowpass';
+  lowLp.frequency.value = 180;
+  lowLp.Q.value = 2;
+  osc('sawtooth', 65.41).connect(lowLp);
+  osc('sawtooth', 65.81).connect(lowLp);
+  lowLp.connect(low);
+  const sub = gain(0.8);
+  osc('sine', 32.7).connect(sub).connect(low);
+  // the city breathing
+  const breath = gain();
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 420;
+  bp.Q.value = 1.4;
+  const swell = gain(0.55);
+  const lfo = osc('sine', 0.11);
+  const lfoAmt = gain(0.45);
+  lfo.connect(lfoAmt).connect(swell.gain);
+  noiseLoop(ctx, false).connect(bp).connect(swell).connect(breath);
+  // the tritone, rough
+  const high = gain();
+  const rough = gain(0.6);
+  const flutter = osc('sine', 47);
+  const flutterAmt = gain(0);
+  flutter.connect(flutterAmt).connect(rough.gain);
+  for (const [f, a] of [[739.99, 1], [745.6, 0.8], [1479.98, 0.25]]) osc('sine', f).connect(gain(a)).connect(rough);
+  rough.connect(high);
+  for (const g of [low, breath, high]) g.connect(out);
+  return {
+    set(i, scale, t) {
+      const k = i * scale;
+      low.gain.setTargetAtTime(scale * (0.05 + 0.07 * k), t, 0.6);
+      lowLp.frequency.setTargetAtTime(140 + 160 * k, t, 0.6);
+      breath.gain.setTargetAtTime(scale * (0.02 + 0.05 * k), t, 0.8);
+      lfo.frequency.setTargetAtTime(0.11 + 0.2 * k, t, 1);
+      high.gain.setTargetAtTime(0.012 * Math.max(0, k - 0.35) ** 1.5, t, 0.5);
+      flutterAmt.gain.setTargetAtTime(0.4 * k, t, 0.5);
+    },
+  };
+}
+
+export function createAudio(events) {
+  let ctx = null;
+  let master, duck, sfxBus, heroBus, worldBus, tensionBus, domeLp, domeGain, domeSend, reverb, reverbSend, hum, bed, tension;
+  let zone = 'stage1';
+  // guitar.js replaces sounds.json's saw-based guitar beats (gtr_c, gtr_g, gtr_am, gtr_f)
+  const sounds = [
+    ...guitarSounds(),
+    ...project.sounds.filter((s) => !/^gtr_(c|g|am|f)$/.test(s.id)),
+    ...fluteLegato(),
+    ...monsterSounds(),
+  ];
+  const buffers = new Map(); // id -> AudioBuffer[]
+  const lastVariant = new Map();
+  const voices = new Map(); // id -> active sources
+  const throttle = new Map(); // id -> { t, n }
+  let lastChord = 'C';
+  let strumDown = true; // guitar beats alternate down- and up-strums
+  let leftHand = true; // drum beats alternate hands
+  let lastAttack = -10;
+  let pickupStep = 0, lastPickup = -10;
+  let killStep = 0, lastKill = -10;
+  const killsByAttack = new Map(); // attackId -> kills
+  let nextFar = 0;
+  let nextStolen = 0;
+  let nextCall = 0;
+  let nextHeart = 0;
+  let intensity = 0; // the tension bed's level, 0..1
+  let forcedIntensity = null; // dev panel override
+  let lastUpdate = 0;
+  const callAt = new WeakMap(); // enemy -> earliest time it may call again
+  let forcedDome = null; // dev panel override
+  let inDome = false;
+  const view = { camera: null, pos: null };
+  const prev = { dashing: false, dashCd: 0, shield: false, exitNear: false, exit: null };
+  const v3 = new Vector3();
+
+  /** Flute beats without their chiff: a held arrow plays legato. */
+  function fluteLegato() {
+    return project.sounds
+      .filter((s) => /^flt_(c|g|am|f)$/.test(s.id))
+      .map((s) => ({
+        ...s,
+        id: `${s.id}_legato`,
+        trim_db: (s.trim_db ?? 0) - 2,
+        layers: s.layers.filter((L) => !(L.source.type === 'noise' && L.start === 0 && L.length <= 0.05)),
+      }));
+  }
+
+  // Synthesize every sound once, in the background (OfflineAudioContext needs no user gesture).
+  const ready = (async () => {
+    const t = performance.now();
+    for (const s of sounds) buffers.set(s.id, await renderSound(s, project));
+    for (const id of STOLEN) {
+      const src = buffers.get(id)?.[0];
+      if (!src) continue;
+      const rev = new AudioBuffer({ length: src.length, numberOfChannels: 1, sampleRate: src.sampleRate });
+      rev.copyToChannel(src.getChannelData(0).slice().reverse(), 0);
+      buffers.set(`stolen_${id}`, [rev]);
+    }
+    console.info(`[audio] ${buffers.size} sounds synthesized in ${Math.round(performance.now() - t)} ms`);
+  })();
+
+  function ensureContext() {
+    if (ctx) return ctx;
+    ctx = new AudioContext({ latencyHint: 'interactive' });
+    master = ctx.createGain();
+    master.gain.value = 0.9;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 6;
+    limiter.ratio.value = 8;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.15;
+    master.connect(limiter).connect(ctx.destination);
+    duck = ctx.createGain(); // "the silence bites": the mix dips when the kid is hurt, and under the finale
+    duck.connect(master);
+    domeLp = ctx.createBiquadFilter();
+    domeLp.type = 'lowpass';
+    domeLp.frequency.value = 20000;
+    domeGain = ctx.createGain();
+    domeLp.connect(domeGain).connect(duck);
+    sfxBus = ctx.createGain();
+    sfxBus.connect(domeLp);
+    heroBus = ctx.createGain();
+    heroBus.connect(master);
+    worldBus = ctx.createGain();
+    worldBus.connect(duck);
+    tensionBus = ctx.createGain();
+    tensionBus.connect(duck);
+    reverb = ctx.createConvolver();
+    reverbSend = ctx.createGain();
+    domeSend = ctx.createGain();
+    reverbSend.connect(domeSend).connect(reverb).connect(duck);
+    hum = makeHum(ctx, sfxBus);
+    bed = makeBed(ctx, worldBus);
+    tension = makeTension(ctx, tensionBus);
+    applyZone();
+    return ctx;
+  }
+
+  function applyZone() {
+    if (!ctx) return;
+    const z = ZONE[zone] ?? ZONE.stage1;
+    reverb.buffer = makeImpulse(ctx, z);
+    reverbSend.gain.setTargetAtTime(z.send, ctx.currentTime, 0.05);
+    bed.set(z, ctx.currentTime);
+    nextFar = ctx.currentTime + 6 + Math.random() * 8;
+    nextStolen = ctx.currentTime + 14 + Math.random() * 12;
+  }
+
+  // Browsers start audio only after a user gesture: the first key press (design doc risk list).
+  const unlock = () => {
+    ensureContext();
+    if (ctx.state === 'suspended') ctx.resume();
+  };
+  window.addEventListener('keydown', unlock, { capture: true });
+  window.addEventListener('pointerdown', unlock, { capture: true });
+
+  const live = () => ctx && ctx.state === 'running';
+
+  /** Where a sound at a world position sits: pan from its place on screen, gain and air loss from distance. */
+  function spatial(at) {
+    if (!at || !view.camera || !view.pos) return null;
+    v3.set(at.x, 0.5, at.z).project(view.camera);
+    const d = Math.hypot(at.x - view.pos.x, at.z - view.pos.z);
+    return {
+      pan: Math.max(-0.8, Math.min(0.8, v3.x * 0.8)),
+      gain: 1 / (1 + d / 12),
+      cutoff: d > 15 ? 18000 * (3000 / 18000) ** Math.min(1, (d - 15) / 15) : 0,
+    };
+  }
+
+  /**
+   * Plays a random variant of `id` (never the same one twice in a row).
+   * opts: gain, pan, when (s), rate (playback rate), at ({x,z} world position), bus ('sfx'|'hero'|'world'),
+   *       wet (reverb send multiplier), lowpass (Hz).
+   */
+  function play(id, opts = {}) {
+    const set = buffers.get(id);
+    if (!live() || !set) return;
+    let { gain = 1, pan = 0, when = 0, rate = 1, bus = 'sfx', wet = 1, lowpass = 0 } = opts;
+    const th = THROTTLE[id.replace(/_\d+$/, '')];
+    if (th) {
+      const key = id.replace(/_\d+$/, '');
+      const s = throttle.get(key);
+      if (s && ctx.currentTime - s.t < th.win) {
+        if (s.n >= th.max) return;
+        s.n++;
+        gain *= 0.75 ** (s.n - 1); // a burst of hits thins out instead of stacking up
+      } else throttle.set(key, { t: ctx.currentTime, n: 1 });
+    }
+    const sp = spatial(opts.at);
+    if (sp) {
+      pan = sp.pan;
+      gain *= sp.gain;
+      if (sp.cutoff) lowpass = lowpass ? Math.min(lowpass, sp.cutoff) : sp.cutoff;
+    }
+    let v = Math.floor(Math.random() * set.length);
+    if (set.length > 1 && v === lastVariant.get(id)) v = (v + 1) % set.length;
+    lastVariant.set(id, v);
+
+    const src = ctx.createBufferSource();
+    src.buffer = set[v];
+    src.playbackRate.value = rate;
+    let node = src;
+    if (lowpass) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = lowpass;
+      node.connect(f);
+      node = f;
+    }
+    const g = ctx.createGain();
+    g.gain.value = gain;
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    node.connect(g).connect(p);
+    p.connect({ hero: heroBus, world: worldBus, tension: tensionBus }[bus] ?? sfxBus);
+    if (wet > 0) {
+      if (wet === 1) p.connect(reverbSend);
+      else {
+        const w = ctx.createGain();
+        w.gain.value = wet;
+        p.connect(w).connect(reverbSend);
+      }
+    }
+    src.start(ctx.currentTime + when);
+
+    const list = voices.get(id) ?? [];
+    list.push(src);
+    if (list.length > MAX_VOICES) list.shift().stop();
+    voices.set(id, list);
+    src.onended = () => {
+      const i = list.indexOf(src);
+      if (i >= 0) list.splice(i, 1);
+    };
+  }
+
+  function duckMix(db, seconds, delay = 0) {
+    if (!live()) return;
+    const t = ctx.currentTime + delay;
+    duck.gain.cancelScheduledValues(ctx.currentTime);
+    duck.gain.setValueAtTime(duck.gain.value, ctx.currentTime);
+    duck.gain.setTargetAtTime(10 ** (db / 20), t, 0.01);
+    duck.gain.setTargetAtTime(1, t + seconds, 0.08);
+  }
+
+  // ---- instruments (layer B, with dynamics) ----
+  events.on('beat', ({ chord }) => { lastChord = chord; });
+  // Every normal attack sounds its chord. kind: 'press' full, 'queued' a touch softer, 'held' soft repeat.
+  events.on('attack', ({ chord, instrument, kind = 'press' }) => {
+    const c = chord.toLowerCase();
+    const now = ctx?.currentTime ?? 0;
+    const idle = now - lastAttack > 1;
+    lastAttack = now;
+    const pierce = !!NORMAL_ATTACKS[chord]?.[instrument]?.piercesDome; // heard through the Muffler's dome
+    const bus = pierce ? 'hero' : 'sfx';
+    const gain = kind === 'queued' ? 0.85 : 1;
+    if (instrument === 'guitar') {
+      play(`gtr_${c}_${strumDown ? 'd' : 'u'}${kind === 'held' ? 's' : 'f'}`, { gain, bus });
+      strumDown = !strumDown;
+    } else if (instrument === 'drum') {
+      const rate = 2 ** ((leftHand ? -15 : 15) / 1200); // the two hands strike a little differently
+      leftHand = !leftHand;
+      if (kind === 'held') play(`drm_${c}`, { gain: 0.55, rate, bus }); // ghost note
+      else {
+        if (idle) play(`drm_${c}`, { gain: 0.4, rate: rate * 1.01, bus }); // flam: a grace stroke first
+        play(`drm_${c}`, { gain, rate, bus, when: idle ? 0.025 : 0 });
+      }
+    } else if (instrument === 'flute') {
+      play(kind === 'held' ? `flt_${c}_legato` : `flt_${c}`, { gain, bus });
+    }
+  });
+
+  function comboLayers({ id, instrument, band, level = 1 }, repeat) {
+    const prefix = PREFIX[instrument];
+    const chord = (COMBOS[id]?.keys?.[2] ?? lastChord).toLowerCase();
+    const pierce = !!COMBOS[id]?.[instrument]?.piercesDome;
+    const hero = id === 'finale' || pierce;
+    const bus = hero ? 'hero' : 'sfx';
+    const rate = repeat ? 2 : 1; // Lv5's second cast: an octave up
+    if (!repeat) {
+      play(instrument === 'guitar' ? `gtr_${chord}_df` : `${prefix}_${chord}`, { bus });
+      play(`${prefix}_combo`, { bus });
+    }
+    play(`combo_${id}`, { bus, rate, gain: repeat ? 0.7 : 1, wet: repeat ? 1.6 : 1 });
+    if (level >= 2) play('combo_glint', { gain: 0.6 * 10 ** (((level - 2) * 2) / 20), rate, bus });
+    if (band && !repeat) play('band_bonus', { gain: 0.8, bus });
+    if (id === 'finale' && !repeat) duckMix(-10, 0.5, 0.33); // everything else steps back as the C lands
+  }
+  events.on('cast', (e) => comboLayers(e, false));
+  events.on('castRepeat', (e) => comboLayers(e, true));
+  events.on('switch', ({ instrument }) => play(`switch_${PREFIX[instrument]}`));
+  events.on('fizzle', () => play('ui_deny'));
+
+  // ---- combat (layer A) ----
+  events.on('hit', ({ enemy, damage, stun }) => {
+    const at = enemy?.position;
+    play(damage >= 2 ? 'hit_spark_heavy' : 'hit_spark', { at });
+    if (stun) play('stun_ring', { at });
+    // the demon cries out (a killing blow plays its death instead, from 'kill')
+    const p = MONSTER_PREFIX[enemy?.kind];
+    if (p && enemy.alive !== false) play(`${p}_hurt`, { at, when: 0.015, gain: damage >= 2 ? 1 : 0.8 });
+  });
+  events.on('enemySpawn', ({ enemy }) => {
+    const p = MONSTER_PREFIX[enemy?.kind];
+    if (p) play(`${p}_spawn`, { at: enemy.position, gain: 0.7 });
+  });
+  events.on('kill', ({ enemy, attackId }) => {
+    const at = enemy?.position;
+    const now = ctx?.currentTime ?? 0;
+    if (enemy?.kind === 'muffler') play('enemy_burst_big', { at });
+    else {
+      killStep = now - lastKill < KILL_CHAIN ? Math.min(killStep + 1, KILL_STEPS) : 1;
+      play(`enemy_burst_${killStep}`, { at });
+    }
+    lastKill = now;
+    const p = MONSTER_PREFIX[enemy?.kind];
+    if (p) play(`${p}_die`, { at, gain: 0.8 });
+    if (attackId != null) {
+      const n = (killsByAttack.get(attackId) ?? 0) + 1;
+      killsByAttack.set(attackId, n);
+      if (n === MULTI_KILL) play('multi_kill', { when: 0.06 });
+      if (killsByAttack.size > 64) killsByAttack.delete(killsByAttack.keys().next().value);
+    }
+  });
+  events.on('playerHit', ({ enemy }) => {
+    duckMix(-12, 0.25);
+    play('player_hurt');
+    if (enemy?.kind === 'muffler') play('muffler_slam', { at: enemy.position });
+  });
+  events.on('shieldBlock', ({ enemy }) => {
+    play('shield_block');
+    if (enemy?.kind === 'muffler') play('muffler_slam', { gain: 0.7, at: enemy.position });
+  });
+
+  // ---- systems still to come emit these (docs/sfx-plan.md section 6) ----
+  events.on('enemyWindup', ({ enemy }) =>
+    play(enemy?.kind === 'muffler' ? 'telegraph_muffler' : 'telegraph_stalker', { at: enemy?.position }));
+  events.on('songPickup', () => {
+    const t = ctx?.currentTime ?? 0;
+    pickupStep = t - lastPickup < PICKUP_CHAIN ? Math.min(pickupStep + 1, PICKUP_STEPS) : 1;
+    lastPickup = t;
+    play(`song_pickup_${pickupStep}`);
+  });
+  events.on('levelUp', () => play('levelup'));
+  events.on('cardHover', () => play('card_hover'));
+  events.on('cardPick', () => play('card_pick'));
+  events.on('timerWarn', () => play('timer_warn'));
+  events.on('timerTick', () => play('timer_tick'));
+  events.on('stageFail', () => play('stage_fail'));
+  events.on('doorOpen', () => play('door_practice'));
+
+  /** Per frame: state edges, the Muffler dome, the exit's hum, far-off events. */
+  function update({ player, exit, paused, camera, enemies }) {
+    if (!live()) return;
+    const t = ctx.currentTime;
+    const dt = Math.min(0.1, Math.max(0, t - lastUpdate));
+    lastUpdate = t;
+    view.camera = camera ?? view.camera;
+    view.pos = player.position;
+    const s = player.state;
+    const dashing = s.dashTime > 0;
+    if (dashing && !prev.dashing) play('dash');
+    if (prev.dashCd > 0 && s.dashCooldown === 0) play('dash_ready');
+    if (prev.shield && !s.shield) play('shield_break');
+    prev.dashing = dashing;
+    prev.dashCd = s.dashCooldown;
+    prev.shield = !!s.shield;
+
+    // Inside a living Muffler's dome the world goes dull and the room tone dies (docs/sfx-plan.md 4.3).
+    let dome = false;
+    if (forcedDome !== null) dome = forcedDome;
+    else if (enemies) {
+      for (const e of enemies.list) {
+        if (e.alive && e.kind === 'muffler' &&
+            Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z) < DOME_RADIUS) {
+          dome = true;
+          break;
+        }
+      }
+    }
+    if (dome !== inDome) {
+      inDome = dome;
+      domeLp.frequency.setTargetAtTime(dome ? 900 : 20000, t, 0.15);
+      domeGain.gain.setTargetAtTime(dome ? 0.5 : 1, t, 0.15);
+      domeSend.gain.setTargetAtTime(dome ? 0.25 : 1, t, 0.15);
+      worldBus.gain.setTargetAtTime(dome ? 0 : 1, t, 0.15);
+    }
+
+    let g = 0;
+    if (exit && !paused) {
+      const d = Math.hypot(player.position.x - exit.x, player.position.z - exit.z);
+      g = 0.16 * Math.max(0, 1 - d / EXIT_HUM_RANGE) ** 2;
+      if (exit !== prev.exit) prev.exitNear = d < EXIT_REVEAL_DIST; // a new zone: no reveal at spawn
+      else if (d < EXIT_REVEAL_DIST && !prev.exitNear) {
+        prev.exitNear = true;
+        play('exit_reveal');
+      }
+    }
+    prev.exit = exit;
+    hum.gain.setTargetAtTime(g, t, 0.25);
+
+    updateTension(player, enemies, paused, t, dt);
+    if (!paused && enemies) monsterCalls(player, enemies, t);
+
+    // The dead city now and then: steel groans, rubble, a door, a gust, far off and to one side.
+    if (!paused && (ZONE[zone]?.far ?? false) && t >= nextFar) {
+      nextFar = t + 8 + Math.random() * 12;
+      const id = FAR_EVENTS[Math.floor(Math.random() * FAR_EVENTS.length)];
+      play(id, { bus: 'world', pan: (Math.random() * 2 - 1) * 0.7, lowpass: 2000, wet: 1.8, gain: 0.8 });
+    }
+    // A sound the demons swallowed, heard from inside one of them: the kid's own music, backwards.
+    if (!paused && (ZONE[zone]?.far ?? false) && t >= nextStolen) {
+      nextStolen = t + 18 + Math.random() * 22;
+      const id = STOLEN[Math.floor(Math.random() * STOLEN.length)];
+      play(`stolen_${id}`, { bus: 'world', rate: 0.5, lowpass: 900, wet: 2.4, gain: 0.3, pan: (Math.random() * 2 - 1) * 0.8 });
+    }
+  }
+
+  /**
+   * How hunted the kid is: the nearest demon, how many are close, hearts left. The bed rises fast
+   * and settles slowly, so a near miss keeps the pressure on for a while.
+   */
+  function updateTension(player, enemies, paused, t, dt) {
+    let nearest = Infinity, close = 0;
+    for (const e of enemies?.list ?? []) {
+      if (!e.alive || e.spawning > 0) continue;
+      const d = Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z);
+      nearest = Math.min(nearest, d);
+      if (d < 10) close++;
+    }
+    const hearts = player.state.hearts ?? 5;
+    let target = 0.12 + 0.5 * Math.max(0, 1 - nearest / 16) + Math.min(0.25, close * 0.025) + (hearts <= 2 ? 0.2 : 0);
+    if (forcedIntensity !== null) target = forcedIntensity;
+    target = Math.min(1, target);
+    const rate = target > intensity ? 1.5 : 0.25;
+    intensity += (target - intensity) * Math.min(1, dt * rate);
+    const scale = (ZONE[zone]?.tension ?? 0.8) * (paused ? 0.3 : 1);
+    tension.set(intensity, scale, t);
+
+    // the kid's heartbeat, when it gets close or hearts run low
+    const beat = paused ? 0 : Math.max(intensity - 0.5, hearts <= 2 ? 0.3 : 0);
+    if (beat > 0 && t >= nextHeart) {
+      const bpm = 72 + 80 * Math.min(1, beat * 2);
+      nextHeart = t + 60 / bpm;
+      play('amb_heart', { bus: 'tension', wet: 0, gain: (0.45 + beat) * scale });
+    } else if (beat <= 0) nextHeart = t;
+  }
+
+  /** Now and then one of the nearby demons calls; never the same one twice in a row soon. */
+  function monsterCalls(player, enemies, t) {
+    if (t < nextCall) return;
+    const near = [];
+    for (const e of enemies.list) {
+      if (!e.alive || e.spawning > 0 || e.stun > 0 || !MONSTER_PREFIX[e.kind]) continue;
+      if ((callAt.get(e) ?? 0) > t) continue;
+      const d = Math.hypot(e.position.x - player.position.x, e.position.z - player.position.z);
+      if (d < CALL_RANGE) near.push(e);
+    }
+    nextCall = t + (near.length > 4 ? 0.5 : 1.2) + Math.random() * 1.5;
+    if (!near.length) return;
+    const e = near[Math.floor(Math.random() * near.length)];
+    callAt.set(e, t + (e.kind === 'muffler' ? 4 : 3) + Math.random() * 4);
+    play(`${MONSTER_PREFIX[e.kind]}_call`, { at: e.position, gain: 0.75 });
+  }
+
+  return {
+    ready,
+    play,
+    update,
+    setZone(id) {
+      zone = id;
+      applyZone();
+    },
+    /** Dev panel: every synthesized id, and a forced dome (true / false / null = from the game). */
+    soundIds: () => [...buffers.keys()],
+    forceDome(v) { forcedDome = v; },
+    /** Dev panel: hold the tension bed at 0..1 (null = from the game). */
+    forceIntensity(v) { forcedIntensity = v; },
+    get intensity() { return intensity; },
+    get inDome() { return inDome; },
+    get context() { return ctx; },
+  };
+}
