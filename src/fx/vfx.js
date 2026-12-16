@@ -5,6 +5,7 @@ import { FX_LAYER } from './outline.js';
 import { createSpecialVfx, hotColor } from './specialVfx.js';
 import { createShieldVfx } from './shieldVfx.js';
 import { worldUniforms } from '../world/worldMaterial.js';
+import { createScars } from './scars.js';
 
 // Combat VFX. Each attack is built from layers (docs/vfx-plan.md §2):
 //   1. ground mark  - flat tapered stroke / crescent / thin rim (pooled shader meshes)
@@ -82,6 +83,11 @@ const HEAD = /* glsl */ `
   uniform float uProgress; // 0 → 1 over the effect's life
   varying vec2 vUv;
   varying vec2 vP;
+  // Hell Clock feel (Q-20261217, unlocked by the user): ragged brush edges + a white flash at birth
+  float bHash(float n) { return fract(sin(n) * 43758.5453); }
+  float bNoise(float x) { float i = floor(x); float f = fract(x); return mix(bHash(i), bHash(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+  vec3 punch(vec3 c) { return c * 1.4; } // more contrast (user 2026-12-17: colors too faded)
+  float flashK() { return 1.0 - smoothstep(0.0, 0.12, uProgress); }
 `;
 
 // Brush stroke on the ground: pointed both ends, white spine, head runs out then tail eats in.
@@ -92,12 +98,15 @@ const LINE_FRAG = /* glsl */ `${HEAD}
     float head = min(1.0, uProgress * 4.0);
     if (v > head) discard;
     float w = pow(sin(3.14159 * pow(v, 0.7)), 0.8);
-    float a = 1.0 - smoothstep(w * 0.7, w, x);
+    w *= 0.72 + 0.4 * bNoise(v * 11.0);
+    float a = 1.0 - smoothstep(w * 0.82, w, x);
+    a *= mix(1.0, step(0.32, bNoise(x * 9.0 + 3.0)), smoothstep(0.45, 0.0, v)); // dry tail
     float core = 1.0 - smoothstep(0.0, w * 0.3, x);
     float tail = clamp(uProgress * 1.3 - 0.3, 0.0, 1.0);
     a *= smoothstep(tail, tail + 0.15, v);
-    vec3 col = mix(uColor, vec3(1.0), core * 0.7);
-    gl_FragColor = vec4(col, a * uOpacity);
+    float fl = flashK();
+    vec3 col = mix(punch(uColor), vec3(1.0), min(1.0, core * 0.7 + fl * 0.6));
+    gl_FragColor = vec4(col, min(1.0, a * uOpacity * 1.35 * (1.0 + fl * 0.5)));
   }
 `;
 
@@ -108,14 +117,15 @@ const CONE_FRAG = /* glsl */ `${HEAD}
     float r = length(vP);
     float side = abs(atan(vP.x, vP.y)) / uHalf;
     float front = 0.3 + 0.7 * (1.0 - pow(1.0 - min(1.0, uProgress * 2.2), 2.0));
-    float thick = mix(0.12, 0.02, side);
-    float d = abs(r - front);
+    float thick = mix(0.12, 0.02, side) * (0.65 + 0.6 * bNoise(side * uHalf * 14.0));
+    float d = abs(r - front - 0.03 * (bNoise(side * uHalf * 23.0) - 0.5));
     float arc = 1.0 - smoothstep(thick * 0.35, thick, d);
     float core = 1.0 - smoothstep(0.0, thick * 0.4, d);
     float behind = step(r, front) * smoothstep(front - 0.45, front, r);
     float streak = pow(0.5 + 0.5 * sin(side * uHalf * 46.0), 6.0);
     float a = max(arc, behind * (0.08 + 0.22 * streak)) * (1.0 - smoothstep(0.75, 1.0, side));
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.8), a * uOpacity);
+    float fl = flashK();
+    gl_FragColor = vec4(mix(punch(uColor), vec3(1.0), min(1.0, core * 0.8 + fl * 0.6)), min(1.0, a * uOpacity * 1.35 * (1.0 + fl * 0.5)));
   }
 `;
 
@@ -125,11 +135,14 @@ const RING_FRAG = /* glsl */ `${HEAD}
   void main() {
     float r = length(vP);
     float front = 0.25 + 0.75 * (1.0 - pow(1.0 - min(1.0, uProgress * 1.6), 3.0));
-    float d = abs(r - front);
-    float rim = 1.0 - smoothstep(uThick * 0.4, uThick, d);
-    float core = 1.0 - smoothstep(0.0, uThick * 0.35, d);
+    float ang = atan(vP.x, vP.y);
+    float th = uThick * (0.6 + 0.7 * bNoise(ang * 9.0 + 4.0));
+    float d = abs(r - front - uThick * 0.6 * (bNoise(ang * 17.0) - 0.5));
+    float rim = 1.0 - smoothstep(th * 0.4, th, d);
+    float core = 1.0 - smoothstep(0.0, th * 0.35, d);
     float wash = step(r, front) * smoothstep(front - 0.3, front, r) * 0.15;
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.8), max(rim, wash) * uOpacity);
+    float fl = flashK();
+    gl_FragColor = vec4(mix(punch(uColor), vec3(1.0), min(1.0, core * 0.8 + fl * 0.6)), min(1.0, max(rim, wash) * uOpacity * 1.35 * (1.0 + fl * 0.5)));
   }
 `;
 
@@ -337,8 +350,8 @@ export function createVfx(scene) {
   const HEAT_WHITE = 0.55; // white cores (marks and glow particles) shrink by this × heat
 
   // Dark first, light on top: the light shard sits inside its dark twin = dark outline.
-  const ink = createParticleLayer(scene, { max: 3500, ink: true, renderOrder: 5 });
-  const glow = createParticleLayer(scene, { max: 3500, ink: false, renderOrder: 6 });
+  const ink = createParticleLayer(scene, { max: 3500, ink: true, renderOrder: 5, brush: true });
+  const glow = createParticleLayer(scene, { max: 3500, ink: false, renderOrder: 6, brush: true });
   const glowEmit = glow.emit;
   glow.emit = (o) => {
     if (heat > 0 && o.color !== undefined) o.color = hotColor(o.color, heat);
@@ -759,6 +772,7 @@ export function createVfx(scene) {
     m.material.uniforms.uOpacity.value = calm ? 0.35 : 0.35 * (1 + 0.12 * Math.sin(footTime * 2.2));
   }
 
+  const scars = createScars(scene); // burns left on the floor by hits
   const special = createSpecialVfx(scene);
   const shield = createShieldVfx(scene, { glow, ink, shard, soundWaves, debris });
   special.setCalm?.(calm);
@@ -786,7 +800,7 @@ export function createVfx(scene) {
     special.warmup?.();
   }
 
-  return {
+  const api = {
     special,
     shield,
     warmup,
@@ -997,6 +1011,7 @@ export function createVfx(scene) {
       ink.update(dt);
       glow.update(dt);
       special.update(dt);
+      scars.update(dt);
       const live = ink.liveCount() + glow.liveCount();
       density = live > LIVE_BUDGET ? Math.max(0.25, LIVE_BUDGET / live) : 1;
       updateBurst(dt);
@@ -1033,7 +1048,9 @@ export function createVfx(scene) {
         // windup warnings hold their opacity (fast fade-in only); everything else fades out
         u.uOpacity.value = fx.kind.startsWith('tell')
           ? fx.baseOpacity * Math.min(1, (fx.max - fx.life) / 0.05)
-          : fx.baseOpacity * (1 - t * t);
+          : ATTACK_KINDS.has(fx.kind)
+            ? fx.baseOpacity * (1 - THREE.MathUtils.smoothstep(t, 0.65, 1)) // flash, hold, then cut
+            : fx.baseOpacity * (1 - t * t);
         if (fx.life <= 0) {
           fx.mesh.visible = false;
           free[fx.kind].push(fx.mesh);
@@ -1042,4 +1059,12 @@ export function createVfx(scene) {
       }
     },
   };
+  // Prototype building blocks for other VFX modules (guitarVfx.js). Same helpers the normal attacks use.
+  api.kit = {
+    shard, volley, impact, debris, dust, embers, ringBurst, soundWaves, soundArcs, blownDust, scars, ink, glow,
+    line: (...a) => api.line(...a),
+    ring: (...a) => api.ring(...a),
+    calm: () => calm,
+  };
+  return api;
 }

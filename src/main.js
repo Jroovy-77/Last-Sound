@@ -258,6 +258,7 @@ function leaveZone(next) {
 
 const input = createInput();
 const vfx = createVfx(scene);
+const scars = vfx.kit.scars; // burns left on the floor by hits
 vfx.warmup(); // pre-compile mark / orb shaders so the first big fight does not hitch
 vfx.setFocus(player.position); // effects far from the kid keep only their main layer
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
@@ -330,12 +331,37 @@ events.on('cast', ({ id, instrument, band, level }) => {
 const BLOCK_FEEL = { hitStop: 0.05, shake: 0.12, shakeTime: 0.14 };
 // the silence a monster swallowed escapes when it dies (not for the static boss heart)
 // monsters seep up out of the floor: a blot of ink under each one (stalker crawls out of its shadow)
-events.on('enemySpawn', ({ enemy }) => { if (!enemy.static) vfx.spawnInk(enemy.position); });
 events.on('shieldBlock', ({ enemy }) => {
   vfx.shield.block(enemy.position);
   hitStop = Math.max(hitStop, BLOCK_FEEL.hitStop);
   shake = shakeTime = BLOCK_FEEL.shakeTime;
   shakeAmp = BLOCK_FEEL.shake;
+});
+// Hell Clock feel (Q-20261217): every hit scars the floor and lands with a tiny freeze + kick;
+// a kill leaves a burn splat and its swallowed silence drifts up (vfx.death).
+const HIT_FEEL = { hitStop: 0.03, shake: 0.05, shakeTime: 0.08, gap: 0.12 };
+let lastHitFeel = -1;
+events.on('hit', ({ enemy, instrument }) => {
+  if (enemy.static) return;
+  const dx = enemy.position.x - player.position.x;
+  const dz = enemy.position.z - player.position.z;
+  const d = Math.hypot(dx, dz) || 1;
+  const color = INSTRUMENT_INFO[instrument]?.color ?? 0xffffff;
+  scars.stroke(enemy.position, { x: dx / d, z: dz / d }, color, Math.min(1.6, 0.7 + (enemy.radius ?? 0.5)));
+  const now = performance.now() / 1000;
+  if (calmMotion || now - lastHitFeel < HIT_FEEL.gap) return;
+  lastHitFeel = now;
+  hitStop = Math.max(hitStop, HIT_FEEL.hitStop);
+  if (shake <= 0) {
+    shake = shakeTime = HIT_FEEL.shakeTime;
+    shakeAmp = HIT_FEEL.shake;
+  }
+});
+events.on('kill', ({ enemy }) => {
+  if (enemy.static) return;
+  const size = Math.min(2, 0.6 + (enemy.radius ?? 0.5));
+  scars.splat(enemy.position, 0xffd9a0, size);
+  vfx.death(enemy.position, { scale: size });
 });
 // Losing a heart: a longer freeze and a harder camera jolt than a cast, so the hit is felt.
 const HURT_FEEL = { hitStop: 0.12, shake: 0.32, shakeTime: 0.3 };
