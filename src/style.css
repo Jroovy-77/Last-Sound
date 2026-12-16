@@ -1,0 +1,200 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1a1c;
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif;
+  color: #eee;
+}
+
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%,
+    rgba(var(--vig-color, 0, 0, 0), 0) 45%,
+    rgba(var(--vig-color, 0, 0, 0), calc(var(--vig-strength, 0.3) * 0.6)) 75%,
+    rgba(var(--vig-color, 0, 0, 0), var(--vig-strength, 0.3)) 100%);
+}
+
+#debug {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+  color: #9a9a9a;
+  white-space: pre;
+}
+
+#mobile-warning {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: #111;
+  font-size: 18px;
+  z-index: 10;
+}
+
+#mobile-warning[hidden] {
+  display: none;
+}
+
+/* ---------- HUD ---------- */
+#hud-minimap {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  width: 300px;
+  /* translucent, frameless, fades out toward the edges */
+  background: radial-gradient(ellipse at center, #0009 35%, #0000 70%);
+}
+#hud-minimap canvas {
+  width: 300px;
+  height: 200px;
+  display: block;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 60%, #0000 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at center, #000 60%, #0000 100%);
+}
+.minimap-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 6px;
+  text-align: center;
+  z-index: 1;
+  font: 600 14px Georgia, 'Times New Roman', serif;
+  letter-spacing: 1px;
+  font-variant: small-caps;
+  color: #ece6d6;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+#hud-hearts {
+  position: absolute;
+  right: 16px;
+  top: 12px;
+  font-size: 26px;
+  letter-spacing: 2px;
+}
+.heart { color: #e8564a; text-shadow: 0 1px 2px #0008; }
+.heart.empty { color: #3a3a3e; }
+
+#hud-instruments {
+  position: absolute;
+  left: 16px;
+  bottom: 78px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.hud-key {
+  font: 11px ui-monospace, Consolas, monospace;
+  color: #bbb;
+  border: 1px solid #777;
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.inst {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #222a;
+  color: #555;
+  border: 2px solid transparent;
+}
+.inst.owned { color: #ddd; }
+.inst.active { border-color: var(--c); color: #fff; background: #000a; }
+
+#hud-beats {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+.beat {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 2px solid var(--c, #444);
+  background: #111a;
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: 0.35;
+}
+.beat.on { opacity: 1; box-shadow: 0 0 10px var(--c); }
+
+#hud-combos {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+.combo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  min-width: 190px;
+  border-radius: 8px;
+  background: #111c;
+  border: 1px solid #555;
+  overflow: hidden;
+}
+.combo .cd {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: #000a;
+}
+.combo .keys, .combo .name, .combo .lv { position: relative; }
+.combo .keys b { display: inline-block; width: 18px; text-align: center; color: #999; font-weight: 600; }
+.combo .keys b.done { color: #ffd76a; }
+.combo .keys b.next { color: #fff; animation: blink 0.35s infinite alternate; }
+.combo .name { flex: 1; color: #ddd; }
+.combo .lv { font-size: 11px; color: #aaa; }
+.combo.ready { border-color: #ffd76a; }
+.combo.locked { opacity: 0.35; }
+@keyframes blink { to { opacity: 0.25; } }
+
+#pause {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #000a;
+  z-index: 5;
+  text-align: center;
+}
+#pause[hidden] { display: none; }
+#pause h1 { margin: 0 0 8px; font-size: 44px; letter-spacing: 3px; color: #f2efe8; }
+#pause p { margin: 4px; color: #ccc; font-size: 18px; }
+#pause .pause-keys { margin-top: 18px; font-size: 13px; color: #999; }
