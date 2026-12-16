@@ -146,3 +146,55 @@ export function hazeRgb(hex, mix = 0.62) {
   const c = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
   return c.map((v, i) => Math.round(v * mix + f[i] * (1 - mix))).join(',');
 }
+
+/** Fade a sprite to nothing toward its edges (an ellipse), so no blob is cut by the canvas border. */
+function feather(g, W, H, inner = 0.45) {
+  g.save();
+  g.globalCompositeOperation = 'destination-in';
+  g.translate(W / 2, H / 2);
+  g.scale(W / 2, H / 2); // unit circle = the canvas ellipse
+  const grd = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  grd.addColorStop(0, 'rgba(0,0,0,1)');
+  grd.addColorStop(inner, 'rgba(0,0,0,1)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.fillRect(-1, -1, 2, 2);
+  g.restore();
+}
+
+/** Upgrade card body: a tall patch of dark fog, edges frayed into wisps (no hard box). */
+export function cardFog() {
+  return memo('cardFog', () => {
+    const W = 192;
+    const H = 288;
+    const [c, g] = canvas(W, H);
+    const rand = rng(29);
+    for (let i = 0; i < 90; i++) {
+      const x = 30 + rand() * (W - 60);
+      const y = 30 + rand() * (H - 60);
+      blob(g, x, y, 26 + rand() * 30, '24,22,18', 0.22 + rand() * 0.18);
+    }
+    for (let i = 0; i < 30; i++) { // pale drifting wisps
+      blob(g, rand() * W, rand() * H, 10 + rand() * 22, '110,103,92', 0.04 + rand() * 0.05);
+    }
+    feather(g, W, H, 0.5);
+    return `url(${c.toDataURL()})`;
+  });
+}
+
+/** Light from behind a card: a warm core that spills out as haze. rgb = "r,g,b". */
+export function backGlow(rgb = '217,163,91') {
+  return memo(`backGlow${rgb}`, () => {
+    const W = 256;
+    const H = 320;
+    const [c, g] = canvas(W, H);
+    const rand = rng(41);
+    blob(g, W / 2, H / 2, 125, rgb, 0.35);
+    blob(g, W / 2, H / 2, 70, rgb, 0.45);
+    for (let i = 0; i < 14; i++) {
+      blob(g, W / 2 + (rand() - 0.5) * 140, H / 2 + (rand() - 0.5) * 200, 20 + rand() * 30, rgb, 0.08 + rand() * 0.08);
+    }
+    feather(g, W, H, 0.3);
+    return `url(${c.toDataURL()})`;
+  });
+}

@@ -21,7 +21,7 @@ const HOMING_TURN = 8; // rad/s
  *        'quake' {at, radius, instrument, step} (a drum quake / pulse lands),
  *        'beamTick' {instrument, kind: 'beam' | 'sweep'} (a held flute beam ticks)
  */
-export function createCombat({ player, enemies, vfx, events, unlockAll = false }) {
+export function createCombat({ player, enemies, vfx, events, unlockAll = false, damageMult = () => 1 }) {
   const skills = createSkillState({ unlocked: unlockAll ? Object.keys(COMBOS) : [] });
   const tracker = createComboTracker();
   const instruments = { owned: unlockAll ? [...INSTRUMENTS] : ['guitar'], current: 'guitar' };
@@ -46,7 +46,7 @@ export function createCombat({ player, enemies, vfx, events, unlockAll = false }
   }
 
   function hit(enemy, spec, origin, instrument, attackId) {
-    const r = applyHit(enemy, spec, origin);
+    const r = applyHit(enemy, spec, origin, damageMult()); // Hits streak bonus (groove.js)
     if (!r) return;
     vfx.spark(enemy.position, colorOf(instrument));
     events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun });

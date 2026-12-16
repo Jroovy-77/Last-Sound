@@ -12,6 +12,7 @@ import project from './sounds.json';
 import { renderSound, level } from './synth.js';
 import { guitarSounds } from './guitar.js';
 import { monsterSounds, MONSTER_PREFIX } from './monsters.js';
+import { createMusic } from './music.js';
 import { COMBOS, ENEMIES, NORMAL_ATTACKS } from '../config.js';
 
 const PREFIX = { guitar: 'gtr', drum: 'drm', flute: 'flt' };
@@ -234,6 +235,7 @@ export function createAudio(events) {
   let ctx = null;
   let master, duck, sfxBus, heroBus, worldBus, tensionBus, domeLp, domeGain, domeSend, reverb, reverbSend, hum, bed, tension;
   let zone = 'stage1';
+  let music = null;
   // guitar.js replaces sounds.json's saw-based guitar beats (gtr_c, gtr_g, gtr_am, gtr_f)
   const sounds = [
     ...guitarSounds(),
@@ -362,6 +364,8 @@ export function createAudio(events) {
     hum = makeHum(ctx, sfxBus);
     bed = makeBed(ctx, worldBus);
     tension = makeTension(ctx, tensionBus);
+    music = createMusic(ctx, duck); // the Hits song (combat/groove.js keeps time with it)
+    music.start();
     applyZone();
     return ctx;
   }
@@ -604,6 +608,7 @@ export function createAudio(events) {
     const t = ctx.currentTime;
     const dt = Math.min(0.1, Math.max(0, t - lastUpdate));
     lastUpdate = t;
+    music.update(paused);
     view.camera = camera ?? view.camera;
     view.pos = player.position;
     const s = player.state;
@@ -751,5 +756,6 @@ export function createAudio(events) {
     get recordedIds() { return recordedIds; },
     get inDome() { return inDome; },
     get context() { return ctx; },
+    setMusicTier(t) { music?.setTier(t); },
   };
 }

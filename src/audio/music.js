@@ -1,0 +1,134 @@
+// The Hits song: a synthesized loop that grows with the streak (combat/groove.js, +1 per skill cast).
+// C - G - Am - F, one bar each, at GROOVE.bpm, so the kid's chords sit on it.
+// Layers by tier: 0 pulse (soft kick + tick, so the beat is always heard) · 1 bass · 2 drums ·
+// 3 chord pad · 4 lead arpeggio. Notes are scheduled a little ahead on the AudioContext clock;
+// a layer joins or leaves on the next note, so a tier change is heard within one 8th note.
+import { GROOVE } from '../config.js';
+
+const LOOK_AHEAD = 0.15; // s scheduled ahead of the clock
+// one bar per chord: bass root (Hz) and the chord's 3 tones (Hz, around middle C)
+const BARS = [
+  { root: 130.81, tones: [261.63, 329.63, 392.0] }, // C
+  { root: 98.0, tones: [246.94, 293.66, 392.0] }, // G
+  { root: 110.0, tones: [261.63, 329.63, 440.0] }, // Am
+  { root: 87.31, tones: [261.63, 349.23, 440.0] }, // F
+];
+const ARP = [0, 1, 2, 1, 0, 2, 1, 2]; // lead: chord tone per 8th note, an octave up
+
+export function createMusic(ctx, out, cfg = GROOVE) {
+  const beatLen = 60 / cfg.bpm;
+  const eighth = beatLen / 2;
+  const bus = ctx.createGain();
+  bus.gain.value = 0;
+  bus.connect(out);
+  let origin = null;
+  let next = 0; // index of the next 8th note to schedule
+  let tier = 0;
+  let playing = false;
+
+  // white noise for hats and snare
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+  const nd = noise.getChannelData(0);
+  for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+
+  function env(t, peak, attack, decay, node) {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    g.connect(node ?? bus);
+    return g;
+  }
+
+  function osc(type, freq, t, len, peak, { attack = 0.005, lp = null, detune = 0 } = {}) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = freq;
+    o.detune.value = detune;
+    let dest = env(t, peak, attack, len);
+    if (lp) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = lp;
+      f.connect(dest);
+      dest = f;
+    }
+    o.connect(dest);
+    o.start(t);
+    o.stop(t + attack + len + 0.05);
+  }
+
+  function kick(t, peak) {
+    const o = ctx.createOscillator();
+    o.frequency.setValueAtTime(140, t);
+    o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    o.connect(env(t, peak, 0.003, 0.22));
+    o.start(t);
+    o.stop(t + 0.3);
+  }
+
+  function hiss(t, peak, len, hp) {
+    const s = ctx.createBufferSource();
+    s.buffer = noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = hp;
+    s.connect(f).connect(env(t, peak, 0.002, len));
+    s.start(t, Math.random() * 0.3);
+    s.stop(t + len + 0.05);
+  }
+
+  /** One 8th note: step 0..31 inside the 4-bar loop. */
+  function note(step, t) {
+    const bar = BARS[Math.floor(step / 8) % 4];
+    const inBar = step % 8;
+    const onBeat = inBar % 2 === 0;
+    // 0: pulse — the beat is always audible
+    if (onBeat) kick(t, tier >= 2 ? 0.55 : 0.3);
+    if (tier < 2 && onBeat) hiss(t, 0.05, 0.03, 7000);
+    // 1: bass, 8ths, octave jump on the off-beats
+    if (tier >= 1) osc('sawtooth', bar.root * (onBeat ? 1 : 2) / 2, t, eighth * 0.8, 0.14, { lp: 500 });
+    // 2: drums — hats on 8ths, snare on beats 2 and 4
+    if (tier >= 2) {
+      hiss(t, onBeat ? 0.08 : 0.05, 0.04, 8000);
+      if (inBar === 2 || inBar === 6) hiss(t, 0.22, 0.14, 1500);
+    }
+    // 3: chord pad, held for the bar
+    if (tier >= 3 && inBar === 0) {
+      for (const f of bar.tones) {
+        osc('triangle', f, t, beatLen * 4 - 0.1, 0.06, { attack: 0.08, detune: -6 });
+        osc('triangle', f, t, beatLen * 4 - 0.1, 0.06, { attack: 0.08, detune: 6 });
+      }
+    }
+    // 4: lead arpeggio
+    if (tier >= 4) osc('square', bar.tones[ARP[inBar]] * 2, t, eighth * 0.7, 0.05, { lp: 3200 });
+  }
+
+  return {
+    /** Start the loop; returns the clock time of beat 0 (the groove's origin). */
+    start() {
+      origin = ctx.currentTime + 0.1;
+      next = 0;
+      playing = true;
+      bus.gain.setTargetAtTime(1, ctx.currentTime, 0.1);
+      return origin;
+    },
+    get origin() { return origin; },
+    setTier(t) { tier = t; },
+    /** Per frame. paused: fade out and stop scheduling; the beat grid keeps its place. */
+    update(paused) {
+      if (origin === null) return;
+      const now = ctx.currentTime;
+      if (paused !== !playing) {
+        playing = !paused;
+        bus.gain.setTargetAtTime(playing ? 1 : 0, now, 0.08);
+      }
+      if (!playing) return;
+      next = Math.max(next, Math.ceil((now - origin) / eighth)); // skip notes missed while paused
+      while (origin + next * eighth < now + LOOK_AHEAD) {
+        note(next % 32, origin + next * eighth);
+        next++;
+      }
+    },
+  };
+}

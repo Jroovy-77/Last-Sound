@@ -142,6 +142,31 @@ export const NORMAL_ATTACKS = {
 
 /** Max seconds between beats for them to count as one combo. */
 export const COMBO_WINDOW = 1.5;
+/**
+ * Hits (combat/groove.js): +1 per combo skill cast. Tier = how many hits; each tier adds a music
+ * layer (audio/music.js): 0 pulse · 1 bass · 2 drums · 3 chords · 4 lead. damage = multiplier per tier.
+ * No cast for idleTime s → the streak drops.
+ */
+export const GROOVE = {
+  bpm: 100,
+  idleTime: 10,
+  tiers: [0, 3, 6, 10, 15],
+  damage: [1, 1.15, 1.3, 1.5, 1.8],
+};
+
+/**
+ * Sound (entities/soundDrops.js, ui/levelUp.js): killed enemies drop Sound (ENEMIES[kind].song);
+ * the kid pulls it in from magnet m. A full bar (need(level) Sound) opens 3 upgrade cards.
+ */
+export const SOUND = {
+  magnet: 3.5,
+  pickup: 0.7,
+  pullSpeed: 12,
+  life: 25,
+  need: (level) => 8 + level * 6,
+  damageCard: 0.15, // "เสียงดังขึ้น": +15% all damage per pick
+};
+
 /** Band bonus: the 3 beats of a combo played on 3 different instruments. */
 export const BAND_BONUS = 1.5;
 

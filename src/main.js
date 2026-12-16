@@ -18,6 +18,11 @@ import { createHud } from './ui/hud.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
 import { createScreens } from './ui/screens.js';
+import { createHitsCounter } from './ui/hitsCounter.js';
+import { createGroove } from './combat/groove.js';
+import { createSoundDrops } from './entities/soundDrops.js';
+import { createLevelUp } from './ui/levelUp.js';
+import { createDamageNumbers } from './ui/damageNumbers.js';
 import { createAudio } from './audio/audio.js';
 
 // Keyboard-only game: warn on touch-only devices (design: mobile shows a warning).
@@ -79,6 +84,8 @@ function loadZone(id) {
     level.dispose();
     enemies.clear();
     enemyBars.clear();
+    drops.clear();
+    dmgNums.clear();
     combat.clearProjectiles();
   }
   // Gray-box zones keep the default lights; real maps set their own in buildZone.
@@ -137,17 +144,30 @@ const vfx = createVfx(scene);
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
 const enemies = createEnemies(scene, events, vfx);
 const spawner = createSpawner(enemies);
-const combat = createCombat({ player, enemies, vfx, events, unlockAll });
+const groove = createGroove(); // Hits: +1 per combo skill cast
+// Damage multiplier per hit: Hits tier x "louder" cards.
+const combat = createCombat({
+  player, enemies, vfx, events, unlockAll,
+  damageMult: () => groove.mult * levelUp.damage,
+});
 const spirits = createSpirits(scene, player, combat, events);
 const hud = createHud(document.getElementById('ui'), events);
 const minimap = createMinimap(document.getElementById('ui'));
 const enemyBars = createEnemyBars(document.getElementById('ui'));
+const drops = createSoundDrops(scene, events); // killed enemies drop Sound
+const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
+const dmgNums = createDamageNumbers(document.getElementById('ui'), events);
 const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
 // ?sfx: dev sound panel (every sound, simulated events, zone reverbs, Muffler dome)
 if (import.meta.env.DEV && params.has('sfx')) import('./audio/devPanel.js').then((m) => m.createSoundPanel(audio, events, () => player));
 
 const stats = { kills: 0 };
 events.on('kill', () => stats.kills++);
+
+// Hits: every combo skill cast; getting hurt halves the streak.
+const hitsUi = createHitsCounter(document.getElementById('ui'));
+events.on('cast', () => { groove.cast(combat.now()); hitsUi.onCast(); });
+events.on('playerHit', () => groove.hurt());
 
 // Combo release feedback (design-doc: hit-stop on cast): echo waves + blown dust, a short freeze,
 // a small camera kick. Band bonus (all 3 instruments) hits harder.
@@ -223,6 +243,7 @@ function cameraTarget() {
 }
 
 function step(dt) {
+  if (levelUp.isOpen) { input.endStep(); return; } // upgrade cards: the world waits
   if (boss?.swallowedKid) { // phase 3: inside the belly, only the arrow prompts run
     boss.update(dt, input);
     input.endStep();
@@ -239,6 +260,8 @@ function step(dt) {
   }
   enemies.update(dt, player, level.colliders);
   combat.update(dt, input);
+  groove.update(combat.now());
+  drops.update(dt, player);
   boss?.update(dt, input);
   // PROTOTYPE: no lose screen yet (Phase 7), refill hearts when empty.
   if (player.state.hearts <= 0) player.state.hearts = PLAYER.maxHearts;
@@ -277,6 +300,9 @@ function frame(now) {
   level.update?.(frameDt, player.position, iso.camera, renderer); // real maps: cutaway, beacon
   outline.render(scene, iso.camera);
   enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
+  dmgNums.update(iso.camera, paused ? 0 : frameDt);
+  audio.setMusicTier(groove.tier);
+  hitsUi.update(groove, combat.now());
 
   hud.update({
     hearts: player.state.hearts,
@@ -300,7 +326,7 @@ requestAnimationFrame(frame);
 
 // Dev-only handle for browser verification.
 if (import.meta.env.DEV) window.__game = {
-    player, iso, scene, enemies, combat, events, stats, loadZone, spirits, outline, audio, vfx,
+    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },
     get activeExit() { return activeExit; },

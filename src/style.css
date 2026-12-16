@@ -648,3 +648,200 @@ body {
 #boss-win h1 { margin: 0 0 8px; font-size: 40px; letter-spacing: 2px; }
 #boss-win p { margin: 0; font-size: 18px; }
 @keyframes win-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Hits counter (right, mid-height; ui/hitsCounter.js): warm light that grows with the streak ---- */
+#hud-hits {
+  position: absolute;
+  right: calc(var(--pad) + env(safe-area-inset-right, 0px));
+  top: 40%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3em;
+  color: var(--smoke);
+  transform-origin: right center;
+}
+#hud-hits .hits-row { display: flex; align-items: baseline; gap: 0.15em; }
+#hud-hits .hits-n { font: 600 3.3em/1 var(--serif); font-variant-numeric: tabular-nums; }
+#hud-hits .hits-word { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.16em; color: var(--fog); }
+#hud-hits.idle { opacity: 0.4; }
+#hud-hits .hits-mult { font-size: 0.8em; letter-spacing: 0.16em; color: var(--lamp); min-height: 1em; font-variant-numeric: tabular-nums; }
+#hud-hits[data-tier="1"] .hits-n, #hud-hits[data-tier="2"] .hits-n { color: var(--lamp); }
+#hud-hits[data-tier="3"] .hits-n, #hud-hits[data-tier="4"] .hits-n {
+  color: var(--lamp);
+  text-shadow: var(--haze), 0 0 0.5em rgba(217, 163, 91, 0.7);
+}
+#hud-hits .hits-time { width: 6em; height: 0.2em; border-radius: 50%; background: rgba(138, 132, 120, 0.14); overflow: hidden; }
+#hud-hits .hits-time i { display: block; height: 100%; background: linear-gradient(90deg, transparent, var(--lamp) 30%); transform-origin: right; }
+#hud-hits.pop .hits-row { animation: beat-pop 0.24s ease-out; }
+#hud-hits.tierup .hits-mult { animation: beat-pop 0.4s ease-out; }
+#hud-hits.broke { animation: shake 0.32s; }
+
+/* ---- floating damage numbers (ui/damageNumbers.js): smoke, puff out instead of bounce (6.8) ---- */
+#hud-dmg { position: absolute; inset: 0; overflow: hidden; }
+#hud-dmg .dmg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--smoke);
+  text-shadow: var(--haze);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+#hud-dmg .dmg.big { color: var(--lamp); }
+
+/* ---- Sound bar (left edge, vertical; ui/levelUp.js): a thread of warm light that fills bottom-up ---- */
+#hud-sound {
+  position: absolute;
+  left: calc(var(--pad) + 0.6em + env(safe-area-inset-left, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+}
+#hud-sound::before { /* dark fog patch so it reads over bright streets */
+  content: '';
+  position: absolute;
+  inset: -2em -3em;
+  z-index: -1;
+  background: var(--smudge-v) center / 100% 100% no-repeat;
+  transform: rotate(90deg) scale(2.2, 0.55);
+  opacity: 0.7;
+}
+#hud-sound .snd-lv { font: 600 2em/1 var(--serif); color: var(--lamp); font-variant-numeric: tabular-nums; }
+#hud-sound .snd-cap, #hud-sound .snd-word { font-size: 0.7em; letter-spacing: 0.16em; color: var(--fog); }
+#hud-sound .snd-cap { margin-top: -0.3em; }
+#hud-sound .snd-track {
+  position: relative;
+  width: 0.3em;
+  height: 16em;
+  margin: 0.5em 0;
+  border-radius: 1em;
+  background: rgba(138, 132, 120, 0.18);
+  overflow: hidden;
+}
+#hud-sound .snd-track i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(217, 163, 91, 0.35), var(--lamp) 85%, #f3d9a8);
+  box-shadow: 0 0 0.6em var(--lamp);
+  transform-origin: bottom;
+  transition: transform 0.25s;
+}/* ---- upgrade cards (ui/levelUp.js, docs/ui-design.md 6.9): the world dims, 3 patches of fog ---- */
+#levelup {
+  position: absolute;
+  inset: 0;
+  z-index: 4; /* under #screen (pause, z 5): Esc / blur pause covers the cards */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2em;
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(20, 19, 15, 0.55), rgba(20, 19, 15, 0.9));
+  pointer-events: auto;
+}
+#levelup[hidden] { display: none; }
+#levelup h2 { margin: 0; font: 400 2em/1 var(--serif); color: var(--smoke); }
+#levelup .lu-cards { display: flex; gap: 1.6em; }
+#levelup .lu-card {
+  --c: var(--lamp);
+  position: relative;
+  width: 12em;
+  min-height: 16em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  padding: 1.6em 1.2em;
+  border: 0;
+  background: var(--cardfog) center / 100% 100% no-repeat;
+  color: var(--fog);
+  font: inherit;
+  text-shadow: var(--haze);
+  cursor: pointer;
+  transition: transform 0.25s, color 0.25s, opacity 0.25s;
+  opacity: 0.75;
+}
+/* light from behind: hidden in the fog until the card is selected */
+#levelup .lu-card::before {
+  content: '';
+  position: absolute;
+  inset: -3em -3.5em;
+  z-index: -1;
+  background: var(--glow) center / 100% 100% no-repeat;
+  opacity: 0.15;
+  transform: scale(0.85);
+  transition: opacity 0.3s, transform 0.3s;
+}
+#levelup .lu-card kbd { opacity: 0.6; }
+#levelup .lu-card b { font: 400 1.3em/1.2 var(--serif); text-align: center; }
+#levelup .lu-card span { font-size: 0.9em; text-align: center; }
+#levelup .lu-card.sel { color: var(--smoke); opacity: 1; transform: translateY(-0.4em); }
+#levelup .lu-card.sel::before { opacity: 1; transform: scale(1); animation: card-breathe 2.4s ease-in-out infinite; }
+#levelup .lu-card.sel b { color: var(--c); }
+@keyframes card-breathe { 50% { opacity: 0.75; transform: scale(1.06); } }
+#levelup .lu-cards { isolation: isolate; }
+
+/* ---- floating damage numbers (ui/damageNumbers.js): smoke, puff out instead of bounce (6.8) ---- */
+#hud-dmg { position: absolute; inset: 0; overflow: hidden; }
+#hud-dmg .dmg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--smoke);
+  text-shadow: var(--haze);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+#hud-dmg .dmg.big { color: var(--lamp); }
+
+/* ---- Sound bar (left edge, vertical; ui/levelUp.js): a thread of warm light that fills bottom-up ---- */
+#hud-sound {
+  position: absolute;
+  left: calc(var(--pad) + 0.6em + env(safe-area-inset-left, 0px));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+}
+#hud-sound::before { /* dark fog patch so it reads over bright streets */
+  content: '';
+  position: absolute;
+  inset: -2em -3em;
+  z-index: -1;
+  background: var(--smudge-v) center / 100% 100% no-repeat;
+  transform: rotate(90deg) scale(2.2, 0.55);
+}
+#hud-sound .snd-lv { font: 600 2em/1 var(--serif); color: var(--lamp); font-variant-numeric: tabular-nums; }
+#hud-sound .snd-cap, #hud-sound .snd-word { font-size: 0.7em; letter-spacing: 0.16em; color: var(--fog); }
+#hud-sound .snd-cap { margin-top: -0.3em; }
+#hud-sound .snd-track {
+  position: relative;
+  width: 0.3em;
+  height: 16em;
+  margin: 0.5em 0;
+  border-radius: 1em;
+  background: rgba(138, 132, 120, 0.18);
+  overflow: hidden;
+}
+#hud-sound .snd-track i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(217, 163, 91, 0.35), var(--lamp) 85%, #f3d9a8);
+  box-shadow: 0 0 0.6em var(--lamp);
+  transform-origin: bottom;
+  transition: transform 0.25s;
+}
+#levelup .lu-hint { margin: 0; font-size: 0.85em; color: var(--fog); opacity: 0.6; letter-spacing: 0.04em; }
+#levelup .lu-hint kbd { margin: 0 0.1em; }
