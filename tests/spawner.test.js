@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { bandAt, createSpawner } from '../src/entities/spawner.js';
-import { SPAWN_TABLE, ENEMIES } from '../src/config.js';
+import { SPAWN_TABLE, ENEMIES, STAGE_ROSTER } from '../src/config.js';
 
 function fakeEnemies() {
   const list = [];
@@ -52,7 +52,8 @@ describe('spawn table', () => {
     const sp = createSpawner(en);
     sp.reset('stage2');
     run(sp, 170);
-    expect(en.list.filter((e) => e.kind === 'rammer').length).toBeLessThanOrEqual(2);
+    expect(en.list.filter((e) => e.kind === 'rammer').length).toBeLessThanOrEqual(SPAWN_TABLE.stage2.special[0].max);
+    expect(en.list.some((e) => e.kind === 'stalker')).toBe(false); // subway: no Stalkers
   });
 
   it('no table = no spawns (tutorial, boss room)', () => {
@@ -61,5 +62,15 @@ describe('spawn table', () => {
     sp.reset('theater');
     run(sp, 30);
     expect(en.list).toHaveLength(0);
+  });
+});
+
+
+describe('stage roster', () => {
+  it('each stage spawns only its own monsters', () => {
+    for (const [zone, st] of Object.entries(SPAWN_TABLE)) {
+      const kinds = [st.swarm ?? 'stalker', ...st.special.map((s) => s.kind)];
+      for (const k of kinds) expect(STAGE_ROSTER[zone]).toContain(k);
+    }
   });
 });

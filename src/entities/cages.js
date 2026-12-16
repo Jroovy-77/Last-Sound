@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAGES, SPECIALS, SKILLS, SKILL_LEVELS, CHORD_KEYS, PLAYER } from '../config.js';
+import { CAGES, SPECIALS, SKILLS, SKILL_LEVELS, CHORD_KEYS, PLAYER, STAGE_ROSTER } from '../config.js';
 import { spreadSpots } from '../world/spots.js';
 import { resolveCircleVsBoxes } from '../world/level.js';
 import { backGlow } from '../ui/hazeArt.js';
@@ -50,7 +50,8 @@ function buildCage() {
   return { root, chains, musician };
 }
 
-export function createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio }) {
+export function createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone }) {
+  const roster = STAGE_ROSTER[zone] ?? ['stalker']; // guards only from this stage's monsters
   const spots = spreadSpots(level, CAGES.count, { minSpawnDist: CAGES.minSpawnDist, minGap: CAGES.minGap });
   const fx = vfx.special;
 
@@ -82,7 +83,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
   function post(c) {
     c.guards = [];
     const n = CAGES.guards[0] + Math.floor(Math.random() * (CAGES.guards[1] - CAGES.guards[0] + 1));
-    for (let i = 0; i < n; i++) guard(c, i % 4 === 3 ? 'leaker' : 'stalker', 2.5 + Math.random() * (CAGES.guardRadius - 3));
+    for (let i = 0; i < n; i++) guard(c, i % 4 === 3 ? (roster[1] ?? roster[0]) : roster[0], 2.5 + Math.random() * (CAGES.guardRadius - 3));
   }
 
   function open(c) {
@@ -157,7 +158,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
         const r = CAGES.reinforce;
         if (d < CAGES.aggro && c.extra < r.max && (c.reinforce -= dt) <= 0) {
           c.reinforce = r.every;
-          for (let i = 0; i < r.count; i++, c.extra++) guard(c, 'stalker', CAGES.guardRadius - 0.5);
+          for (let i = 0; i < r.count; i++, c.extra++) guard(c, roster[0], CAGES.guardRadius - 0.5);
         }
         const crowded = enemies.list.some((e) => e.alive && !e.static
           && Math.hypot(e.position.x - c.x, e.position.z - c.z) <= CAGES.guardRadius);

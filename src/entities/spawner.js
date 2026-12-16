@@ -63,12 +63,12 @@ export function createSpawner(enemies, cfg = PROTO_SPAWNER, table = SPAWN_TABLE)
 
       if ((trickle -= dt) <= 0) {
         trickle = bandAt(stage.trickle, t);
-        if (room()) put('stalker');
+        if (room()) put(stage.swarm ?? 'stalker');
       }
       const packEvery = bandAt(stage.pack, t);
       if (packEvery > 0 && (pack -= dt) <= 0) {
         pack = packEvery;
-        for (let i = 0; i < 5 && room(); i++) put('stalker');
+        for (let i = 0; i < 5 && room(); i++) put(stage.swarm ?? 'stalker');
       }
       for (const s of special) {
         if (t < s.after || (s.timer -= dt) > 0) continue;

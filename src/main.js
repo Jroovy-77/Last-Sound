@@ -75,7 +75,7 @@ let boss = null; // theater zone only (entities/boss.js)
 let miniboss = null; // stage goals (stages 1-3): kill it to open the exit
 let cages = null;
 let exitOpen = false;
-const questText = (n) => `กำจัด Muffler ${MINIBOSS.name} ${n}/1`;
+const questText = (n) => `กำจัด ${miniboss?.kind === 'rammer' ? 'Rammer' : 'Muffler'} ${MINIBOSS.name} ${n}/1`;
 const camTarget = new THREE.Vector3();
 const BOSS_ZOOM = 1.6; // boss room: camera 1.5x farther so the 7 m boss and the arena fit
 
@@ -119,8 +119,8 @@ function loadZone(id) {
     : null;
   cages?.dispose();
   const hasGoals = !!level.map && !level.boss && ZONES[id].timed;
-  miniboss = hasGoals ? createMiniboss({ level, enemies, player, events, vfx }) : null;
-  cages = hasGoals ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio }) : null;
+  miniboss = hasGoals ? createMiniboss({ level, enemies, player, events, vfx, zone: id }) : null;
+  cages = hasGoals ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id }) : null;
   setExitOpen(!miniboss);
   minimap.setQuest(miniboss ? questText(0) : null);
   player.position.copy(level.spawn);
@@ -219,6 +219,14 @@ events.on('cast', ({ id, instrument, band, level }) => {
   hitStop = band ? CAST_FEEL.bandHitStop : CAST_FEEL.hitStop;
   shake = shakeTime = CAST_FEEL.shakeTime;
   shakeAmp = CAST_FEEL.shake;
+});
+// shield ate a hit: ripple where it landed, tiny freeze and a light kick (much less than a real hurt)
+const BLOCK_FEEL = { hitStop: 0.05, shake: 0.12, shakeTime: 0.14 };
+events.on('shieldBlock', ({ enemy }) => {
+  vfx.shield.block(enemy.position);
+  hitStop = Math.max(hitStop, BLOCK_FEEL.hitStop);
+  shake = shakeTime = BLOCK_FEEL.shakeTime;
+  shakeAmp = BLOCK_FEEL.shake;
 });
 // Losing a heart: a longer freeze and a harder camera jolt than a cast, so the hit is felt.
 const HURT_FEEL = { hitStop: 0.12, shake: 0.32, shakeTime: 0.3 };
@@ -362,6 +370,7 @@ function frame(now) {
       acc -= SIM.fixedDt;
     }
     vfx.update(frameDt);
+    vfx.shield.update(frameDt, player.position, player.state.shield);
     spirits.update(frameDt);
   }
   iso.follow(cameraTarget(), frameDt, level.boss ? BOSS_ZOOM : 1);

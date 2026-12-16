@@ -3,6 +3,7 @@ import { INSTRUMENT_INFO } from '../config.js';
 import { createParticleLayer, SHAPE } from './particles.js';
 import { FX_LAYER } from './outline.js';
 import { createSpecialVfx } from './specialVfx.js';
+import { createShieldVfx } from './shieldVfx.js';
 
 // Combat VFX. Each attack is built from layers (docs/vfx-plan.md §2):
 //   1. ground mark  - flat tapered stroke / crescent / thin rim (pooled shader meshes)
@@ -511,9 +512,11 @@ export function createVfx(scene) {
   const yawOf = (dir) => Math.atan2(dir.x, dir.z);
 
   const special = createSpecialVfx(scene);
+  const shield = createShieldVfx(scene, { glow, ink, shard, soundWaves, debris });
 
   return {
     special,
+    shield,
     cast,
     dashStart,
     dashStep,

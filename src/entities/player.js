@@ -64,14 +64,7 @@ export function createPlayer(scene, spawn) {
   root.position.copy(spawn);
   scene.add(root);
 
-  // Shield bubble (combo skill "shield"), tinted by the instrument that cast it.
-  const bubble = new THREE.Mesh(
-    new THREE.SphereGeometry(0.85, 20, 14),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false, fog: false }),
-  );
-  bubble.position.y = 0.65;
-  bubble.visible = false;
-  root.add(bubble);
+  // Shield bubble visuals live in fx/shieldVfx.js (driven from state.shield).
 
   const state = {
     hearts: PLAYER.maxHearts,
@@ -83,7 +76,7 @@ export function createPlayer(scene, spawn) {
     hitInvuln: 0, // > 0 = post-hit i-frames (kid blinks)
     dashDir: new THREE.Vector3(),
     walkPhase: 0,
-    shield: null, // { blocks, time, stunAttacker }
+    shield: null, // { blocks, time, stunAttacker, color }
     speedBoost: 0, // extra speed fraction (flute shield)
     speedTime: 0,
     dashSpeed: PLAYER.dashDistance / PLAYER.dashDuration,
@@ -120,7 +113,6 @@ export function createPlayer(scene, spawn) {
       state.shield.time -= dt;
       if (state.shield.time <= 0 || state.shield.blocks <= 0) state.shield = null;
     }
-    bubble.visible = !!state.shield;
 
     move.set(0, 0, 0)
       .addScaledVector(cam.screenRight, axis.x)
@@ -203,8 +195,7 @@ export function createPlayer(scene, spawn) {
   /** Combo skill shield. spec: { duration, blocks, stunAttacker, speedBoost, speedTime }. */
   function addShield(spec, color) {
     const blocks = Math.min(2, (state.shield?.blocks || 0) + spec.blocks); // Lv5 double cast = 2 blocks
-    state.shield = { blocks, time: spec.duration, stunAttacker: spec.stunAttacker || 0 };
-    bubble.material.color.setHex(color);
+    state.shield = { blocks, time: spec.duration, stunAttacker: spec.stunAttacker || 0, color };
     if (spec.speedBoost) {
       state.speedBoost = spec.speedBoost;
       state.speedTime = spec.speedTime;

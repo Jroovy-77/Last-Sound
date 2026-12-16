@@ -6,7 +6,7 @@ export const PLAYER = {
   turnRate: 18, // how fast the kid turns to face movement (rad/s-ish lerp factor)
   dashDistance: 3, // Shift dash (m)
   dashDuration: 0.18, // seconds the dash movement takes
-  dashInvuln: 0.3, // seconds of no damage from dash start
+  dashInvuln: 0.45, // s of no damage from dash start: the whole roll (= rollAnimTime) is i-frames
   dashCooldown: 2,
   maxHearts: 5,
   hitInvuln: 1, // seconds of no damage after losing a heart
@@ -280,7 +280,8 @@ export const MINIBOSS = {
   hp: 40, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
   ccResist: 0.35, // stun / knockback that gets through
   slam: { every: 5, windup: 1, radius: 4, slow: 0.45, slowTime: 2.5 },
-  summon: { kind: 'stalker', count: 4 }, // once, at half hp
+  summon: { count: 4 }, // once, at half hp; kind = the stage's common monster (STAGE_ROSTER[0])
+  kind: { stage1: 'muffler', stage2: 'rammer', stage3: 'muffler' }, // body per stage
   minSpawnDist: 28,
 };
 
@@ -347,6 +348,17 @@ export const ENEMIES = {
  * `special` = extra kinds: from `after` s, one every `every` s, at most `max` alive.
  * The boss room has no swarm: the boss summons its own (BOSS.summon).
  */
+/**
+ * Which monsters each zone may have; nothing else spawns there (swarm, cage guards, miniboss, summons).
+ * [0] = the common one (swarm / guards / summons), [1] = every 4th cage guard.
+ */
+export const STAGE_ROSTER = {
+  stage1: ['stalker', 'muffler'],
+  stage2: ['sludge', 'rammer'],
+  stage3: ['stalker', 'muffler', 'sludge', 'rammer'],
+  theater: ['leaker', 'woofer'],
+};
+
 export const SPAWN_TABLE = {
   stage1: {
     trickle: [[0, 1.5], [60, 1], [120, 0.6]],
@@ -354,12 +366,10 @@ export const SPAWN_TABLE = {
     special: [{ kind: 'muffler', after: 45, every: 30, max: 2 }],
   },
   stage2: {
-    trickle: [[0, 1.6], [60, 1.1], [120, 0.7]],
-    pack: [[0, 0], [60, 22], [120, 16]],
-    special: [
-      { kind: 'sludge', after: 20, every: 12, max: 4 },
-      { kind: 'rammer', after: 40, every: 25, max: 2 },
-    ],
+    swarm: 'sludge', // no Stalkers in the subway
+    trickle: [[0, 2], [60, 1.4], [120, 1]],
+    pack: [[0, 0], [60, 24], [120, 18]],
+    special: [{ kind: 'rammer', after: 30, every: 20, max: 3 }],
   },
   stage3: {
     trickle: [[0, 1.4], [60, 0.9], [120, 0.55]],

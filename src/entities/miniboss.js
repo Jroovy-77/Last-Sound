@@ -1,4 +1,4 @@
-import { MINIBOSS, PLAYER, ENEMIES } from '../config.js';
+import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER } from '../config.js';
 import { resolveCircleVsBoxes } from '../world/level.js';
 import { randomSpot } from '../world/spots.js';
 import { RUST } from '../fx/specialVfx.js';
@@ -7,19 +7,21 @@ import { RUST } from '../fx/specialVfx.js';
 // hit, then roars and chases: a ground slam that slows every few seconds, stalkers at half hp, and
 // a silence dome that halves normal attacks. It is a `static` enemy (boss AI, not the swarm's).
 
-export function createMiniboss({ level, enemies, player, events, vfx }) {
+export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
+  const kind = MINIBOSS.kind[zone] ?? 'muffler';
+  const minion = STAGE_ROSTER[zone]?.[0] ?? 'stalker';
   const spot = randomSpot(level, MINIBOSS.radius,
     (x, z) => Math.hypot(x - level.spawn.x, z - level.spawn.z) >= MINIBOSS.minSpawnDist)
     ?? randomSpot(level, MINIBOSS.radius);
   if (!spot) return null;
 
-  const e = enemies.spawn('muffler', spot.x, spot.z);
+  const e = enemies.spawn(kind, spot.x, spot.z);
   Object.assign(e, {
     boss: true, static: true, pinned: true, spawning: 0,
     hp: MINIBOSS.hp, maxHp: MINIBOSS.hp, radius: MINIBOSS.radius,
-    dome: MINIBOSS.dome, ccResist: MINIBOSS.ccResist,
+    dome: kind === 'muffler' ? MINIBOSS.dome : 0, ccResist: MINIBOSS.ccResist,
   });
-  e.baseScale = e.modelScale * (MINIBOSS.scale / ENEMIES.muffler.scale);
+  e.baseScale = e.modelScale * (MINIBOSS.scale / (ENEMIES[kind].scale ?? 1));
   e.mesh.scale.setScalar(e.baseScale);
 
   const s = { awake: false, goal: null, stuck: 0, slam: MINIBOSS.slam.every, windup: 0, summoned: false, aura: 0, contact: 0 };
@@ -71,7 +73,7 @@ export function createMiniboss({ level, enemies, player, events, vfx }) {
       const a = (i / MINIBOSS.summon.count) * Math.PI * 2;
       const at = { x: e.position.x + Math.cos(a) * 3, z: e.position.z + Math.sin(a) * 3 };
       resolveCircleVsBoxes(at, 0.4, level.colliders);
-      enemies.spawn(MINIBOSS.summon.kind, at.x, at.z).pinned = true;
+      enemies.spawn(minion, at.x, at.z).pinned = true;
     }
   }
 
@@ -106,6 +108,7 @@ export function createMiniboss({ level, enemies, player, events, vfx }) {
 
   return {
     enemy: e,
+    kind,
     get dead() { return !e.alive; },
     get awake() { return s.awake; },
     update(dt) {
@@ -133,7 +136,7 @@ export function createMiniboss({ level, enemies, player, events, vfx }) {
         s.aura = s.awake ? 0.7 : 1.4;
         fx.ring(e.position, s.awake ? 2.4 : 1.9, { color: RUST, r0: 1, life: s.aura, opacity: s.awake ? 0.55 : 0.35 });
         fx.puff(e.position, { n: 7, color: RUST, radius: 1.5, alpha: 0.28 });
-        if (s.awake) fx.ring(e.position, MINIBOSS.dome, { color: RUST, r0: MINIBOSS.dome * 0.96, life: s.aura, opacity: 0.2 });
+        if (s.awake && e.dome) fx.ring(e.position, MINIBOSS.dome, { color: RUST, r0: MINIBOSS.dome * 0.96, life: s.aura, opacity: 0.2 });
       }
       for (const m of e.mats) m.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
       enemies.animate(e, dt);
