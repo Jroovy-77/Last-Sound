@@ -59,8 +59,17 @@ function buildSpirit(inst) {
     lunge: 0, // s left in the lunge
     lungeDir: { x: 0, z: 1 },
     casting: 0, // s left in the power clip
+    action: 0, // s left in a one-shot clip (attack, switch in, happy)
+    owned: null, // last frame's owned flag, to cheer when newly picked up
     placed: false,
   };
+}
+
+/** One-shot clip squeezed into `length` s; returns to Idle float afterwards (see update). */
+function playOnce(s, key, length) {
+  if (!s.anim?.play(key, { once: true, restart: true, fade: 0.06, timeScale: s.anim.clipDuration(key) / length })) return false;
+  s.action = length;
+  return true;
 }
 
 export function createSpirits(scene, player, combat, events) {
@@ -77,16 +86,29 @@ export function createSpirits(scene, player, combat, events) {
     const s = spirits[instrument];
     s.lunge = SPIRIT.attackTime;
     s.lungeDir = dir || { x: Math.sin(player.state.facing), z: Math.cos(player.state.facing) };
-    player.react('attack');
+    if (s.casting === 0) playOnce(s, 'attack', SPIRIT.attackClipTime);
+    player.react('attack', instrument);
   });
 
-  events.on('cast', ({ instrument, dir }) => {
+  events.on('switch', ({ instrument }) => {
+    playOnce(spirits[instrument], 'switchIn', SPIRIT.switchInTime);
+    player.snap();
+  });
+
+  // Win: kid celebrates, every owned spirit cheers (handoff: Victory + Happy).
+  events.on('victory', () => {
+    player.celebrate();
+    for (const i of combat.instruments.owned) playOnce(spirits[i], 'happy', SPIRIT.happyTime);
+  });
+
+  events.on('cast', ({ id, instrument, dir }) => {
     const s = spirits[instrument];
     s.lungeDir = dir || { x: Math.sin(player.state.facing), z: Math.cos(player.state.facing) };
     if (s.anim?.play('power', { once: true, restart: true, fade: 0.08, timeScale: SPIRIT.powerTimeScale })) {
       s.casting = s.anim.clipDuration('power') / SPIRIT.powerTimeScale;
+      s.action = 0;
     } else s.casting = 0.6;
-    player.react('cast');
+    player.react('cast', id);
   });
 
   function update(dt) {
@@ -102,6 +124,8 @@ export function createSpirits(scene, player, combat, events) {
       const isCurrent = s.inst === current;
       const trailIdx = others.indexOf(s.inst);
       s.group.visible = owned.includes(s.inst);
+      if (s.owned === false && s.group.visible) playOnce(s, 'happy', SPIRIT.happyTime); // just picked up
+      s.owned = s.group.visible;
       if (!s.group.visible) { s.placed = false; continue; }
 
       const off = isCurrent ? SPIRIT.offset : SPIRIT.trailOffsets[trailIdx] || SPIRIT.trailOffsets[0];
@@ -132,8 +156,8 @@ export function createSpirits(scene, player, combat, events) {
       d = Math.atan2(Math.sin(d), Math.cos(d));
       s.yaw += d * Math.min(1, dt * 12);
       s.group.rotation.y = s.yaw;
-      // Idle sway (spirits have no idle clip yet).
-      s.group.rotation.z = Math.sin(s.phase * 0.7) * 0.08;
+      // Idle sway in code only when the file has no Idle float clip.
+      s.group.rotation.z = s.anim?.has('idle') ? 0 : Math.sin(s.phase * 0.7) * 0.08;
 
       const wantSize = isCurrent ? 1 : SPIRIT.sideHeight / SPIRIT.height;
       s.size += (wantSize - s.size) * Math.min(1, dt * 8);
@@ -141,7 +165,11 @@ export function createSpirits(scene, player, combat, events) {
 
       if (s.casting > 0) {
         s.casting = Math.max(0, s.casting - dt);
-        if (s.casting === 0) s.anim?.fadeOut(0.25);
+        if (s.casting === 0 && !s.anim?.has('idle')) s.anim?.fadeOut(0.25);
+      }
+      s.action = Math.max(0, s.action - dt);
+      if (s.casting === 0 && s.action === 0 && s.anim?.has('idle')) {
+        s.anim.play('idle', { fade: 0.2, timeScale: s.anim.clipDuration('idle') / SPIRIT.idleCycle });
       }
       s.glow.material.opacity = 0.45 + (s.lunge > 0 || s.casting > 0 ? 0.4 : 0) + Math.sin(s.phase * 1.7) * 0.08;
       s.anim?.mixer.update(dt);

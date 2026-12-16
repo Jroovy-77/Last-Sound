@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { PLAYER } from '../config.js';
 import { resolveCircleVsBoxes } from '../world/level.js';
+
+// Seconds the kid's upper-body clips play in game (docs/animation-handoff.md).
+const ATTACK_POSE_TIME = 0.35;
+const SKILL_POSE_TIME = { wave: 0.6, shield: 0.7, echo: 0.6, finale: 1.0 };
+const HIT_POSE_TIME = 0.3;
+const SWITCH_POSE_TIME = 0.3;
 import { instantiate } from './models.js';
 
 // Placeholder kid built from primitives (used only if kid.glb fails to load).
@@ -83,6 +89,9 @@ export function createPlayer(scene, spawn) {
     flinch: 0, // > 0 after a hit: code-driven recoil until a hit clip exists
     pose: 0, // > 0 after an attack/cast: code-driven lean until attack clips exist
     poseKind: null, // 'attack' | 'cast'
+    actionTime: 0, // > 0 while a full-body one-shot (fall, victory) owns the animation
+    downTime: 0, // > 0 after the last heart: kid lies down (Fall clip), no movement
+    calm: false, // practice room: slow timid walk instead of running
   };
 
   const move = new THREE.Vector3();
@@ -111,8 +120,10 @@ export function createPlayer(scene, spawn) {
     move.set(0, 0, 0)
       .addScaledVector(cam.screenRight, axis.x)
       .addScaledVector(cam.screenUp, axis.y);
-    const hasInput = move.lengthSq() > 0;
+    state.downTime = Math.max(0, state.downTime - dt);
+    const hasInput = move.lengthSq() > 0 && state.downTime === 0;
     if (hasInput) move.normalize();
+    dashPressed = dashPressed && state.downTime === 0;
 
     if (dashPressed && state.dashCooldown === 0 && state.dashTime === 0) {
       // Dash toward input, or forward if standing still.
@@ -122,6 +133,7 @@ export function createPlayer(scene, spawn) {
       state.dashCooldown = PLAYER.dashCooldown;
       state.dashInvuln = PLAYER.dashInvuln;
       state.rollTime = PLAYER.rollAnimTime;
+      state.actionTime = 0;
       anim?.play('roll', { once: true, fade: 0.05, restart: true, timeScale: anim.clipDuration('roll') / PLAYER.rollAnimTime });
     }
 
@@ -131,7 +143,7 @@ export function createPlayer(scene, spawn) {
       root.position.addScaledVector(state.dashDir, (PLAYER.dashDistance / PLAYER.dashDuration) * step);
       faceToward(state.dashDir, dt);
     } else if (hasInput) {
-      const boost = state.speedTime > 0 ? 1 + state.speedBoost : 1;
+      const boost = (state.speedTime > 0 ? 1 + state.speedBoost : 1) * (state.calm ? PLAYER.calmSpeedMul : 1);
       root.position.addScaledVector(move, PLAYER.walkSpeed * boost * dt);
       faceToward(move, dt);
     }
@@ -154,8 +166,31 @@ export function createPlayer(scene, spawn) {
     }
     state.hearts -= 1;
     state.hitInvuln = PLAYER.hitInvuln;
-    state.flinch = 0.25;
+    if (state.hearts <= 0 && anim?.has('fall')) {
+      // Out of hearts: collapse and lie there (handoff: Fall 1.2 s, hold the last frame).
+      state.downTime = PLAYER.fallTime + PLAYER.downHold;
+      state.hitInvuln = Math.max(state.hitInvuln, state.downTime);
+      playAction('fall', PLAYER.fallTime, state.downTime);
+    } else if (!anim?.playUpper('upper_hit', HIT_POSE_TIME)) state.flinch = 0.25;
     return { hit: true };
+  }
+
+  /** Full-body one-shot that holds its last frame; locomotion resumes after `hold` s. */
+  function playAction(key, length, hold = length) {
+    if (!anim?.play(key, { once: true, restart: true, fade: 0.08, timeScale: anim.clipDuration(key) / length })) return false;
+    state.actionTime = hold;
+    state.rollTime = 0;
+    return true;
+  }
+
+  /** Win pose (handoff: Victory 2 s). */
+  function celebrate() {
+    playAction('victory', PLAYER.victoryTime);
+  }
+
+  /** Q/E instrument switch: finger snap over the right shoulder. */
+  function snap() {
+    anim?.playUpper('upper_switch', SWITCH_POSE_TIME);
   }
 
   /** Combo skill shield. spec: { duration, blocks, stunAttacker, speedBoost, speedTime }. */
@@ -169,8 +204,17 @@ export function createPlayer(scene, spawn) {
     }
   }
 
-  /** Body language for attacks: 'attack' (normal beat) or 'cast' (combo skill). */
-  function react(kind) {
+  /**
+   * Body language for attacks: 'attack' (normal beat, which = instrument) or 'cast' (combo skill, which = skill id).
+   * Uses the upper-body clip when kid.glb has one, else a code-driven lean.
+   */
+  function react(kind, which) {
+    const key = kind === 'cast' ? `skill_${which}` : `attack_${which}`;
+    const length = kind === 'cast' ? SKILL_POSE_TIME[which] ?? 0.6 : ATTACK_POSE_TIME;
+    if (anim?.playUpper(key, length)) {
+      state.pose = 0;
+      return;
+    }
     state.poseKind = kind;
     state.pose = kind === 'cast' ? 0.4 : 0.18;
   }
@@ -185,6 +229,7 @@ export function createPlayer(scene, spawn) {
 
   function animate(dt) {
     state.rollTime = Math.max(0, state.rollTime - dt);
+    state.actionTime = Math.max(0, state.actionTime - dt);
     state.flinch = Math.max(0, state.flinch - dt);
     state.pose = Math.max(0, state.pose - dt);
     if (anim) animateModel(dt);
@@ -192,16 +237,19 @@ export function createPlayer(scene, spawn) {
     body.visible = state.hitInvuln === 0 || Math.floor(state.hitInvuln * 20) % 2 === 0;
   }
 
-  // Rigged kid: idle / run / roll clips. Attack and hit have no clips yet, so they are
-  // code-driven tilts layered on the body (see docs/animation-handoff.md).
+  // Rigged kid: idle / run / walk / roll clips, full-body one-shots (fall, victory), and
+  // attack / skill / hit / switch clips on the upper body (anim.update). See docs/animation-handoff.md.
   function animateModel(dt) {
-    if (state.rollTime === 0) {
+    // Moving cancels a victory pose; nothing cancels the fall while the kid is down.
+    if (state.actionTime > 0 && state.moving && state.downTime === 0) state.actionTime = 0;
+    if (state.rollTime === 0 && state.actionTime === 0) {
       if (state.moving) {
         const boost = state.speedTime > 0 ? 1 + state.speedBoost : 1;
-        anim.play('run', { fade: 0.12, timeScale: boost });
+        if (state.calm && anim.has('walk')) anim.play('walk', { fade: 0.15, timeScale: anim.clipDuration('walk') / PLAYER.walkCycle });
+        else anim.play('run', { fade: 0.12, timeScale: boost });
       } else anim.play('idle', { fade: 0.2 });
     }
-    anim.mixer.update(dt);
+    anim.update(dt);
 
     let lean = 0;
     let lift = 0;
@@ -237,5 +285,5 @@ export function createPlayer(scene, spawn) {
     }
   }
 
-  return { object: root, state, position: root.position, update, takeHit, addShield, isInvulnerable, react };
+  return { object: root, state, position: root.position, update, takeHit, addShield, isInvulnerable, react, celebrate, snap };
 }

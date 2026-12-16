@@ -21,7 +21,7 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 
 ## เรื่องและโลก
 
-ปีศาจที่เกลียดเสียงกลืนเสียงทั้งหมดของโลก เมืองใหญ่จึงเงียบสนิทและสีซีดเป็นเทา เด็กคนหนึ่งเจอเครื่องดนตรีในห้องซ้อมใต้ตึก เสียงที่เขาเล่นคือเสียงเดียวที่เหลืออยู่บนโลก
+เจ้าพ่อวงการเพลงที่อยากให้โลกได้ยินแค่เสียงของมันคนเดียวกลายเป็นปีศาจ มันกับฝูงปีศาจที่เกลียดเสียงกลืนเสียงทั้งหมดของโลกไปขังไว้ในท้อง เมืองใหญ่จึงเงียบสนิทและสีซีดเป็นเทา เด็กคนหนึ่งเจอเครื่องดนตรีในห้องซ้อมใต้ตึก เสียงที่เขาเล่นคือเสียงเดียวที่เหลืออยู่บนโลก
 
 - **ต้นเกม:** โลกเทาซีด ไม่มีเสียงพื้นหลังเลย ได้ยินแค่เสียงที่ผู้เล่นทำ
 - **ระหว่างเกม:** ทุกครั้งที่เล่นดนตรี สีจะกลับมาเป็นวงรอบตัวเด็ก เส้นทางที่เดินผ่านจึงมีสีค้างอยู่
@@ -155,7 +155,7 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 
 ### ค่า Song และการอัปคอมโบ
 
-- มอนสเตอร์ตายแล้วดรอปโน้ตเรืองแสง คือค่า Song: Stalker 1, Muffler 5 เดินเข้าใกล้ 2.5 ม. โน้ตจะลอยเข้าหาตัวเอง
+- มอนสเตอร์ตายแล้วดรอปโน้ตเรืองแสง คือค่า Song: Stalker 1, Sludge 2, Muffler 5 เดินเข้าใกล้ 2.5 ม. โน้ตจะลอยเข้าหาตัวเอง
 - หลอด Song อยู่ขอบบนจอ เต็มแล้วเลเวลอัป เกมหยุด ขึ้นการ์ด 3 ใบ กด 1 / 2 / 3 เลือก
 - Song ที่ต้องใช้: เลเวล 1→2 ใช้ 5 แล้วเพิ่มอีก 5 ทุกเลเวล (5, 10, 15, 20 ...) เล่นปกติจบเกมที่ประมาณเลเวล 10
 - เลเวลและสกิลติดตัวข้ามด่าน แพ้ด่านแล้วเลเวลกลับไปเท่าตอนเริ่มด่านนั้น
@@ -183,9 +183,9 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 
 | เวลาในด่าน | อัตราเกิด | ชนิด |
 | --- | --- | --- |
-| 0:00–1:00 | 1 ตัวทุก 1.5 วิ | Stalker |
-| 1:00–2:00 | 1 ตัวทุก 1 วิ + ฝูง 5 ตัวทุก 20 วิ | Stalker, Muffler ทุก 30 วิ (ตั้งแต่ด่าน 2) |
-| 2:00–3:00 | 1 ตัวทุก 0.6 วิ + ฝูง 5 ตัวทุก 15 วิ | Stalker, Muffler ทุก 15 วิ (ตั้งแต่ด่าน 2) |
+| 0:00–1:00 | 1 ตัวทุก 1.5 วิ | Stalker, Sludge ทุก 15 วิ (ตั้งแต่ด่าน 2 หลัง 0:30) |
+| 1:00–2:00 | 1 ตัวทุก 1 วิ + ฝูง 5 ตัวทุก 20 วิ | Stalker, Sludge ทุก 12 วิ, Muffler ทุก 30 วิ (ตั้งแต่ด่าน 2) |
+| 2:00–3:00 | 1 ตัวทุก 0.6 วิ + ฝูง 5 ตัวทุก 15 วิ | Stalker, Sludge ทุก 8 วิ, Muffler ทุก 15 วิ (ตั้งแต่ด่าน 2) |
 
 - มอนสเตอร์บนจอมีได้สูงสุด 60 ตัว เกินแล้วหยุดเกิดจนกว่าจะมีตัวตาย
 - ตัวที่อยู่ห่างเด็กเกิน 30 ม. หายไปแล้วเกิดใหม่ใกล้ตัว
@@ -228,19 +228,21 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 
 ## ศัตรู
 
-มีปีศาจทั่วไป 2 แบบ ทั้งคู่ไม่มีเสียงเลย ความเงียบของพวกมันคือสิ่งที่น่ากลัว
+มีปีศาจทั่วไป 3 แบบ ทุกตัวไม่มีเสียงเลย ความเงียบของพวกมันคือสิ่งที่น่ากลัว
 
 | ชื่อ | ลักษณะ | พฤติกรรม | วิธีรับมือ |
 | --- | --- | --- | --- |
 | Stalker (ตัวล่า) | ตัวเล็ก เร็ว ไม่มีตา ปากกลมใหญ่ | เกิดนอกจอแล้ววิ่งตรงเข้าหาเด็ก มาเป็นฝูง HP น้อย | เดินวนแล้วกดบีทเก็บ หรือใช้กลอง ↓ ตีเป็นวงรอบตัว |
+| Sludge (ตัวโคลน) | ก้อนโคลนน้ำเน่าแบบสไลม์ปนขยะ ขนาดกลาง เดินยุบยืดช้า | หยุดห่าง ๆ แล้วถ่มก้อนโคลนโค้งไปตกตรงที่เด็กยืน มีวงเตือนขึ้นบนพื้นก่อน | เดินออกจากวงเตือน แล้วเข้าไปตี หรือใช้การโจมตีระยะไกล (← F, ขลุ่ย) |
 | Muffler (ตัวกลืน) | ตัวใหญ่ ช้า ผิวเหมือนผ้าสักหลาด | สร้างวงความเงียบรอบตัว การโจมตีปกติที่เข้าวงเบาลงครึ่งหนึ่ง | ตีต่อไปเรื่อย ๆ ก็ได้ หรือใช้คอมโบหรือขลุ่ยทะลุวงให้จบเร็วขึ้น |
 
+- Sludge โผล่ตั้งแต่ด่าน 2 เป็นศัตรูตัวแรกที่โจมตีจากระยะไกล สอนให้ผู้เล่นดูวงเตือนบนพื้นแล้วเดินหลบ ดรอป Song 2
 - Muffler โผล่ครั้งแรกที่ด่าน 2 เพื่อชวนให้ลองใช้คอมโบและขลุ่ยก่อนถึงบอส ดรอป Song 5 เท่าของ Stalker
 - AI ใช้ state machine ง่าย ๆ: เกิด → ไล่ → เตือน → โจมตี
 
 ## บอส: ผู้กลืนเสียง
 
-บอสอยู่ในโรงละคร ซึ่งเคยเป็นที่ที่เสียงดังที่สุดของเมือง ในท้องโปร่งแสงของมันมีหัวใจเรืองแสง 3 ดวง ซึ่งเป็นเสียงของโลกที่ถูกขังไว้ ตีหัวใจแตกหนึ่งดวง เสียงจริงของโลกจะกลับมาหนึ่งชั้น
+บอสคือเจ้าพ่อวงการเพลง ราชาบนเวทีที่ไม่ยอมให้ใครดังกว่า จนอยากเป็นเสียงเดียวในโลก มันเป็นยักษ์ครึ่งตัวที่โผล่จากช่องกลางเวทีโรงละคร ซึ่งเคยเป็นที่ที่เสียงดังที่สุดของเมือง ตัวไม่เดิน อยู่กลางเวทีตลอด ใช้แขนยาวกับไมค์ทองโจมตีไปทั่วเวที ในท้องโปร่งแสงของมันมีหัวใจเรืองแสง 3 ดวง ซึ่งเป็นเสียงของโลกที่ถูกขังไว้ ตีหัวใจแตกหนึ่งดวง เสียงจริงของโลกจะกลับมาหนึ่งชั้น
 
 | เฟส | ความเร็วบอส | สิ่งที่เกิดขึ้น | ชนะแล้ว |
 | --- | --- | --- | --- |
@@ -251,7 +253,7 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 - เฟส 3 ไม่จับเวลา กดปุ่มตามที่ขึ้นบนจอทีละตัว ผู้เล่นใหม่จึงไม่ต้องจำ กดผิดแล้วคอร์ดนั้นจะวนกลับมาใหม่และความมืดบีบเข้ามา แต่ไม่เสียหัวใจ เฟสนี้จึงตายไม่ได้
 - ถ้าตาย เริ่มใหม่ที่เฟสที่ตาย
 - สู้บอสไม่จับเวลา การโจมตีปกติและคอมโบล็อกไปที่หัวใจในท้องบอสก่อนเมื่อหัวใจเปิด ทุกคอมโบทำดาเมจใส่หัวใจได้ 3 เท่าของการโจมตีปกติ
-- เฟส 1-2 มี Stalker เกิดเรื่อย ๆ อัตราต่ำ (1 ตัวทุก 2 วิ) ให้ยังมีอะไรให้หลบและยังได้ Song
+- เฟส 1-2 บอสเสกลูกน้องที่เป็นมลพิษจากธุรกิจเพลงของมันออกมาบนเวที ให้ยังมีอะไรให้หลบและยังได้ Song: เฟส 1 Leaker (ถังรั่ว) ทีละ 3 ตัวทุก 12 วิ (บนเวทีสูงสุด 6 ตัว), เฟส 2 Leaker ทีละ 3 ตัวทุก 10 วิ (สูงสุด 6 ตัว) และเพิ่ม Woofer (ลำโพงควันพิษ) ทีละ 2 ตัวทุก 15 วิ (สูงสุด 4 ตัว), เฟส 3 ไม่มี ไม่มี Stalker ในห้องบอส เฟส 2 จึงต้องหลบทั้งวงสารพิษของ Leaker ที่อยู่ใกล้และกรวยควันดำของ Woofer ที่อยู่ห่างออกไป
 
 ## แมพและด่าน
 
@@ -266,7 +268,7 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 | 0 | Intro | ภาพนิ่ง 3 ผืน ประมาณ 15 วินาที กด Space ข้ามได้ | | | 0.25 |
 | 1 | ห้องซ้อมดนตรีใต้ตึก | Tutorial ไม่จับเวลา ห้องเล็ก มีหุ่นซ้อมเดินเข้าหา ได้เรียนเดินหลบ กดบีทโจมตี 4 แบบ และเลเวลอัปครั้งแรกที่ปลดคอมโบแรก | ประตูห้องซ้อม | กีตาร์ + คอมโบคลื่นผลัก | 1.5 |
 | 2 | ด่าน 1: ถนนรถติดร้าง | จับเวลา 3:00 รถจอดทิ้ง ฝุ่นขี้เถ้าค้างกลางอากาศ มีแค่ Stalker | ทางลงสถานีรถไฟใต้ดิน 1 ใน 3 จุด | กลอง | 2.5 |
-| 3 | ด่าน 2: สถานีรถไฟใต้ดิน | จับเวลา 3:00 มืด ตึงเครียดสูงสุด ชานชาลาและตู้รถไฟเป็นทางแคบ Muffler โผล่ครั้งแรก | บันไดขึ้นลานโรงละคร 1 ใน 3 จุด | ขลุ่ย | 2.5 |
+| 3 | ด่าน 2: สถานีรถไฟใต้ดิน | จับเวลา 3:00 มืด ตึงเครียดสูงสุด ชานชาลาและตู้รถไฟเป็นทางแคบ Sludge และ Muffler โผล่ครั้งแรก | บันไดขึ้นลานโรงละคร 1 ใน 3 จุด | ขลุ่ย | 2.5 |
 | 4 | ด่าน 3: ลานหน้าโรงละคร | จับเวลา 3:00 มอนสเตอร์เยอะที่สุด ใช้ครบ 3 เครื่อง ป้ายไฟดับ เก้าอี้ล้ม | ประตูโรงละครที่เปิดอยู่ 1 ใน 3 บาน (หน้า ข้าง หลัง) | เข้าโรงละคร | 2.5 |
 | 5 | ในโรงละคร | บอส 3 เฟส + ฉากจบ ไม่จับเวลา | | เสียงของโลก | 3 |
 
@@ -280,16 +282,16 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 
 | เวลา | ด่าน | สิ่งที่ผู้เล่นทำ / เจอ |
 | --- | --- | --- |
-| 0:00–0:15 | Intro | ภาพนิ่ง 3 ผืน: เมืองปกติมีเสียง → ปีศาจมาดูดเสียงไป → "วันที่ 47 หลังเสียงหายไป" เด็กกอดกีตาร์อยู่ในห้องซ้อม |
+| 0:00–0:15 | Intro | ภาพนิ่ง 3 ผืน: เมืองปกติมีเสียง → บอสท้องว่างโผล่กลางเมือง ดูดเสียงและผู้คนเข้าปาก → "วันที่ 47 หลังเสียงหายไป" เด็กกอดกีตาร์อยู่ในห้องซ้อม |
 | 0:15–1:45 | ห้องซ้อม (tutorial) | 0:15 เริ่มในห้องซ้อม ถือกีตาร์อยู่แล้ว · **0:20 คำใบ้ "กด ↑" ผู้เล่นกดบีทแรกใส่หุ่นซ้อม เสียงแรกของโลกดังขึ้นและสีกลับมาเป็นวง** · 0:30 คำใบ้ "WASD เดินหลบ" หุ่นซ้อมขยับเข้ามา · 0:45 ลองครบ 4 ลูกศร เห็นการโจมตี 4 แบบ · 1:00 คำใบ้ "Shift พุ่งหลบ" หุ่นพุ่งเข้าหา · 1:15 หลอด Song เต็มครั้งแรก การ์ดใบแรกปลดคลื่นผลัก ↑ → ↑ คำใบ้บนจอให้กดตาม · 1:30 ประตูห้องซ้อมเปิด |
 | 1:45–4:15 | ด่าน 1 ถนนรถติดร้าง | ตัวจับเวลา 3:00 เริ่ม · Stalker เกิดรอบตัวเรื่อย ๆ · เลเวลอัป 2-3 ครั้ง ปลดคอมโบใหม่ · ได้ยินเสียงฮัมของทางออก ตามไปเจอทางลงสถานี · **ได้กลอง** ที่ทางออก |
-| 4:15–6:45 | ด่าน 2 รถไฟใต้ดิน | มืด ทางแคบ หลบยากขึ้น · 1:00 ในด่าน Muffler โผล่ วงเงียบทำให้การโจมตีเบาลง คอมโบช่วยได้มาก · **ได้ขลุ่ย** ที่ทางออก |
+| 4:15–6:45 | ด่าน 2 รถไฟใต้ดิน | มืด ทางแคบ หลบยากขึ้น · 0:30 ในด่าน Sludge คลานออกจากท่อระบายน้ำ ถ่มโคลนจากระยะไกล ผู้เล่นเรียนดูวงเตือนบนพื้นแล้วเดินหลบ · 1:00 ในด่าน Muffler โผล่ วงเงียบทำให้การโจมตีเบาลง คอมโบช่วยได้มาก · **ได้ขลุ่ย** ที่ทางออก |
 | 6:45–9:15 | ด่าน 3 ลานโรงละคร | มอนสเตอร์เยอะที่สุด ต้องสลับครบ 3 เครื่อง · หาประตูโรงละครบานที่เปิดอยู่ |
 | 9:15–12:00 | ในโรงละคร (บอส) | 9:15 บอสเผยตัว · 9:30 เฟส 1 หัวใจดวงแรกแตก ได้ยินเสียงนก · 10:20 เฟส 2 บอสขโมยเครื่องดนตรี หัวใจดวงที่สองแตก ได้ยินเสียงลม · 11:20 เฟส 3 ถูกกลืนเข้าท้อง กด 8 คอร์ดตามที่ขึ้น |
 | 12:00–12:20 | ฉากจบ | ท้องบอสแตก จอสว่าง เสียงนก ลม และเสียงเมืองเฟดเข้ามา ทั้ง 3 เครื่องเล่นเพลงเต็มวง แล้วขึ้นเครดิต |
 
 - **จังหวะของเกม:** ต้นด่านมอนสเตอร์น้อย ได้สำรวจหาทางออก ท้ายด่านมอนสเตอร์ล้นและเวลาบีบ ทุกด่านจึงไต่ความตึงเครียดขึ้นแล้วคลายตอนผ่านทางออก
-- **ของใหม่ด่านละ 1 อย่าง:** กีตาร์และสกิล → กลอง → Muffler และขลุ่ย → ใช้ครบทุกอย่าง → บอส ผู้เล่นไม่ต้องเรียนหลายอย่างพร้อมกัน
+- **ของใหม่ด่านละ 1 อย่าง:** กีตาร์และสกิล → กลอง → Sludge, Muffler และขลุ่ย → ใช้ครบทุกอย่าง → บอส ผู้เล่นไม่ต้องเรียนหลายอย่างพร้อมกัน
 
 ## ภาพ กล้อง ปุ่ม UI และเสียง
 
@@ -355,7 +357,7 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 - **เด็กคือสิ่งเดียวที่มีสีตลอดเวลา** โลกและปีศาจเป็นเทาหม่น ผู้เล่นจึงหาตัวเองเจอทันทีแม้ฉากจะวุ่นวาย
 - **ปีศาจทุกตัวไม่มีตาและไม่มีเสียง** ความน่ากลัวมาจากปากใหญ่และการขยับที่เงียบสนิท
 - **ปีศาจทุกตัวมีท่าเตือนก่อนโจมตี** อ้าปากหรือยกแขนค้างไว้ก่อนตี ผู้เล่นใหม่จึงหลบทัน
-- ขนาดเทียบกับเด็ก: Stalker 0.6 เท่า, Muffler 2 เท่า, บอส 6 เท่า
+- ขนาดเทียบกับเด็ก: Stalker 0.6 เท่า, Sludge 1 เท่า, Muffler 2 เท่า, Leaker 1 เท่า, Woofer 1.2 เท่า, บอสครึ่งตัว 8 เท่า
 
 ### เด็ก (ตัวเอก)
 
@@ -392,6 +394,22 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 | ท่าทาง | คลานออกจากเงาบนพื้นตอนเกิด, วิ่งแบบขาถี่ ๆ ไม่มีเสียง |
 | ท่าเตือนก่อนโจมตี | อ้าปากกว้างค้างไว้ 0.5 วิ แล้วพุ่งกัด |
 
+### Sludge (ตัวโคลน)
+
+โคลนน้ำเน่าจากท่อระบายน้ำใต้สถานีรถไฟที่มีชีวิตขึ้นมา มีขยะชิ้นเล็ก ๆ จมอยู่ในตัว สื่อถึงมลพิษที่ไหลลงใต้ดิน โมเดลคือ `Model 3d/slime.glb`
+
+| หัวข้อ | รายละเอียด |
+| --- | --- |
+| ขนาด | 1 เท่าของเด็ก มาทีละ 1-2 ตัว |
+| เงาดำที่จำได้ | ก้อนโคลนทรงหยดน้ำ ฐานกว้าง ไม่มีแขนขา ปากกว้างห้อยเยิ้มกลางตัว |
+| ตัว | ผิวโคลนเป็นก้อน ๆ มีหยดไหลย้อยและฟองอากาศ ไม่มีตา มีขยะจมอยู่ครึ่งตัว: ฝาขวด ห่วงพลาสติกแพ็กกระป๋อง ห่วงดึงกระป๋อง หลอดงอ |
+| สี | น้ำตาลอมเทาเข้ม หยดย้อยและขอบปากเป็นเขียวขี้ม้าพิษ มีเงาน้ำมันสีรุ้งจาง ๆ บนหัว |
+| ค่า | HP 5, เดิน 1.8 ม./วิ, ถ่มได้ไกล 8 ม., ถ่มทุก 3 วิ, ก้อนโคลนตกเป็นวงรัศมี 1.2 ม. โดนแล้วเสีย 1 หัวใจ |
+| พฤติกรรม | เดินเข้าหาเด็กจนเหลือระยะ 8 ม. แล้วหยุดถ่ม ถ้าเด็กเดินหนีออกนอกระยะก็เดินตามต่อ ชนตัวเด็กไม่ทำดาเมจ |
+| ท่าเตือนก่อนโจมตี | ยุบตัวแบนค้างไว้ 0.6 วิ พร้อมวงโคลนสีเข้มขึ้นบนพื้นตรงที่เด็กยืน แล้วถ่มก้อนโคลนลอยโค้งไปตกที่วงนั้นภายใน 0.8 วิ เด็กมีเวลาเดินออกจากวงรวม 1.4 วิ |
+| ท่าในโมเดล | เดินยุบยืดกระตุก ๆ (`Slime blob moves forward in place`), ถ่ม (`Slime blob shrinks and squashes down`) ตามตารางใน `docs/animation-handoff.md` |
+| ตอนตาย | ระเบิดเป็นโคลนกระจาย ตรงนั้นกลับมามีสี ทำด้วยโค้ด (ย่อขนาดแล้วหาย) |
+
 ### Muffler (ตัวกลืน)
 
 | หัวข้อ | รายละเอียด |
@@ -402,25 +420,68 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 | วงเงียบ | โดมโปร่งสีเข้มรอบตัว ภาพในโดมพร่าและซีดกว่าข้างนอก การโจมตีที่เข้าวงจะเห็นคลื่นสีหดเล็กลง |
 | ท่าเตือนก่อนโจมตี | ยกแขนทั้งสองขึ้นสูงค้างไว้ 1 วิ แล้วทุบลงพื้นด้านหน้า |
 
-### ผู้กลืนเสียง (บอส)
+### ผู้กลืนเสียง (บอส): เจ้าพ่อวงการเพลง
+
+ราชาของวงการเพลงที่ไม่ยอมให้ใครดังกว่า ความโลภทำให้มันกลืนเสียงทั้งโลกไว้ในท้อง ทุกอย่างบนตัวบอกว่ามันคือ "ที่หนึ่งของวงการ": มงกุฎ แผ่นเสียงทองคล้องคอ และไมค์ทองที่ถือเหมือนคทา
 
 | หัวข้อ | รายละเอียด |
 | --- | --- |
-| ขนาด | 6 เท่าของเด็ก ยืนกลางเวทีโรงละคร กินพื้นที่ครึ่งจอ |
-| เงาดำที่จำได้ | ยักษ์หลังค่อม ท้องบวมโปร่งแสง แขนยาวมาก หัวเล็กไม่มีหน้า มีแค่รอยปากแนวตั้ง |
-| สี | ดำเหมือนกำมะหยี่ ส่วนเดียวที่มีแสงคือหัวใจ 3 ดวงในท้อง |
-| หัวใจ 3 ดวง | ฟ้าอ่อน = เสียงนก, เขียวอมฟ้า = เสียงลม, ส้มอุ่น = เสียงเมือง ดวงที่ตีได้ตอนนั้นจะสว่างขึ้น |
-| ท่าเตือนเฟส 1 | เงาแขนดำปรากฏบนพื้น 1 วิ ก่อนแขนฟาดลงตรงนั้น |
-| ท่าเตือนเฟส 2 | อ้าปากแนวตั้งค้าง ลมดูดเด็กเข้าหาตัว แล้วกลืนเครื่องดนตรี 1 ชิ้นเข้าท้อง (เห็นเครื่องลอยอยู่ข้างหัวใจ) |
+| ขนาด | ครึ่งตัว (เอวขึ้นไป) สูง 8 เท่าของเด็ก โผล่จากช่องกลางเวที ไหล่กว้างกินเกือบทั้งความกว้างเวที กินพื้นที่ครึ่งบนของจอ |
+| เงาดำที่จำได้ | ยักษ์ครึ่งตัวหลังค่อม ไหล่กว้าง อกใหญ่ หางทักซิโด้ขาด ๆ แผ่บนพื้นรอบเอวเหมือนกระโปรง มงกุฎทำจากไมค์เวทีงอ ๆ ถือไมค์ทองยักษ์เหมือนคทา แขนยาวมากถึงพื้น |
+| หน้า | หัวเล็กไม่มีหน้า ไม่มีตา มีแค่รอยปากแนวตั้ง |
+| ของบนตัว | ทักซิโด้กำมะหยี่ดำปกทอง, สร้อยแผ่นเสียงทองคำและแพลทินัม (รางวัลยอดขาย) คล้องคอหลายเส้น, แหวนทองวงใหญ่ทุกนิ้ว, มงกุฎไมค์ |
+| ท้อง | มี 2 เวอร์ชัน: **ท้องว่าง** (ยังไม่ได้กินใคร ท้องกลมเรียบแฟบ) ใช้เป็นภาพนิ่งใน intro ผืนที่ 2 ไม่ต้อง rig / **ท้องเต็ม** (กินคนเข้าไปแล้ว) ท้องบวมโตยื่นมาด้านหน้าจนทักซิโด้ปริ ผิวท้องตึงเหมือนกระจกควันหนา เห็นเงามือ หน้า และตัวคนที่ถูกกลืนดันผิวท้องออกมาจากข้างใน ใช้สู้จริงทุกเฟส โค้ดวางหัวใจ 3 ดวงไว้ในท้อง และขยายท้องเพิ่มตอนกลืนเครื่องดนตรีในเฟส 2 |
+| สี | ดำกำมะหยี่ ผิวเทาถ่าน ทองหม่นขึ้นสนิม ในโมเดลไม่มีส่วนเรืองแสง แสงเดียวในเกมคือหัวใจ 3 ดวงที่ใส่ด้วยโค้ด |
+| หัวใจ 3 ดวง | ฟ้าอ่อน = เสียงนก, เขียวอมฟ้า = เสียงลม, ส้มอุ่น = เสียงเมือง ดวงที่ตีได้ตอนนั้นจะสว่างขึ้น ทำเป็นทรงกลมเรืองแสงในโค้ด |
+| ท่าเตือนเฟส 1 | สปอตไลต์เวทีส่องวงกลมบนพื้น 1 วิ ก่อนบอสทุบไมค์ทองลงตรงนั้น ("ไฟส่องใครคนนั้นโดน") |
+| ท่าเตือนเฟส 2 | ยกไมค์ทองขึ้นจ่อรอยปากค้างไว้ ลมดูดเด็กเข้าหาตัว แล้วดูดเครื่องดนตรี 1 ชิ้นผ่านไมค์เข้าท้อง ท้องบวมขึ้น (เห็นเครื่องลอยอยู่ข้างหัวใจ) เหมือนเจ้าพ่อเซ็นสัญญายึดเสียงของคนอื่น |
+| ท่าเสก Leaker (เฟส 1-2) | หงายมือซ้ายแล้วยกขึ้นช้า ๆ เหมือนยกของขึ้นจากพื้น ช่องใต้พื้นเวทีเปิด มีวงเขียวหม่นขึ้นตรงจุดที่จะเกิด 1 วิ แล้วถังสารเคมีโผล่ขึ้นมาเป็น Leaker (ท่าเสกไม่ทำดาเมจ) |
+| ท่าเสก Woofer (เฟส 2) | สะบัดมือซ้ายชี้ไปที่ข้างเวที ตู้ลำโพงเวทีเลื่อนล้อออกมาจากหลังม่าน (เห็นก่อน 1 วิ) แล้วตั้งตัวขึ้นเป็น Woofer (ท่าเสกไม่ทำดาเมจ) |
+| ตอนแพ้ | มงกุฎไมค์หล่น แผ่นเสียงทองแตกกระจาย ก่อนเข้าเฟส 3 |
+| ตอนท้องแตก (จบเกม) | เงาคนในท้องกลายเป็นแสงลอยออกไปพร้อมเสียงของโลก (VFX ในโค้ด) |
 | เฟส 3 | ไม่เห็นตัวบอส เห็นแต่ข้างในท้องที่มืด มีรอยแตกแสงตามที่กดถูก |
+
+### Leaker (ถังรั่ว): ลูกน้องที่บอสเสก
+
+ถังสารเคมีจากโรงงานปั๊มแผ่นเสียงของเจ้าพ่อ ที่แอบเอามาทิ้งไว้ใต้เวทีและใต้เมือง สารพิษรั่วซึมจนถังมีชีวิตขึ้นมา เป็นตัวบุกระยะใกล้ คู่กับ Woofer ที่ยิงจากระยะห่าง เกิดในเฟส 1-2 ของบอส
+
+| หัวข้อ | รายละเอียด |
+| --- | --- |
+| ขนาด | 1 เท่าของเด็ก ออกมาทีละ 3 ตัว |
+| เงาดำที่จำได้ | ถังเหล็ก 200 ลิตรตั้งตรง ขาท่องอสั้น ๆ แขนท่อมือเป็นวาล์ว ฝาถังเอียงบนหัว |
+| หน้า | ไม่มีตา ไม่มีหน้า รูขาดขอบหยักด้านหน้าถังคือปาก มีสารพิษเขียวไหลเยิ้มออกมา |
+| ตัว | ถังขึ้นสนิม บุบ มีรูกัดกร่อน แถบเตือนอันตรายสีซีดแบบไม่มีสัญลักษณ์และตัวอักษร |
+| สี | เหล็กสนิมน้ำตาลเทา แถบเหลืองเทาซีด สารพิษเขียวขี้ม้า |
+| ค่า | HP 4, เดินโยกเยก 2.2 ม./วิ, ดรอป Song 2 |
+| พฤติกรรม | เดินโยกเยกเข้าหาเด็ก เข้าใกล้ 1.8 ม. แล้วโจมตี ชนตัวไม่ทำดาเมจ |
+| ท่าเตือนก่อนโจมตี | ถังสั่นและป่องออก 0.6 วิ พร้อมวงเตือนสีเขียวหม่นรัศมี 1.8 ม. บนพื้น แล้วฝาถังเด้ง สารพิษทะลักออกเป็นวงรอบตัว 0.5 วิ เด็กที่อยู่ในวงเสีย 1 หัวใจ |
+| ตอนตาย | ฝาถังกระเด็น ถังล้มกลิ้ง สารพิษไหลออกแล้วระเหยหาย ตรงนั้นกลับมามีสี |
+| การขยับ | ทำในโค้ดทั้งหมด (โยกตัวเดิน สั่น ป่องด้วย scale ล้มกลิ้ง) ไม่ต้อง rig ไม่ต้องทำท่าใน Tripo |
+
+### Woofer (ลำโพงควันพิษ): ลูกน้องที่บอสเสก ตัวที่ 2
+
+ตู้ลำโพงเวทีของเจ้าพ่อที่เคยกระจายเสียงเพลงดังที่สุดในเมือง ตอนนี้เสียงถูกกลืนไปหมด ลำโพงจึงเป่าออกมาได้แค่ควันดำและเขม่า แทนเสียงเพลง เป็นคู่ตรงข้ามกับ Leaker: Leaker บุกเข้ามาใกล้ Woofer ยืนเป่าจากระยะห่าง เกิดเฉพาะเฟส 2 ของบอส
+
+| หัวข้อ | รายละเอียด |
+| --- | --- |
+| ขนาด | 1.2 เท่าของเด็ก ออกมาทีละ 2 ตัว |
+| เงาดำที่จำได้ | ตู้ลำโพงไม้สูงบนขาล้อเลื่อนสั้น ๆ ลำโพงแหลมแตก ๆ บนหัว แขนเป็นสายสัญญาณเสียงยาวห้อยปลั๊กหัก |
+| หน้า | ไม่มีตา ไม่มีหน้า ดอกลำโพงกลมใหญ่ด้านหน้าคือปาก ขาดและดำเขม่า |
+| ตัว | ตู้ไม้เก่ามุมบิ่น ครอบมุมเหล็กบุบ ผ้าหน้าลำโพงขาด คราบเขม่าดำลามขึ้นจากดอกลำโพง มีคราบน้ำมันหยด |
+| สี | ไม้เข้มเก่า ผ้าเทาถ่าน เขม่าดำ เหล็กเทาหม่น |
+| ค่า | HP 4, เลื่อนบนล้อ 1.6 ม./วิ, ดรอป Song 3 |
+| พฤติกรรม | เลื่อนไหลเข้าหาเด็กจนห่าง 6 ม. แล้วหยุดหันดอกลำโพงเข้าหา ไม่ถอยหนี ชนตัวไม่ทำดาเมจ |
+| ท่าเตือนก่อนโจมตี | ดอกลำโพงยุบเข้าเหมือนสูดลม ตู้สั่น 0.8 วิ พร้อมกรวยเตือนสีเทาเข้ม 60° ยาว 6 ม. บนพื้น แล้วเป่าคลื่นควันดำเป็นกรวยแบบไม่มีเสียง เด็กที่อยู่ในกรวยเสีย 1 หัวใจ เป่าทุก 4 วิ |
+| ตอนตาย | ดอกลำโพงฉีก ตู้แตกร้าว ควันดำพ่นออกเฮือกสุดท้ายแล้วจางหาย ตรงนั้นกลับมามีสี |
+| การขยับ | ทำในโค้ดทั้งหมด (เลื่อน หมุนหันหน้า ดอกลำโพงยุบพองด้วย scale ตู้สั่น ล้มคว่ำ) ไม่ต้อง rig ไม่ต้องทำท่าใน Tripo |
 
 ## โมเดลและ prompt Tripo
 
-ต้องใช้ 15 โมเดล สร้างแบบ text-to-model และ export เป็น GLB ทุก prompt ให้ต่อท้ายด้วยคำสไตล์เดียวกัน เพื่อให้ทุกชิ้นเข้ากัน
+ต้องใช้ 19 โมเดล สร้างแบบ text-to-model และ export เป็น GLB ทุก prompt ให้ต่อท้ายด้วยคำสไตล์เดียวกัน เพื่อให้ทุกชิ้นเข้ากัน
 
 - **คำสไตล์ (ต่อท้ายทุก prompt):** `stylized low-poly, chunky rounded shapes, hand-painted texture, soft matte finish, muted desaturated gray palette, single object, game asset`
 - **Negative prompt:** `photorealistic, realistic skin, fine noise detail, text, logo, multiple objects, ground plane, base platform`
-- เด็กและเครื่องดนตรีให้เปลี่ยนคำ muted desaturated gray palette ในคำสไตล์เป็น warm saturated colors เพราะเป็นของเดียวที่มีสี เครื่องดนตรีวิญญาณ 3 ชิ้นใช้ prompt รูป multi-view แยก (หัวข้อถัดไป) ท่า A-pose ตัวละครที่ต้องขยับ (เด็ก Stalker Muffler บอส) สร้างท่า T-pose แล้วส่งเข้า rigging ของ Tripo ถ้า rig ไม่ผ่านให้ขยับด้วยโค้ด (เด้ง หายใจ เอียง)
+- เด็กและเครื่องดนตรีให้เปลี่ยนคำ muted desaturated gray palette ในคำสไตล์เป็น warm saturated colors เพราะเป็นของเดียวที่มีสี เครื่องดนตรีวิญญาณ 3 ชิ้น บอส และ Sludge ใช้ prompt รูป multi-view แยก (หัวข้อถัดไป) ท่า A-pose ตัวละครที่ต้องขยับที่เหลือ (เด็ก Stalker Muffler) สร้างท่า T-pose แล้วส่งเข้า rigging ของ Tripo ถ้า rig ไม่ผ่านให้ขยับด้วยโค้ด (เด้ง หายใจ เอียง)
 
 | โมเดล | ใช้ที่ | Prompt (ก่อนต่อคำสไตล์) |
 | --- | --- | --- |
@@ -429,8 +490,12 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 | กลองวิญญาณ | เครื่องที่ 2 | ใช้รูป multi-view (ดูหัวข้อถัดไป) |
 | ขลุ่ยวิญญาณ | เครื่องที่ 3 | ใช้รูป multi-view (ดูหัวข้อถัดไป) |
 | Stalker | ศัตรู | `a small hunched creature on four thin bony legs, no eyes, the whole head is one huge round gaping mouth, charcoal gray ribbed skin like exposed ribs, pale gray swirl inside the mouth, T-pose` |
+| Sludge | ศัตรู | ใช้รูป multi-view (ดูหัวข้อ "Sludge: prompt รูป reference multi-view") |
 | Muffler | ศัตรู | `a large slow round creature like a giant cocoon wrapped in thick purple-gray felt strips, very tiny head, long arms dragging on the ground, T-pose` |
-| ผู้กลืนเสียง | บอส | `a huge hunched giant with a swollen translucent belly holding three glowing orbs (light blue, teal, warm orange), very long arms, small faceless head with one vertical mouth slit, black velvet-like skin, T-pose` |
+| ผู้กลืนเสียง ท้องว่าง | intro | ใช้รูป multi-view (ดูหัวข้อ "บอส: prompt รูป reference multi-view") |
+| ผู้กลืนเสียง ท้องเต็ม | บอส | ใช้รูป multi-view (ดูหัวข้อเดียวกัน) |
+| Leaker | ลูกน้องบอส | ใช้รูป multi-view (ดูหัวข้อ "Leaker: prompt รูป reference multi-view") |
+| Woofer | ลูกน้องบอส | ใช้รูป multi-view (ดูหัวข้อ "Woofer: prompt รูป reference multi-view") |
 | รถเก๋งร้าง | โซน 2 | `an abandoned compact sedan with open door, dusty windows and flat tires` |
 | เสาไฟถนน | ทุกโซน | `a tall bent city street lamp with a broken glass lamp head` |
 | กองเศษหิน | ทุกโซน | `a pile of broken concrete chunks, bricks and a bent metal rod` |
@@ -483,9 +548,59 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 
 **Negative (ถ้าเครื่องมือรองรับ):** `pixel art, photorealistic, smooth high-poly, glossy plastic, perspective angle, three-quarter view, motion blur, particles, sparkles, floating ghosts, music notes, multiple characters, multiple views in one image, background scenery, shadow, ground, text, watermark`
 
+### บอส: prompt รูป reference multi-view
+
+ใช้ [STYLE] และ [VIEW] ชุดเดียวกับเครื่องดนตรีวิญญาณ เปลี่ยน [CHARACTER] เป็นด้านล่าง ประโยคแรกสั่งให้ใช้สีหม่นแทนสีอุ่นของ [STYLE] บอสมี 2 เวอร์ชัน เจนท้องว่างก่อน แล้วแนบรูปหน้าของท้องว่างเป็น reference ตอนเจนท้องเต็ม ตัวจะได้ตรงกัน หัวใจ 3 ดวง สปอตไลต์ และลมดูดทำในโค้ด ไม่อยู่ในโมเดล
+
+**[CHARACTER] บอส ท้องว่าง (ยังไม่ได้กินใคร, ใช้ใน intro)**
+
+```
+IMPORTANT COLOR RULE: this boss uses a dark muted palette, not warm saturated colors, and has no glowing parts. A colossal half-body monster boss who was once the greedy king of the music industry: only the upper body from the waist up, no legs. The body ends at the waist in a wide flat base, where its long ripped tuxedo coattails spread out flat all around like a heavy skirt, so it stands stable on its own. Hunched broad shoulders, a massive chest, very large and imposing. It wears a tattered oversized black velvet tuxedo tailcoat with wide tarnished gold lapels, open at the front to show a big smooth dark round belly that is still empty and not swollen, nothing inside it. Several heavy chains of tarnished gold and platinum vinyl record discs hang around its neck like award medals. Small faceless head with no eyes, only one tall vertical mouth slit, wearing a crooked crown made of bent old stage microphones. Very long thick arms in an A-pose: arms straight, angled about 45 degrees down and away from the body, not touching the body, hands hanging down to the level of the base. The right hand holds a giant old golden stage microphone like a royal scepter, pointing down; the left hand is open with long fingers wearing chunky gold rings. Colors: black velvet, charcoal gray skin, dull tarnished gold accents. Greedy, theatrical, towering silhouette, no gore.
+```
+
+**[CHARACTER] บอส ท้องเต็ม (กินคนเข้าไปแล้ว, ใช้สู้จริง)**
+
+```
+IMPORTANT COLOR RULE: this boss uses a dark muted palette, not warm saturated colors, and has no glowing parts. Same character as the reference image, after it has swallowed people: everything stays the same except the belly and a slight lean back. A colossal half-body monster boss who was once the greedy king of the music industry: only the upper body from the waist up, no legs. The body ends at the waist in a wide flat base, where its long ripped tuxedo coattails spread out flat all around like a heavy skirt, so it stands stable on its own. Hunched broad shoulders, a massive chest, leaning back slightly under the weight of its belly. It wears a tattered oversized black velvet tuxedo tailcoat with wide tarnished gold lapels, forced wide open and torn at the buttons by a hugely swollen, overfed round belly that bulges far forward and hangs over the base. The belly skin is stretched tight and smooth, dark smoky gray like thick tinted glass. From inside, the shapes of several swallowed people press outward against the stretched belly skin: raised outlines of small hands, faces and curled-up bodies, like figures pushing against a rubber sheet, stylized and not gory. Several heavy chains of tarnished gold and platinum vinyl record discs hang around its neck like award medals, resting on top of the belly. Small faceless head with no eyes, only one tall vertical mouth slit, wearing a crooked crown made of bent old stage microphones. Very long thick arms in an A-pose: arms straight, angled about 45 degrees down and away from the body, not touching the body or the belly, hands hanging down to the level of the base. The right hand holds a giant old golden stage microphone like a royal scepter, pointing down; the left hand is open with long fingers wearing chunky gold rings. Colors: black velvet, charcoal gray skin, dull tarnished gold accents. Greedy, bloated, theatrical, towering silhouette, no gore.
+```
+
+- ท้องว่างไม่ต้อง rig (ภาพนิ่งใน intro) ส่วนท้องเต็มส่งเข้า rig
+- ท่า A-pose เพื่อส่งเข้า Auto Rig Humanoid ของ Tripo บอสไม่มีขา จึงต้องกด "Try Rigging Anyway" เหมือนเครื่องดนตรี ใช้แค่กระดูกตัว แขน และหัว
+- ถ้า rig พังเพราะไมค์ในมือ ให้เจนบอสมือเปล่า (ลบประโยค The right hand holds ... ออก) แล้วเจนไมค์ทองเป็นโมเดลแยก ติดกับกระดูกมือขวาในโค้ด
+
+### Sludge: prompt รูป reference multi-view
+
+ใช้ [STYLE] และ [VIEW] ชุดเดียวกับเครื่องดนตรีวิญญาณ เปลี่ยน [CHARACTER] เป็นด้านล่าง ประโยคแรกสั่งให้ใช้สีหม่นแทนสีอุ่นของ [STYLE] Sludge ไม่มีแขนขา จึงไม่ต้องทำ A-pose ตอนเจนรูปหลังจะไม่เห็นปาก ซึ่งถูกต้อง ก้อนโคลนที่ถ่มและวงเตือนทำในโค้ด
+
+**[CHARACTER] Sludge (ตัวโคลน)**
+
+```
+IMPORTANT COLOR RULE: this monster uses a muted desaturated dark palette, not warm saturated colors. A sewer sludge slime monster, about as tall as a child. A single round teardrop-shaped blob of thick dark polluted mud, wide flat base and a rounded top, resting still in a neutral pose. Lumpy surface with a few thick drips running down the sides and a few round bubbles stuck on the skin. No eyes, no nose. A wide drooping open mouth across the front, solid dark inside, a few thick mud strands hanging from the upper lip. Small pieces of trash half-sunk into the mud: a bottle cap, a plastic six-pack ring, a can pull tab, a short bent straw. No arms, no legs. Colors: dark brown-gray mud, sickly olive-green toxic tint on the drips and around the mouth edge, a small faint muted oily rainbow sheen patch on the top. Gooey but simple readable silhouette, no gore.
+```
+
+### Leaker: prompt รูป reference multi-view
+
+ใช้ [STYLE] และ [VIEW] ชุดเดียวกับเครื่องดนตรีวิญญาณ เปลี่ยน [CHARACTER] เป็นด้านล่าง ประโยคแรกสั่งให้ใช้สีหม่นแทนสีอุ่นของ [STYLE] ไม่ต้อง rig ขยับด้วยโค้ด สารพิษที่ทะลักและวงเตือนทำในโค้ด แถบเตือนอันตรายสั่งว่าไม่มีสัญลักษณ์และตัวอักษร เพราะ AI มักเขียนตัวอักษรเพี้ยน
+
+**[CHARACTER] Leaker (ถังรั่ว)**
+
+```
+IMPORTANT COLOR RULE: this monster uses a muted desaturated palette, not warm saturated colors. A walking toxic waste barrel monster, about the height of a child. Its body is a rusted, dented 200-liter steel chemical drum standing upright, with ribbed rings, small corrosion holes and a faded blank yellow-gray hazard stripe band with no symbols or text. No eyes, no face: a large jagged torn hole on the front of the drum works as a wide mouth, dark inside, with thick olive-green toxic sludge oozing over its lower edge and dripping down the side. Two short bent rusty pipe legs with flat flange feet, and two short pipe arms ending in round valve-wheel hands, angled down and away from the body, not touching it. A loose dented lid sits slightly tilted on top. Colors: dull rust brown and gray metal, faded muted yellow-gray stripe, sickly olive-green sludge. Heavy, leaking, readable silhouette, no gore.
+```
+
+### Woofer: prompt รูป reference multi-view
+
+ใช้ [STYLE] และ [VIEW] ชุดเดียวกับเครื่องดนตรีวิญญาณ เปลี่ยน [CHARACTER] เป็นด้านล่าง ไม่ต้อง rig ขยับด้วยโค้ด ควันดำและกรวยเตือนทำในโค้ด สั่ง no text, no logo เพราะ AI มักใส่ยี่ห้อลำโพงปลอม ๆ บนตู้
+
+**[CHARACTER] Woofer (ลำโพงควันพิษ)**
+
+```
+IMPORTANT COLOR RULE: this monster uses a muted desaturated palette, not warm saturated colors. A walking broken stage loudspeaker monster, a little taller than a child. Its body is a tall old wooden concert speaker cabinet with chipped corners and dented metal corner caps, the front grill cloth torn open. No eyes, no face: one huge round speaker cone on the front is its wide gaping mouth, ripped and blackened with soot inside, with thick black soot stains spreading up from it over the cabinet and a few solid oily drips running down. A small cracked horn tweeter sits on top like a tiny head. Two thick tangled audio cables come out of the sides as long arms, hanging angled down and away from the body, ending in heavy broken jack plugs, not touching the body. Four short metal stand legs with small caster wheels under the cabinet. Colors: dark worn wood, charcoal grill cloth, soot black, dull gray metal, a faint muted oily sheen. Heavy, menacing, readable silhouette, no gore, no text, no logo.
+```
+
 ## รายการ asset ทั้งหมด
 
-ส่วนใหญ่สร้างด้วยโค้ด มีแค่โมเดล 3D 15 ชิ้นที่มาจาก Tripo (รายการและ prompt อยู่ในส่วนก่อนหน้า)
+ส่วนใหญ่สร้างด้วยโค้ด มีแค่โมเดล 3D 19 ชิ้นที่มาจาก Tripo (รายการและ prompt อยู่ในส่วนก่อนหน้า)
 
 ### โมเดลและแอนิเมชัน
 
@@ -493,8 +608,12 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 | --- | --- | --- |
 | เด็ก | ใช่ | ยืน, เดิน, พุ่งหลบ, โจมตี 3 ท่า (ดีด / ตี / เป่า), โดนตี, ล้ม, ดีใจ |
 | Stalker | ใช่ | เกิด, วิ่ง, โจมตี |
+| Sludge (slime.glb) | ใช่ | เดิน, ถ่ม (มีแล้วทั้ง 2 ท่า) |
 | Muffler | ใช่ | เดิน, โจมตี |
-| ผู้กลืนเสียง | ใช่ | ยืน, โจมตี, กลืน |
+| ผู้กลืนเสียง ท้องเต็ม | ใช่ | ยืน, โจมตี, กลืน |
+| ผู้กลืนเสียง ท้องว่าง | ไม่ | ใช้เป็นภาพนิ่งใน intro อย่างเดียว |
+| Leaker | ไม่ | โยกเดิน สั่น ป่อง ล้มกลิ้ง ทำด้วยโค้ดทั้งหมด |
+| Woofer | ไม่ | เลื่อน หันหน้า ดอกลำโพงยุบพอง ตู้สั่น ล้มคว่ำ ทำด้วยโค้ดทั้งหมด |
 
 ถ้า rig ของ Tripo ใช้ไม่ได้ ให้ขยับด้วยโค้ดแทน (เด้ง หายใจ เอียงตัว)
 
@@ -502,7 +621,7 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 
 - ตึกและผนังเป็นกล่องธรรมดา พื้นถนน พื้นแมพด่าน และหมอก
 - คลื่นสีที่ทาโลกเทา (shader)
-- VFX: คลื่นกรวยกีตาร์, วงกลองรอบตัว, ลำแสงขลุ่ย, วงเงียบของ Muffler, หัวใจเรืองแสงในท้องบอส, รอยแตกแสงในเฟส 3
+- VFX: คลื่นกรวยกีตาร์, วงกลองรอบตัว, ลำแสงขลุ่ย, วงเงียบของ Muffler, ก้อนโคลนที่ Sludge ถ่มและวงเตือนจุดตก, หัวใจเรืองแสงในท้องบอส, วงสปอตไลต์เตือนของบอส, วงเตือนและสารพิษที่ทะลักรอบตัว Leaker, กรวยเตือนและคลื่นควันดำที่ Woofer เป่า, รอยแตกแสงในเฟส 3
 - ฝุ่นขี้เถ้าลอยกลางอากาศ
 - ทางออก 3 จุดต่อด่าน (ทางลงสถานี บันได ประตูโรงละคร) แสงเรืองของทางออกที่เปิด และขอบแมพ
 - โน้ต Song ที่ดรอปและลอยเข้าหาตัว
@@ -524,7 +643,7 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 
 ### ภาพ 2D และ UI
 
-- **Intro 3 ผืน:** เรนเดอร์จากฉากในเกมที่จัดด้วยโมเดล Tripo
+- **Intro 3 ผืน:** เรนเดอร์จากฉากในเกมที่จัดด้วยโมเดล Tripo ผืนที่ 2 ใช้บอสท้องว่าง
 - **HUD:** หัวใจ, ตัวจับเวลา, หลอด Song และเลเวล, ไอคอน 3 เครื่องดนตรี, ช่องบีท 3 ช่อง, รายการคอมโบ 4 ท่าพร้อมคูลดาวน์, ลูกศรทางออก, การ์ดเลเวลอัป, ตัวเลขดาเมจ
 - **หน้าจอ:** หน้าเริ่มพร้อมโลโก้, หน้าหยุด, หน้าตาย, หน้าจบและเครดิต
 - **ฟอนต์ไทย:** ใช้ฟอนต์สัญญาอนุญาตเปิด (เช่น OFL) หรือฟอนต์ของระบบ
@@ -545,7 +664,7 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 | 2 | โจมตีด้วยบีท 4 แบบ ระบบล็อกเป้า 3 แบบ คอมโบ 4 ท่าและคูลดาวน์ | 2 |
 | 3 | เสียง 3 เครื่องด้วย Web Audio | 1.5 |
 | 4 | สลับเครื่อง ค่าการโจมตีและคอมโบตามเครื่อง โบนัสวงดนตรี | 1.5 |
-| 5 | ระบบเกิดมอนสเตอร์ ศัตรู 2 แบบ หัวใจ และเซฟ | 2.5 |
+| 5 | ระบบเกิดมอนสเตอร์ ศัตรู 3 แบบ หัวใจ และเซฟ | 2.5 |
 | 6 | ค่า Song เลเวลอัป การ์ดปลดและอัปเกรดคอมโบ | 1.5 |
 | 7 | ตัวจับเวลา ทางออกสุ่ม แพ้และผ่านด่าน | 1 |
 | 8 | บอส 3 เฟสและฉากจบ | 3 |
@@ -560,7 +679,8 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 1. เพลงคลอ → เหลือแค่เพลงหน้าเมนูและเพลงเต็มวงตอนจบ
 2. ภาพ intro → ใช้ข้อความสั้นบนจอแทน
 3. อัปเกรด Lv5 (ปล่อยคอมโบ 2 ครั้ง) → อัปได้ถึง Lv4
-4. ด่านรถไฟใต้ดิน → ย้าย Muffler และขลุ่ยไปด่านลานโรงละคร
+4. Sludge → ตัดออก ด่าน 2 เหลือ Stalker กับ Muffler
+5. ด่านรถไฟใต้ดิน → ย้าย Muffler และขลุ่ยไปด่านลานโรงละคร
 
 ### จุดตรวจความคืบหน้า
 
@@ -572,7 +692,7 @@ A living wooden flute spirit. A short vertical honey-brown wooden flute standing
 
 - [ ] ชื่อของเด็กผู้ชาย (ไม่บังคับ เกมไม่มีบทพูด)
 - [ ] ฟอนต์ไทยที่จะใช้ ถ้าจะใช้จากคลังฟรี ต้องเช็คกติกาก่อน
-- [ ] เครดิต Tripo ในบัญชีผู้จัดพอสำหรับ 15 โมเดล + rigging + การสร้างซ้ำหรือไม่
+- [ ] เครดิต Tripo ในบัญชีผู้จัดพอสำหรับ 19 โมเดล + rigging + การสร้างซ้ำหรือไม่
 - [ ] Tripo ที่ผู้จัดให้มีโมเดลรุ่นไหนบ้าง และ rig ตัวละครที่ไม่ใช่คนได้ดีแค่ไหน
 - [ ] เทียบกับ Rulebook ว่าเอกสารออกแบบและ prompt ที่เตรียมไว้ใช้ได้ โค้ดเกมทุกบรรทัดเริ่มใน repo เปล่าของผู้จัดหลังประกาศธีม
 

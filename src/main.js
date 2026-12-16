@@ -89,6 +89,7 @@ function loadZone(id) {
   minimap.setLevel(level, ZONES[id].name);
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
+  player.state.calm = !ZONES[id].timed; // practice room / theater: timid walk
   iso.snapTo(player.position);
   hud.showBanner(ZONES[id].name, zoneSubtitle(id));
 }

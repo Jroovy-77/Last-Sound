@@ -13,6 +13,11 @@ export const PLAYER = {
   color: 0xe8b34a, // mustard hoodie: the kid is the only colored thing
   modelHeight: 1.3, // m, kid.glb is scaled to this
   rollAnimTime: 0.45, // s the roll clip is squeezed into (dash movement itself is dashDuration)
+  calmSpeedMul: 0.5, // practice room (untimed zones): timid walk at this fraction of walkSpeed
+  walkCycle: 1.0, // s per loop of the Walk clip
+  fallTime: 1.2, // s the Fall clip plays when the last heart is lost
+  downHold: 0.6, // s the kid stays lying down after the fall before control returns
+  victoryTime: 2.0, // s the Victory clip plays
 };
 
 // Instrument spirits float beside the kid (the "weapon"). Offsets are in the kid's local space.
@@ -27,6 +32,10 @@ export const SPIRIT = {
   attackLunge: 0.6, // m toward the attack direction on a normal attack
   attackTime: 0.22, // s the lunge takes (out and back)
   powerTimeScale: 2, // power-attack clip (3 s) is played this much faster on a combo cast
+  idleCycle: 2.0, // s per loop of the Idle float clip
+  attackClipTime: 0.3, // s the Attack clip is squeezed into
+  switchInTime: 0.35, // s the Switch in clip is squeezed into
+  happyTime: 1.5, // s the Happy clip is squeezed into
 };
 
 export const CAMERA = {

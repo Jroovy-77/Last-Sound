@@ -8,6 +8,10 @@ import { instantiate } from './models.js';
 
 // Seconds each one-shot attack clip is squeezed into (clips are 2 s, too slow for contact hits).
 const STRIKE_TIME = { stalker: 0.6, muffler: 0.8 };
+// Seconds per walk loop at full speed, and the time the death clip is squeezed into (animation-handoff.md).
+const WALK_CYCLE = { muffler: 1.6 };
+const DIE_TIME = { stalker: 0.4, muffler: 0.8 };
+const SHRINK_TIME = 0.15;
 
 function buildModel(kind) {
   const cfg = ENEMIES[kind];
@@ -59,15 +63,21 @@ function buildMesh(kind) {
 function animate(e, dt) {
   const a = e.anim;
   if (!a) return;
-  if (e.spawning > 0 || e.striking > 0) {
+  const slowMul = e.slowTime > 0 ? 1 - e.slow : 1;
+  let frozen = false;
+  if (e.dying > 0 || e.spawning > 0 || e.striking > 0) {
     // one-shot clip already playing
+  } else if (e.stun > 0 && a.has('stunned')) {
+    a.play('stunned', { fade: 0.15 });
   } else if (e.kind === 'stalker') {
-    a.play('run', { fade: 0.15, timeScale: e.slowTime > 0 ? 1 - e.slow : 1 });
+    a.play('run', { fade: 0.15, timeScale: slowMul });
+    frozen = e.stun > 0;
   } else if (e.kind === 'muffler') {
-    // No walk clip yet: hold the first frame of the slam (arms down) and waddle in code.
-    a.play('slam', { fade: 0.2, timeScale: 0 });
+    if (a.has('walk')) a.play('walk', { fade: 0.2, timeScale: (a.clipDuration('walk') / WALK_CYCLE.muffler) * slowMul });
+    else a.play('slam', { fade: 0.2, timeScale: 0 }); // no walk clip: hold the slam's first frame, waddle in code
+    frozen = e.stun > 0;
   }
-  a.mixer.timeScale = e.stun > 0 ? 0.15 : 1; // stunned: nearly frozen
+  a.mixer.timeScale = frozen ? 0.15 : 1; // stunned without a stunned clip: nearly frozen
   a.mixer.update(dt);
 }
 
@@ -121,7 +131,13 @@ export function createEnemies(scene, events) {
   }
 
   events.on('kill', ({ enemy }) => {
-    enemy.dying = 0.15;
+    const a = enemy.anim;
+    const t = DIE_TIME[enemy.kind];
+    enemy.dying = SHRINK_TIME;
+    if (t && a?.play('die', { once: true, restart: true, fade: 0.05, timeScale: a.clipDuration('die') / t })) {
+      enemy.dying += t; // play the death pose first, then shrink away
+      enemy.mesh.rotation.z = 0;
+    }
   });
 
   const tmp = new THREE.Vector3();
@@ -131,7 +147,8 @@ export function createEnemies(scene, events) {
     for (const e of list) {
       if (e.dying > 0) {
         e.dying -= dt;
-        e.mesh.scale.setScalar(e.baseScale * Math.max(0.01, e.dying / 0.15));
+        e.mesh.scale.setScalar(e.baseScale * Math.max(0.01, Math.min(1, e.dying / SHRINK_TIME)));
+        animate(e, dt);
         if (e.dying <= 0) e.mesh.visible = false;
         continue;
       }
@@ -183,8 +200,8 @@ export function createEnemies(scene, events) {
       }
 
       for (const m of e.mats) m.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
-      let wobble = e.stun > 0 ? Math.sin(e.stun * 30) * 0.15 : 0; // stunned wobble
-      if (e.kind === 'muffler' && e.anim && e.stun === 0 && e.striking === 0) {
+      let wobble = e.stun > 0 && !e.anim?.has('stunned') ? Math.sin(e.stun * 30) * 0.15 : 0; // stunned wobble
+      if (e.kind === 'muffler' && e.anim && !e.anim.has('walk') && e.stun === 0 && e.striking === 0) {
         e.waddle = (e.waddle || 0) + dt * 5;
         wobble = Math.sin(e.waddle) * 0.07; // heavy side-to-side walk
       }
