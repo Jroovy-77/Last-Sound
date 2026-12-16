@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS, CAGES, BOSS } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS, CAGES, BOSS, GROOVE } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -89,6 +89,8 @@ const zoneSubtitle = (id) => {
 };
 
 function loadZone(id) {
+  dyingToken++; // a restart / quit / skip cancels a death sequence in progress
+  loseFogEl.className = '';
   if (level) {
     level.dispose();
     enemies.clear();
@@ -128,6 +130,9 @@ function loadZone(id) {
   minimap.setQuest(miniboss ? questText(0) : null);
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
+  player.state.downTime = 0; // back on its feet after a lost run
+  player.state.actionTime = 0;
+  dying = false;
   player.state.calm = !ZONES[id].timed && !level.boss; // practice room: timid walk; boss room: normal walk
   iso.snapTo(cameraTarget(), level.boss ? BOSS_ZOOM : 1);
   if (!level.boss) hud.showBanner(ZONES[id].name, zoneSubtitle(id)); // boss room: the intro names the boss
@@ -154,15 +159,106 @@ function setExitOpen(open) {
 const openExit = () => (exitOpen && activeExit >= 0 ? level.exits[activeExit] : null);
 
 function checkExit() {
-  if (activeExit < 0 || !exitOpen) return;
+  if (leaving || activeExit < 0 || !exitOpen) return;
   const e = level.exits[activeExit];
   if (Math.hypot(player.position.x - e.x, player.position.z - e.z) > EXIT_RADIUS) return;
   const next = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
-  if (next) loadZone(next);
+  if (next) leaveZone(next);
+}
+
+// Stage exit: a dark iris closes on the warm light in the middle of the screen (reduced motion:
+// a plain fade), the next stage loads while it is shut, then it opens again. loadZone is synchronous.
+const IRIS_CLOSE_MS = 450;
+const IRIS_OPEN_MS = 400;
+const irisEl = document.createElement('div');
+irisEl.id = 'zone-iris';
+irisEl.innerHTML = '<i></i>';
+document.body.appendChild(irisEl);
+
+// Out of hearts (design ui-design.md 7): the kid falls, gray fog floods the screen, then the lose
+// screen (Try again / Quit to title). Boss room: Try again restarts the whole fight.
+const DEATH_FALL_MS = 1300; // the Fall clip (PLAYER.fallTime 1.2 s) plays out first
+const DEATH_FOG_MS = 1600;
+const loseFogEl = document.createElement('div');
+loseFogEl.id = 'lose-fog';
+document.getElementById('ui').appendChild(loseFogEl); // under #screen (z 5), over the HUD
+let dyingToken = 0;
+let dying = false;
+function die() {
+  dying = true;
+  const token = dyingToken;
+  setTimeout(() => {
+    if (token !== dyingToken) return;
+    setPaused(true);
+    loseFogEl.className = 'on' + (calmMotion || !settings.motion ? ' calm' : '');
+    setTimeout(() => {
+      if (token !== dyingToken) return;
+      if (screens.isOpen) screens.closeAll();
+      screens.open('lose');
+    }, DEATH_FOG_MS);
+  }, DEATH_FALL_MS);
+}
+
+// Dev shortcuts: U never lose a heart, I +3 Hits (one music
+// layer), O unlock every skill and instrument (again: every skill +1 level), P skip to the next
+// stage (boss room: the ending).
+const cheat = { god: false };
+const cheatEl = document.createElement('div');
+cheatEl.id = 'cheat-toast';
+document.getElementById('ui').appendChild(cheatEl);
+let cheatTimer = 0;
+function cheatToast(text) {
+  cheatEl.textContent = text;
+  cheatEl.classList.add('on');
+  clearTimeout(cheatTimer);
+  cheatTimer = setTimeout(() => cheatEl.classList.remove('on'), 1400);
+}
+function runCheat(code) {
+  if (code === 'KeyU') {
+    cheat.god = !cheat.god;
+    if (cheat.god) player.state.hearts = PLAYER.maxHearts;
+    cheatToast(cheat.god ? 'God mode ON' : 'God mode OFF');
+  } else if (code === 'KeyI') {
+    for (let i = 0; i < 3; i++) groove.cast(combat.now()); // one music layer
+    hitsUi.onCast();
+    cheatToast(`Hits ${groove.hits}`);
+  } else if (code === 'KeyO') {
+    const { skills, instruments } = combat;
+    const locked = skills.lockedIds();
+    for (const inst of Object.keys(INSTRUMENT_INFO)) if (!instruments.owned.includes(inst)) instruments.owned.push(inst);
+    if (locked.length) locked.forEach((id) => skills.unlock(id));
+    else skills.ids.forEach((id) => skills.upgrade(id));
+    cheatToast(locked.length ? 'All skills unlocked' : 'All skills +1 level');
+  } else if (code === 'KeyP') {
+    if (leaving || dying) return;
+    const next = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
+    if (next) { cheatToast(`Skip to ${ZONES[next].name}`); leaveZone(next); }
+    else if (boss) { cheatToast('Skip boss'); events.emit('bossDefeated', {}); }
+    else return;
+  } else return;
+  return true;
+}
+
+let leaving = false; // blocks checkExit while the iris is running
+function leaveZone(next) {
+  if (leaving) return;
+  leaving = true;
+  const from = zoneId;
+  irisEl.className = 'on' + (calmMotion || !settings.motion ? ' fade' : '');
+  void irisEl.offsetWidth; // apply the open state before the transition starts
+  irisEl.classList.add('shut');
+  setTimeout(() => {
+    if (zoneId === from) loadZone(next); // a restart or quit in the meantime wins
+    irisEl.classList.remove('shut');
+    setTimeout(() => { irisEl.className = ''; leaving = false; }, IRIS_OPEN_MS);
+  }, IRIS_CLOSE_MS);
 }
 
 const input = createInput();
 const vfx = createVfx(scene);
+vfx.warmup(); // pre-compile mark / orb shaders so the first big fight does not hitch
+vfx.footRing(player.object); // thin ring under the kid's feet
+vfx.setFocus(player.position); // effects far from the kid keep only their main layer
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
 const swirl = createSwirl(renderer); // boss suck-in whirlpool over the finished frame
 const enemies = createEnemies(scene, events, vfx);
@@ -174,6 +270,8 @@ const combat = createCombat({
   damageMult: () => groove.mult * levelUp.damage,
 });
 const spirits = createSpirits(scene, player, combat, events);
+const takeHitRaw = player.takeHit;
+player.takeHit = (...a) => (cheat.god ? null : takeHitRaw(...a)); // U god mode
 const hud = createHud(document.getElementById('ui'), events);
 const minimap = createMinimap(document.getElementById('ui'));
 const enemyBars = createEnemyBars(document.getElementById('ui'));
@@ -226,6 +324,10 @@ events.on('cast', ({ id, instrument, band, level }) => {
 });
 // shield ate a hit: ripple where it landed, tiny freeze and a light kick (much less than a real hurt)
 const BLOCK_FEEL = { hitStop: 0.05, shake: 0.12, shakeTime: 0.14 };
+// the silence a monster swallowed escapes when it dies (not for the static boss heart)
+events.on('kill', ({ enemy }) => { if (!enemy.static) vfx.death(enemy.position, { scale: enemy.baseScale ?? 1 }); });
+// monsters seep up out of the floor: a blot of ink under each one (stalker crawls out of its shadow)
+events.on('enemySpawn', ({ enemy }) => { if (!enemy.static) vfx.spawnInk(enemy.position); });
 events.on('shieldBlock', ({ enemy }) => {
   vfx.shield.block(enemy.position);
   hitStop = Math.max(hitStop, BLOCK_FEEL.hitStop);
@@ -253,6 +355,8 @@ let paused = false;
 const settings = loadSettings();
 function applySettings() {
   audio.setVolume({ music: settings.music, sfx: settings.sfx });
+  vfx.setCalm(calmMotion || !settings.motion);
+  drops.setCalm(calmMotion || !settings.motion);
   document.getElementById('ui').classList.toggle('calm', !settings.motion); // style.css: same as reduced motion
 }
 applySettings();
@@ -298,7 +402,8 @@ window.addEventListener('keydown', (e) => {
     screens.handleKey(e);
     return;
   }
-  if (e.code === 'Escape') { setPaused(true); screens.open('pause'); }
+  if (e.code === 'Escape' && !dying) { setPaused(true); screens.open('pause'); }
+  if (/^Key[UIOP]$/.test(e.code) && runCheat(e.code)) { e.preventDefault(); return; }
   if (e.code === 'F3') {
     e.preventDefault();
     debugEl.hidden = !debugEl.hidden;
@@ -353,8 +458,7 @@ function step(dt) {
   boss?.update(dt, input);
   miniboss?.update(dt);
   cages?.update(dt);
-  // PROTOTYPE: no lose screen yet (Phase 7), refill hearts when empty.
-  if (player.state.hearts <= 0) player.state.hearts = PLAYER.maxHearts;
+  if (player.state.hearts <= 0 && !dying) die();
   checkExit();
   input.endStep();
 }
@@ -395,7 +499,8 @@ function frame(now) {
   swirl.render(boss?.swirl ?? 0);
   enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
   dmgNums.update(iso.camera, paused ? 0 : frameDt);
-  audio.setMusicTier(groove.tier);
+  audio.setMusicHits(groove.hits); // music: faint beat from 1 Hit, a new layer every 3
+  vfx.setHeat(groove.tier / (GROOVE.tiers.length - 1)); // more Hits = more vivid effects
   hitsUi.update(groove, combat.now());
 
   hud.update({

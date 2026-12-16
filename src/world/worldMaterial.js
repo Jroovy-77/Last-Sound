@@ -47,6 +47,9 @@ export const worldUniforms = {
   // x = density (0 = off), y = falloff height (m), z = patch noise scale (1/m), w = start depth (m from camera)
   uHFog: { value: new THREE.Vector4(0, 1, 0.08, 10) },
   uGlowSat: { value: 0.7 }, // lamps and tail lights keep some color in the gray world
+  // Color burst (vfx.colorBurst): uBurst = x, z center, radius, strength of a spreading patch of
+  // color (above 1 = richer than true).
+  uBurst: { value: new THREE.Vector4(0, 0, 1, 0) },
 };
 
 /** Push a stage env's look values into the shared uniforms. Call when a stage loads. */
@@ -84,6 +87,7 @@ uniform vec3 uTint;
 uniform float uGrain;
 uniform vec4 uHFog;
 uniform float uGlowSat;
+uniform vec4 uBurst;
 varying vec3 vWorldPos;
 ${NOISE}`;
 
@@ -91,7 +95,10 @@ const desat = (glow) => /* glsl */ `
 #include <color_fragment>
 {
   float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, ${glow ? 'max(uSaturation, uGlowSat)' : 'uSaturation'});
+  float burstR = max(uBurst.z, 0.001);
+  float burst = uBurst.w * (1.0 - smoothstep(burstR * 0.55, burstR, distance(vWorldPos.xz, uBurst.xy)));
+  float sat = max(uSaturation, burst);
+  diffuseColor.rgb = max(mix(vec3(lum), diffuseColor.rgb, ${glow ? 'max(sat, uGlowSat)' : 'sat'}), vec3(0.0));
   ${glow ? '' : `float g = (wNoise(vWorldPos * 0.45) - 0.5) + (wNoise(vWorldPos * 2.3) - 0.5) * 0.5;
   diffuseColor.rgb *= 1.0 + g * uGrain;`}
   diffuseColor.rgb *= uTint;

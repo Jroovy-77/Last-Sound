@@ -112,6 +112,16 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
       items: [btn('Back', () => back())],
       onEsc: () => back(),
     },
+    lose: {
+      cls: 'pause lose',
+      body: () => '<div class="scr-sub">Out of hearts</div><h2 class="scr-head">The last sound fades</h2>' +
+        '<p class="scr-tag">เสียงสุดท้ายดับลง</p>',
+      items: [
+        btn('Try again', () => { closeAll(); actions.restart(); }),
+        btn('Quit to title', () => { stack.length = 0; actions.quit(); open('title'); }),
+      ],
+      onEsc: null,
+    },
     quit: {
       cls: 'pause quit',
       body: () => '<div class="scr-sub">Quit to title</div><h2 class="scr-head">Leave?</h2>' +

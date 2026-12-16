@@ -809,7 +809,7 @@ export function createAudio(events) {
     get recordedIds() { return recordedIds; },
     get inDome() { return inDome; },
     get context() { return ctx; },
-    setMusicTier(t) { music?.setTier(t); },
+    setMusicHits(h) { music?.setHits(h); },
     /** Settings volume, 0..1 each. Safe before the audio context exists (applied when it starts). */
     setVolume({ music: m = vol.music, sfx = vol.sfx } = {}) {
       vol.music = m;

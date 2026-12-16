@@ -291,11 +291,11 @@ export const MINIBOSS = {
 export const CAGES = {
   count: 3,
   minSpawnDist: 28, // from the kid's start
-  minGap: 24, // between cages
+  minGap: 38, // between cages (two rings should not overlap)
   guardRadius: 7,
   // maps without the timed hunt: one unguarded chest at a set spot [x, z]
   freeSpots: { tutorial: [[-6, 0]], theater: [[-10, 1]] },
-  arena: 9, // ring that closes around the fight
+  arena: 18, // ring that closes around the fight
   trigger: 7.5, // it closes when the kid gets this close
   guards: [8, 12],
   reinforce: { every: 6, count: 2, max: 8 }, // while the kid fights here, until this many extra came

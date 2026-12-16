@@ -316,7 +316,7 @@ export function createPlayer(scene, spawn) {
   const ghostSaved = new Map();
   function setGhost(on) {
     root.traverse((o) => {
-      if (!o.isMesh || o === bubble) return;
+      if (!o.isMesh) return;
       for (const m of [o.material].flat()) {
         if (on && !ghostSaved.has(m)) {
           ghostSaved.set(m, { transparent: m.transparent, opacity: m.opacity });

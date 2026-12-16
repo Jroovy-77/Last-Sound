@@ -1,8 +1,10 @@
 // The Hits song: a synthesized loop that grows with the streak (combat/groove.js, +1 per skill cast).
 // C - G - Am - F, one bar each, at GROOVE.bpm, so the kid's chords sit on it.
-// Layers by tier: 0 silent (no metronome) · 1 bass · 2 drums ·
-// 3 chord pad · 4 lead arpeggio. Notes are scheduled a little ahead on the AudioContext clock;
-// a layer joins or leaves on the next note, so a tier change is heard within one 8th note.
+// Layers by Hits (setHits), a new one every 3: 1 faint kick · 3 hats · 6 snare · 9 bass ·
+// 12 chord pad · 15 lead arpeggio · 18 bell melody · 21 open hats + drum fill · 24 sub bass +
+// doubled lead: the beat comes first, then it grows into a full song. The whole mix also gets
+// louder with the streak (faint at 1 Hit, full at 24). Notes are scheduled a little
+// ahead on the AudioContext clock; a layer joins or leaves on the next note (within one 8th note).
 import { GROOVE } from '../config.js';
 
 const LOOK_AHEAD = 0.15; // s scheduled ahead of the clock
@@ -23,7 +25,8 @@ export function createMusic(ctx, out, cfg = GROOVE) {
   bus.connect(out);
   let origin = null;
   let next = 0; // index of the next 8th note to schedule
-  let tier = 0;
+  let stage = 0; // 0 silent .. 5 full song (from the Hits count)
+  let amp = 0; // mix level from the Hits count: 0.25 at 1 Hit, 1 at 20
   let playing = false;
 
   // white noise for hats and snare
@@ -83,24 +86,44 @@ export function createMusic(ctx, out, cfg = GROOVE) {
     const bar = BARS[Math.floor(step / 8) % 4];
     const inBar = step % 8;
     const onBeat = inBar % 2 === 0;
-    // 0: silent (the metronome pulse was cut); the kick comes in with the drums
-    if (tier >= 2 && onBeat) kick(t, 0.55);
-    // 1: bass, 8ths, octave jump on the off-beats
-    if (tier >= 1) osc('sawtooth', bar.root * (onBeat ? 1 : 2) / 2, t, eighth * 0.8, 0.14, { lp: 500 });
-    // 2: drums — hats on 8ths, snare on beats 2 and 4
-    if (tier >= 2) {
-      hiss(t, onBeat ? 0.08 : 0.05, 0.04, 8000);
-      if (inBar === 2 || inBar === 6) hiss(t, 0.22, 0.14, 1500);
-    }
-    // 3: chord pad, held for the bar
-    if (tier >= 3 && inBar === 0) {
-      for (const f of bar.tones) {
-        osc('triangle', f, t, beatLen * 4 - 0.1, 0.06, { attack: 0.08, detune: -6 });
-        osc('triangle', f, t, beatLen * 4 - 0.1, 0.06, { attack: 0.08, detune: 6 });
+    if (stage === 0) return; // no streak: silent (no metronome)
+    const lastBar = step >= 24; // 4th bar of the loop: room for a fill
+    // 1 (1 Hit): kick on every beat
+    if (onBeat) kick(t, 0.55 * amp);
+    // 2 (3 Hits): closed hats on 8ths
+    if (stage >= 2) hiss(t, (onBeat ? 0.08 : 0.05) * amp, 0.04, 8000);
+    // 3 (6 Hits): snare on beats 2 and 4
+    if (stage >= 3 && (inBar === 2 || inBar === 6)) hiss(t, 0.22 * amp, 0.14, 1500);
+    // 4 (9 Hits): bass, 8ths, octave jump on the off-beats
+    if (stage >= 4) osc('sawtooth', bar.root * (onBeat ? 1 : 2) / 2, t, eighth * 0.8, 0.14 * amp, { lp: 500 });
+    // 5 (12 Hits): chord pad, held for the bar
+    if (stage >= 5 && inBar === 0) {
+      for (const tone of bar.tones) {
+        osc('triangle', tone, t, beatLen * 4 - 0.1, 0.06 * amp, { attack: 0.08, detune: -6 });
+        osc('triangle', tone, t, beatLen * 4 - 0.1, 0.06 * amp, { attack: 0.08, detune: 6 });
       }
     }
-    // 4: lead arpeggio
-    if (tier >= 4) osc('square', bar.tones[ARP[inBar]] * 2, t, eighth * 0.7, 0.05, { lp: 3200 });
+    // 6 (15 Hits): lead arpeggio
+    if (stage >= 6) osc('square', bar.tones[ARP[inBar]] * 2, t, eighth * 0.7, 0.05 * amp, { lp: 3200 });
+    // 7 (18 Hits): bell melody on beats 1 and 3, top chord tone two octaves up, long ring
+    if (stage >= 7 && (inBar === 0 || inBar === 4)) {
+      const tone = bar.tones[inBar === 0 ? 2 : 1] * 4;
+      osc('sine', tone, t, beatLen * 1.6, 0.05 * amp, { attack: 0.004 });
+      osc('sine', tone * 2.01, t, beatLen * 0.6, 0.015 * amp, { attack: 0.004 }); // bell shimmer
+    }
+    // 8 (21 Hits): open hat on the off-beats + a snare roll filling the last half bar of the loop
+    if (stage >= 8) {
+      if (!onBeat) hiss(t, 0.07 * amp, 0.18, 6000);
+      if (lastBar && inBar >= 4) {
+        hiss(t, 0.16 * amp, 0.08, 1500);
+        hiss(t + eighth / 2, 0.12 * amp, 0.06, 1500);
+      }
+    }
+    // 9 (24 Hits): full band: sub bass under the kick, the lead doubled an octave down
+    if (stage >= 9) {
+      if (onBeat) osc('sine', bar.root / 2, t, beatLen * 0.9, 0.16 * amp, { attack: 0.01 });
+      osc('sawtooth', bar.tones[ARP[inBar]], t, eighth * 0.7, 0.03 * amp, { lp: 1800, detune: 7 });
+    }
   }
 
   return {
@@ -113,7 +136,11 @@ export function createMusic(ctx, out, cfg = GROOVE) {
       return origin;
     },
     get origin() { return origin; },
-    setTier(t) { tier = t; },
+    /** Hits streak count (groove.hits): a new layer every 3 Hits, louder as it climbs. */
+    setHits(h) {
+      stage = h <= 0 ? 0 : Math.min(9, 1 + Math.floor(h / 3));
+      amp = h <= 0 ? 0 : Math.min(1, 0.25 + 0.75 * (h - 1) / 23);
+    },
     /** Per frame. paused: fade out and stop scheduling; the beat grid keeps its place. */
     update(paused) {
       if (origin === null) return;

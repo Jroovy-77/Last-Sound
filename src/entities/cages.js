@@ -4,7 +4,7 @@ import { spreadSpots } from '../world/spots.js';
 import { resolveCircleVsBoxes, pointBlocked } from '../world/level.js';
 import { backGlow } from '../ui/hazeArt.js';
 import { DUST } from '../fx/specialVfx.js';
-import { FX_LAYER } from '../fx/outline.js';
+import { createArenaAura } from '../fx/arenaAura.js';
 
 // Three pages of music locked in treasure chests across the map. Coming close shuts a ring around the kid:
 // kill everyone inside -> the dust chains fall -> break the chest (the ring opens) -> the page floats
@@ -23,10 +23,8 @@ const lidGeo = new THREE.CylinderGeometry(0.525, 0.525, 1.5, 16, 1, false, 0, Ma
 const strapGeo = new THREE.BoxGeometry(0.14, 0.8, 1.1);
 const lidStrapGeo = new THREE.CylinderGeometry(0.555, 0.555, 0.14, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
 const lockGeo = new THREE.BoxGeometry(0.26, 0.3, 0.1);
-const edgeGeo = new THREE.RingGeometry(0.975, 1, 96).rotateX(-Math.PI / 2);
 const chainGeo = new THREE.TorusGeometry(1.1, 0.06, 6, 24);
 const sheetGeo = new THREE.PlaneGeometry(0.72, 0.95);
-const wallGeo = new THREE.CylinderGeometry(1, 1, 1.1, 64, 1, true).translate(0, 0.55, 0);
 const wood = new THREE.MeshStandardMaterial({ color: 0x7a4f2a, roughness: 0.85 });
 const brass = new THREE.MeshStandardMaterial({ color: 0xc99a45, roughness: 0.5, metalness: 0.4, emissive: 0x3a2a10 });
 const chainMat = new THREE.MeshStandardMaterial({ color: DUST, roughness: 1 });
@@ -95,20 +93,12 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     root.position.set(spot.x, 0, spot.z);
     sheet.position.set(spot.x, 0.6, spot.z); // outside the chest group: it stays when the chest is gone
     scene.add(root, sheet);
-    const wall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({
-      color: LAMP, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide,
-    }));
-    wall.layers.set(FX_LAYER);
-    const edge = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0xffd58a, transparent: true, opacity: 0.85, depthWrite: false }));
-    edge.position.y = 0.12;
-    edge.layers.set(FX_LAYER);
-    wall.add(edge);
-    wall.position.set(spot.x, 0, spot.z);
-    wall.scale.set(CAGES.arena, 1, CAGES.arena);
-    wall.visible = false;
-    scene.add(wall);
+    const aura = createArenaAura(CAGES.arena);
+    aura.root.position.set(spot.x, 0, spot.z);
+    aura.root.visible = false;
+    scene.add(aura.root);
     return {
-      x: spot.x, z: spot.z, root, chains, sheet, wall, inside: false, rising: 0, guards: null, target: null,
+      x: spot.x, z: spot.z, root, chains, sheet, aura, spark: 0, inside: false, rising: 0, guards: null, target: null,
       state: 'locked', // locked -> open (chains gone, breakable) -> broken
       reinforce: CAGES.reinforce.every, extra: 0, note: i, noteTime: i * 0.3, glow: 0,
     };
@@ -188,7 +178,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     if (!c || !list.includes(c) || c.state === 'broken') return;
     c.state = 'broken';
     c.inside = false;
-    c.wall.visible = false;
+    c.aura.root.visible = false;
     scene.remove(c.root); // the chest bursts apart
     c.sheet.visible = true;
     c.rising = PAGE_RISE;
@@ -217,15 +207,22 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
         const d = Math.hypot(player.position.x - c.x, player.position.z - c.z);
         if (c.state !== 'broken') {
           if (!c.guards && d < 30) post(c);
-          if (!freeSpots && !c.inside && d < CAGES.trigger) {
+          // one ring at a time: overlapping rings could hold the kid away from both chests
+          if (!freeSpots && !c.inside && d < CAGES.trigger && !list.some((o) => o.inside)) {
             c.inside = true;
-            c.wall.visible = true;
+            c.aura.show();
             fx.ring(c, CAGES.arena, { color: LAMP, r0: 1, life: 0.6, opacity: 0.7 });
           }
           if (c.inside) {
             keepIn(c, player.position, PLAYER.radius);
             for (const g of c.guards) if (g.e.alive && g.e.home === g.home) keepIn(c, g.e.position, g.e.radius);
-            c.wall.material.opacity = 0.28 + Math.sin(performance.now() / 400) * 0.06;
+            c.aura.update(dt);
+            if ((c.spark -= dt) <= 0) { // embers lifting off the rim
+              c.spark = 0.06;
+              const a = Math.random() * Math.PI * 2;
+              const rim = { x: c.x + Math.cos(a) * CAGES.arena, z: c.z + Math.sin(a) * CAGES.arena };
+              fx.motes(rim, { n: 3, color: LAMP, radius: 0.5, y: 0.3, rise: 1.4 });
+            }
           }
           // faint music through the fog: the only way to find them
           if (d < CAGES.hearRange && (c.noteTime -= dt) <= 0) {
@@ -257,9 +254,8 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     },
     dispose() {
       for (const c of list) {
-        scene.remove(c.root, c.sheet, c.wall);
-        c.wall.material.dispose();
-        c.wall.children[0].material.dispose();
+        scene.remove(c.root, c.sheet, c.aura.root);
+        c.aura.dispose();
         if (c.target) enemies.remove(c.target);
       }
       list.length = 0;
