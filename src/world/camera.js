@@ -32,8 +32,9 @@ export function createIsoCamera(aspect) {
     camera.lookAt(focus);
   }
 
-  function follow(target, dt, wantZoom = 1) {
-    const t = 1 - Math.exp(-CAMERA.followLerp * dt);
+  // lerp: follow rate (cinematics pass their own, e.g. a slow pan)
+  function follow(target, dt, wantZoom = 1, lerp = CAMERA.followLerp) {
+    const t = 1 - Math.exp(-lerp * dt);
     focus.lerp(target, t);
     zoom += (wantZoom - zoom) * t * 0.5;
     camera.position.copy(focus).addScaledVector(offset, zoom);

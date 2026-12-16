@@ -3,6 +3,7 @@ import { BOSS, CHORD_KEYS, INSTRUMENT_INFO, PLAYER } from '../config.js';
 import { instantiate } from './models.js';
 import { createSkillRunner, SKILL_NAMES, hitsCircle, hitsBand, stepToward, applyPull } from './bossSkills.js';
 import { createBossTell } from '../fx/bossTell.js';
+import { createBossIntro } from './bossIntro.js';
 
 // Boss fight: ผู้กลืนเสียง (design-doc "บอส"). Created by main.js when the theater zone loads.
 //   Phase 1: walks slowly at the kid, Golden Mic Slam / Sound Wave (bossSkills.js) + Leakers. Break heart 1.
@@ -23,13 +24,15 @@ const HEART_OFF = { y: 2.6, fwd: 2.2 }; // belly heart: up and in front of the b
 export function createBoss({ scene, root, events, vfx, enemies, player, combat, spot }) {
   const offs = [];
   const group = new THREE.Group();
-  // Fight starts on the arena floor (tells only sit right on the floor).
-  // TODO(Task 5): the jump-down intro from the stage replaces this placement.
+  // Starts on the stage; the intro (bossIntro.js) jumps it down onto the arena floor, where the
+  // fight happens (tells only sit right on the floor).
   const a = spot.arena;
-  group.position.set(
-    Math.min(a.maxX, Math.max(a.minX, spot.x)), 0,
-    Math.min(a.maxZ, Math.max(a.minZ, BOSS.intro?.landZ ?? -6)),
-  );
+  const stage = { x: spot.x, y: spot.y ?? 0, z: spot.z };
+  const land = {
+    x: Math.min(a.maxX, Math.max(a.minX, spot.x)),
+    z: Math.min(a.maxZ, Math.max(a.minZ, BOSS.intro.landZ)),
+  };
+  group.position.set(stage.x, stage.y, stage.z);
   scene.add(group);
   const runner = createSkillRunner();
   const tell = createBossTell(scene);
@@ -207,6 +210,34 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     play('hurt', 0.5);
   }));
 
+  // Intro: no phase, skills, summons or heart until it is over.
+  let intro = createBossIntro({ stage, land, onLand: landed });
+  heartGroup.visible = false;
+  hud.hidden = true;
+  const camAim = new THREE.Vector3();
+
+  function landed() {
+    vfx.bossLand(land, 4);
+    events.emit('kick', {});
+    events.emit('bossHit', { id: 'land', at: land }); // slam thud
+    play('point', 1.2);
+    banner('The Sound Swallower');
+  }
+
+  function introUpdate(dt, input) {
+    const done = intro.update(dt, input);
+    const { boss: b, squash } = intro.pose;
+    group.position.set(b.x, b.y, b.z);
+    group.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+    const kid = player.position;
+    group.rotation.y = Math.atan2(kid.x - b.x, kid.z - b.z);
+    if (!done) return;
+    intro = null;
+    group.scale.setScalar(1);
+    hud.hidden = false;
+    startPhase(0);
+  }
+
   function update(dt, input) {
     anim?.mixer.update(dt);
     busy = Math.max(0, busy - dt);
@@ -214,6 +245,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     if (bannerT > 0 && (bannerT -= dt) <= 0) bannerEl.style.opacity = 0;
     hurtCd = Math.max(0, hurtCd - dt);
 
+    if (intro) { introUpdate(dt, input); return; }
     if (phase === 2) { qteInput(input); return; }
     if (phase === 3) return;
 
@@ -299,16 +331,27 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     }
   }
 
-  startPhase(0);
-
   return {
     update,
     heart,
     get phase() { return phase; },
     /** Live boss position (it walks); main.js frames the camera on it. */
     get position() { return group.position; },
-    /** Phase 3: the kid is inside the belly; main.js stops the rest of the sim. */
-    get swallowedKid() { return phase === 2; },
+    /** Intro or inside the belly: main.js stops the rest of the sim and only runs the boss. */
+    get cinematic() { return !!intro || phase === 2; },
+    /** Camera override while a cinematic aims it, else null (main.js frames kid + boss). */
+    get camera() {
+      if (!intro) return null;
+      const k = intro.pose.cam; // 0 = fight framing, 1 = on the boss
+      const kid = player.position;
+      const b = group.position;
+      camAim.set(
+        (kid.x + b.x) * 0.5 + (b.x - kid.x) * 0.5 * k,
+        1.5 * k,
+        (kid.z + b.z) * 0.5 + (b.z - kid.z) * 0.5 * k,
+      );
+      return { target: camAim, zoom: BOSS.zoom - 0.15 * k, lerp: 10 };
+    },
     dispose() {
       offs.forEach((off) => off());
       runner.reset();

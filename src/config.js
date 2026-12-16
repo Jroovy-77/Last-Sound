@@ -412,6 +412,10 @@ export const BOSS = {
     suction: { tell: 1.0, pull: 2, pullSpeed: 2, radius: 3.5 }, // Mic Suction, phase 2 only
   },
   walk: { speed: 0.9, minDist: 3 }, // slow walk toward the kid, stops this close
+  zoom: 1.6, // camera distance multiplier in the boss room (the 7 m boss and the arena fit)
+  // Intro (entities/bossIntro.js), s per step (4.0 total): camera pans to the boss on the stage,
+  // it crouches, jumps (peak jumpPeak m over the stage) and lands at (spot.x, landZ), then pans back.
+  intro: { panTo: 1.0, crouch: 0.4, jump: 0.8, hold: 1.0, panBack: 0.8, jumpPeak: 4, landZ: -6 },
   // Minions per phase: count at once every `every` s, at most `max` alive (no Stalkers in here).
   summon: [
     [{ kind: 'leaker', count: 3, every: 12, max: 6 }],

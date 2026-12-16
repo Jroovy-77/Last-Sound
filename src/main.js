@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS, CAGES } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS, CAGES, BOSS } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -77,7 +77,7 @@ let cages = null;
 let exitOpen = false;
 const questText = (n) => `กำจัด ${miniboss?.kind === 'rammer' ? 'Rammer' : 'Muffler'} ${MINIBOSS.name} ${n}/1`;
 const camTarget = new THREE.Vector3();
-const BOSS_ZOOM = 1.6; // boss room: camera 1.5x farther so the 7 m boss and the arena fit
+const BOSS_ZOOM = BOSS.zoom; // boss room: camera farther so the 7 m boss and the arena fit
 
 // Banner subtitle per zone: the tutorial room, the 3 stages, then the boss.
 const zoneSubtitle = (id) => {
@@ -129,7 +129,7 @@ function loadZone(id) {
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
   player.state.calm = !ZONES[id].timed && !level.boss; // practice room: timid walk; boss room: normal walk
   iso.snapTo(cameraTarget(), level.boss ? BOSS_ZOOM : 1);
-  hud.showBanner(ZONES[id].name, zoneSubtitle(id));
+  if (!level.boss) hud.showBanner(ZONES[id].name, zoneSubtitle(id)); // boss room: the intro names the boss
 }
 
 // Screen-edge darkening (CSS, no GPU cost). Under the HUD: #ui children added later sit on top.
@@ -331,7 +331,7 @@ function cameraTarget() {
 
 function step(dt) {
   if (levelUp.isOpen) { input.endStep(); return; } // upgrade cards: the world waits
-  if (boss?.swallowedKid) { // phase 3: inside the belly, only the arrow prompts run
+  if (boss?.cinematic) { // boss intro / sucked in / inside the belly: only the boss runs
     boss.update(dt, input);
     input.endStep();
     return;
@@ -377,7 +377,8 @@ function frame(now) {
     vfx.shield.update(frameDt, player.position, player.state.shield);
     spirits.update(frameDt);
   }
-  iso.follow(cameraTarget(), frameDt, level.boss ? BOSS_ZOOM : 1);
+  const cam = boss?.camera; // boss cinematics aim the camera themselves
+  iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp);
   if (shake > 0 && !paused && !settings.shake) shake = 0;
   if (shake > 0 && !paused) {
     // small, fast camera kick on combo release (decays to 0; no lasting offset)
