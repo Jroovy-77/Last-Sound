@@ -22,8 +22,11 @@ export function createBossUi(root) {
     <div class="boss-hearts">${'<span>♥</span>'.repeat(3)}</div><div class="boss-hp"><i></i></div>
     <div class="boss-skill"></div></div>
     <div id="boss-phase"><div class="sub"></div><div class="title"></div><div class="rule"></div></div>
-    <div id="boss-qte" hidden><div class="qte-dark"></div><div class="qte-key"></div>
-    <div class="qte-hint">Press the arrows</div><div class="qte-cracks"></div></div>
+    <div id="boss-suck" hidden></div>
+    <div id="boss-qte" hidden><div class="qte-dark"></div><div class="qte-fissures"></div>
+    <div class="qte-stage"><div class="qte-fog"></div><div class="qte-glow"></div><div class="qte-key"></div>
+    <div class="qte-next"><span></span><span></span></div><div class="qte-sparks"></div></div>
+    <div class="qte-hint">Press the arrows</div></div>
     <div id="boss-win" hidden><h1>The world can hear again</h1><p>The end · Thanks for playing</p></div>`);
   const $ = (s) => root.querySelector(s);
   const hud = $('#boss-hud');
@@ -32,11 +35,16 @@ export function createBossUi(root) {
   const skillEl = hud.querySelector('.boss-skill');
   const phaseEl = $('#boss-phase');
   const qteEl = $('#boss-qte');
+  const qteStage = qteEl.querySelector('.qte-stage');
   const qteKey = qteEl.querySelector('.qte-key');
+  const qteGlow = qteEl.querySelector('.qte-glow');
+  const qteNext = [...qteEl.querySelectorAll('.qte-next span')];
   const qteDark = qteEl.querySelector('.qte-dark');
-  const qteCracks = qteEl.querySelector('.qte-cracks');
+  const qteFissures = qteEl.querySelector('.qte-fissures');
+  const qteSparks = qteEl.querySelector('.qte-sparks');
+  const suckEl = $('#boss-suck');
   const winEl = $('#boss-win');
-  const els = [hud, phaseEl, qteEl, winEl];
+  const els = [hud, phaseEl, suckEl, qteEl, winEl];
 
   root.style.setProperty('--boss-smudge', smudge());
   root.style.setProperty('--boss-fog', fogBank());
@@ -47,20 +55,52 @@ export function createBossUi(root) {
   let phaseTimer = 0;
   let qteDarkness = 0;
   const stealTimers = [];
+  const fxTimers = [];
 
+  // Belly QTE in light and fog: the current arrow glows in its instrument's colour on a back glow
+  // and a bank of fog; the next two wait small and dim; every hit opens a fissure of light.
   const qte = {
     show(chords, i, colorHex) {
+      suckEl.hidden = true;
       qteEl.hidden = false;
+      const rgb = hazeRgb(colorHex, 0.8);
       qteKey.textContent = ARROW[chords[i]];
-      qteKey.style.setProperty('--c', hex(colorHex));
+      qteStage.style.setProperty('--c', hex(colorHex));
+      qteStage.style.setProperty('--c-rgb', rgb);
+      qteGlow.style.backgroundImage = backGlow(rgb);
+      qteNext.forEach((el, n) => { el.textContent = ARROW[chords[i + 1 + n]] ?? ''; });
       replay(qteKey, 'pop');
-      qteCracks.innerHTML = '<span></span>'.repeat(i);
+      while (qteFissures.children.length < i) addFissure(qteFissures.children.length);
       qteDark.style.opacity = String(Math.min(0.97, 0.75 + qteDarkness));
     },
-    hit() { qteDarkness = Math.max(0, qteDarkness - 0.05); },
-    miss() { qteDarkness = Math.min(0.22, qteDarkness + 0.06); },
-    hide() { qteEl.hidden = true; },
+    hit() {
+      qteDarkness = Math.max(0, qteDarkness - 0.05);
+      for (let n = 0; n < 7; n++) { // sparks drift up off the arrow
+        const sp = document.createElement('i');
+        sp.style.setProperty('--dx', `${(Math.random() - 0.5) * 9}em`);
+        sp.style.setProperty('--dy', `${-3 - Math.random() * 4}em`);
+        sp.style.animationDelay = `${n * 0.02}s`;
+        qteSparks.append(sp);
+        fxTimers.push(setTimeout(() => sp.remove(), 800));
+      }
+    },
+    miss() {
+      qteDarkness = Math.min(0.22, qteDarkness + 0.06);
+      replay(qteStage, 'miss');
+    },
+    hide() { qteEl.hidden = true; suckEl.hidden = true; },
   };
+
+  /** One slanted crack of light in the belly wall, placed by a seed so the same hit looks the same. */
+  function addFissure(i) {
+    const r = (k) => { const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const f = document.createElement('i');
+    f.style.left = `${8 + r(1) * 78}%`;
+    f.style.top = `${10 + r(2) * 72}%`;
+    f.style.width = `${10 + r(3) * 16}em`;
+    f.style.setProperty('--rot', `${-60 + r(4) * 120}deg`);
+    qteFissures.append(f);
+  }
 
   return {
     showHud() { hud.hidden = false; },
@@ -102,8 +142,18 @@ export function createBossUi(root) {
       stealTimers.splice(0).forEach(clearTimeout);
       for (const el of root.querySelectorAll('#hud-instruments .inst')) el.classList.remove('stealing', 'stolen');
     },
+    /** Sucked in: a soft circle of view closes to black over `seconds`. */
+    suckIn(seconds) {
+      suckEl.style.setProperty('--suck-t', `${seconds}s`);
+      suckEl.classList.remove('closing');
+      suckEl.hidden = false;
+      void suckEl.offsetWidth;
+      suckEl.classList.add('closing');
+      return new Promise((done) => fxTimers.push(setTimeout(done, seconds * 1000)));
+    },
     qte,
     dispose() {
+      fxTimers.splice(0).forEach(clearTimeout);
       clearTimeout(skillTimer);
       clearTimeout(phaseTimer);
       this.unsteal();

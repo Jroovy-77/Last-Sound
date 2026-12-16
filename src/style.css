@@ -816,17 +816,60 @@ body {
 }
 #boss-qte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #boss-qte[hidden] { display: none; }
-.qte-dark { position: absolute; inset: 0; background: radial-gradient(circle at center, #1a0a12 0%, #000 70%); opacity: 0.8; transition: opacity 0.3s; }
-.qte-key {
-  position: relative; width: 120px; height: 120px; border-radius: 22px; border: 3px solid var(--c, #fff);
-  display: flex; align-items: center; justify-content: center; font-size: 72px; color: #fff;
-  box-shadow: 0 0 30px var(--c, #fff); background: #000a;
+/* sucked in: a soft iris of view closes to black (registered property so it can transition) */
+@property --suck-r { syntax: '<percentage>'; inherits: false; initial-value: 120%; }
+#boss-suck {
+  position: absolute;
+  inset: 0;
+  --suck-r: 120%;
+  background: radial-gradient(circle at 50% 42%, transparent calc(var(--suck-r) - 14%), rgba(4, 3, 3, 0.85) calc(var(--suck-r) - 4%), #030202 var(--suck-r));
+  pointer-events: none;
 }
-.qte-key.pop { animation: qte-pop 0.25s ease-out; }
-@keyframes qte-pop { from { transform: scale(1.35); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
-.qte-hint { position: relative; margin-top: 18px; color: #bbb; font-size: 15px; }
-.qte-cracks { position: relative; margin-top: 12px; display: flex; gap: 8px; }
-.qte-cracks span { width: 22px; height: 4px; background: #ffe7a8; box-shadow: 0 0 10px #ffd76a; border-radius: 2px; }
+#boss-suck[hidden] { display: none; }
+#boss-suck.closing { --suck-r: 0%; transition: --suck-r var(--suck-t, 0.6s) cubic-bezier(0.55, 0, 0.9, 0.5); }
+/* belly QTE: no boxes, the arrow is light in fog; cracks of light open in the dark with each hit */
+.qte-dark { position: absolute; inset: 0; background: radial-gradient(circle at center, #1a0d0e 0%, #030202 72%); opacity: 0.8; transition: opacity 0.3s; }
+.qte-fissures { position: absolute; inset: 0; pointer-events: none; }
+.qte-fissures i {
+  position: absolute;
+  height: 0.22em;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(255, 231, 180, 0.9) 35%, #fff6dc 50%, rgba(255, 231, 180, 0.9) 65%, transparent);
+  box-shadow: 0 0 0.8em rgba(255, 214, 140, 0.55);
+  transform: rotate(var(--rot)) scaleX(1);
+  transform-origin: center;
+  animation: qte-fissure 0.5s ease-out;
+}
+@keyframes qte-fissure { from { transform: rotate(var(--rot)) scaleX(0); opacity: 0; } }
+.qte-stage { position: relative; width: 26em; height: 16em; display: flex; align-items: center; justify-content: center; }
+.qte-fog { position: absolute; inset: 18% -10%; background: var(--boss-fog) center / 100% 100% no-repeat; opacity: 0.9; }
+.qte-glow { position: absolute; inset: -10% 22%; background: center / 100% 100% no-repeat; animation: qte-breathe 2.6s ease-in-out infinite; }
+@keyframes qte-breathe { 50% { opacity: 0.7; transform: scale(0.94); } }
+.qte-key {
+  position: relative;
+  font: 600 6em/1 var(--serif);
+  color: #fff8ea;
+  text-shadow: 0 0 0.12em var(--c, #fff), 0 0 0.4em rgba(var(--c-rgb, 255,255,255), 0.9), 0 0 0.9em rgba(var(--c-rgb, 255,255,255), 0.6);
+}
+.qte-key.pop { animation: qte-pop 0.3s ease-out; }
+@keyframes qte-pop { from { transform: scale(1.4); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+.qte-next { position: absolute; left: 70%; display: flex; gap: 0.9em; font: 600 2em/1 var(--serif); color: var(--fog); }
+.qte-next span { opacity: 0.45; }
+.qte-next span + span { opacity: 0.22; font-size: 0.8em; }
+.qte-sparks { position: absolute; left: 50%; top: 50%; }
+.qte-sparks i {
+  position: absolute;
+  width: 0.35em;
+  height: 0.35em;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8ea, rgba(var(--c-rgb, 255,255,255), 0.8) 45%, transparent 70%);
+  animation: qte-spark 0.7s ease-out forwards;
+}
+@keyframes qte-spark { from { transform: none; opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; } }
+.qte-stage.miss { animation: qte-miss 0.25s; }
+@keyframes qte-miss { 25% { transform: translateX(-0.4em); } 50% { transform: translateX(0.35em); } 75% { transform: translateX(-0.2em); } }
+.qte-hint { position: relative; margin-top: 0.6em; padding: 0.2em 3em; font-style: italic; letter-spacing: 0.14em; color: var(--fog); background: var(--boss-smudge) center / 100% 100% no-repeat; }
+@media (prefers-reduced-motion: reduce) { .qte-glow, .qte-stage.miss { animation: none; } }
 #boss-win {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: radial-gradient(circle, #fffdf6 0%, #f4ead0cc 45%, #0000 80%); color: #2a2018; text-align: center;

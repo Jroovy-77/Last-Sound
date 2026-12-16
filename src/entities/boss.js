@@ -83,6 +83,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   let summonTimers = [];
   let swallowed = null; // instrument taken in phase 2
   let qte = null; // { i }
+  let suck = null; // { t, from, rotY, gust, closed } while the kid is pulled into the mouth
   let hurtCd = 0;
   let busy = 0; // s a one-shot clip is playing
 
@@ -131,10 +132,47 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     runner.reset();
     tell.clear();
     for (const e of enemies.list) if (e.alive && !e.static) { e.alive = false; e.mesh.visible = false; }
-    play('swallow', 3);
-    qte = { i: 0 };
+    play('swallow', BOSS.suck.time + 1);
     ui.hideHud();
-    player.object.visible = false;
+    const o = player.object;
+    suck = { t: 0, from: o.position.clone(), rotY: o.rotation.y, gust: 0, closed: false };
+  }
+
+  /** Mouth of the boss (world): the kid is pulled in here. */
+  function mouthPos(out) {
+    const ry = group.rotation.y;
+    return out.set(group.position.x + Math.sin(ry) * 0.8, BOSS.suck.mouthY, group.position.z + Math.cos(ry) * 0.8);
+  }
+
+  // Sucked in: the kid slides into the mouth, speeding up, shrinking and spinning; gusts of air
+  // stream at the boss; near the end the screen irises shut, then the belly QTE starts.
+  function suckUpdate(dt) {
+    const S = BOSS.suck;
+    suck.t += dt;
+    const k = Math.min(1, suck.t / S.time);
+    const e = k * k * k; // accelerates into the mouth
+    const o = player.object;
+    mouthPos(mouthAim);
+    o.position.lerpVectors(suck.from, mouthAim, e);
+    o.scale.setScalar(1 - 0.8 * e);
+    o.rotation.y += dt * (4 + 14 * e);
+    if ((suck.gust -= dt) <= 0) {
+      suck.gust = 0.2;
+      const p = o.position;
+      const a = Math.random() * Math.PI * 2;
+      vfx.stealBeam({ x: p.x + Math.cos(a) * 1.5, y: p.y + 0.6, z: p.z + Math.sin(a) * 1.5 }, mouthAim, 0xe6dfd0, 0.4);
+    }
+    if (!suck.closed && S.time - suck.t <= S.close) {
+      suck.closed = true;
+      ui.suckIn(S.close);
+    }
+    if (k < 1) return;
+    o.visible = false;
+    o.scale.setScalar(1);
+    o.position.copy(suck.from);
+    o.rotation.y = suck.rotY;
+    suck = null;
+    qte = { i: 0 };
     events.emit('bossQte', {});
     showQte();
   }
@@ -191,6 +229,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   let intro = createBossIntro({ stage, land, onLand: landed });
   heartGroup.visible = false;
   const camAim = new THREE.Vector3();
+  const mouthAim = new THREE.Vector3();
 
   function landed() {
     vfx.bossLand(land, 4);
@@ -221,6 +260,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     hurtCd = Math.max(0, hurtCd - dt);
 
     if (intro) { introUpdate(dt, input); return; }
+    if (suck) { suckUpdate(dt); return; }
     if (phase === 2) { qteInput(input); return; }
     if (phase === 3) return;
 
@@ -315,6 +355,12 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     get cinematic() { return !!intro || phase === 2; },
     /** Camera override while a cinematic aims it, else null (main.js frames kid + boss). */
     get camera() {
+      if (suck) { // aim at the mouth and zoom in as the kid is pulled up
+        const k = Math.min(1, suck.t / BOSS.suck.time);
+        mouthPos(camAim);
+        camAim.y *= 0.6;
+        return { target: camAim, zoom: BOSS.zoom + (BOSS.suck.zoomTo - BOSS.zoom) * k, lerp: 6 };
+      }
       if (!intro) return null;
       const k = intro.pose.cam; // 0 = fight framing, 1 = on the boss
       const kid = player.position;
@@ -335,6 +381,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
       const i = enemies.list.indexOf(heart);
       if (i >= 0) enemies.list.splice(i, 1);
       ui.dispose();
+      if (suck) { player.object.scale.setScalar(1); player.object.position.copy(suck.from); suck = null; }
       player.object.visible = true;
       if (swallowed && !combat.instruments.owned.includes(swallowed)) combat.instruments.owned.push(swallowed);
     },

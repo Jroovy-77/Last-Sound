@@ -421,6 +421,8 @@ export const BOSS = {
     [{ kind: 'leaker', count: 3, every: 12, max: 6 }],
     [{ kind: 'leaker', count: 3, every: 10, max: 6 }, { kind: 'woofer', count: 2, every: 15, max: 4 }],
   ],
+  // Phase 2 -> 3: the kid is sucked into the mouth over `time` s; the last `close` s the screen irises shut.
+  suck: { time: 1.5, close: 0.6, mouthY: 5, zoomTo: 0.9 },
   // Phase 3 inside the belly: press these in order (wrong = that one comes back, darkness closes in).
   qte: ['C', 'Am', 'G', 'Am', 'C', 'F', 'G', 'C'], // ends on the F -> G -> C cadence
 };
