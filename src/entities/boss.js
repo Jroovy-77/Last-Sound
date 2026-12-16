@@ -4,6 +4,7 @@ import { instantiate } from './models.js';
 import { createSkillRunner, SKILL_NAMES, hitsCircle, hitsBand, stepToward, applyPull } from './bossSkills.js';
 import { createBossTell } from '../fx/bossTell.js';
 import { createBossIntro } from './bossIntro.js';
+import { createBossUi } from '../ui/bossUi.js';
 
 // Boss fight: ผู้กลืนเสียง (design-doc "บอส"). Created by main.js when the theater zone loads.
 //   Phase 1: walks slowly at the kid, Golden Mic Slam / Sound Wave (bossSkills.js) + Leakers. Break heart 1.
@@ -14,10 +15,8 @@ import { createBossIntro } from './bossIntro.js';
 // Skill tells are red ground decals (fx/bossTell.js), the only red warnings in the game;
 // minion VFX stay plain white air (vfx.airTell / airWave), like every other monster.
 
-const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const KEY_OF = Object.fromEntries(Object.entries(CHORD_KEYS).map(([code, chord]) => [chord, code]));
 const QTE_INST = ['guitar', 'drum', 'flute'];
-const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 const TELL_CLIP = { slam: 'slam', wave: 'point', suction: 'swallow' };
 const HEART_OFF = { y: 2.6, fwd: 2.2 }; // belly heart: up and in front of the body
 
@@ -51,6 +50,11 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   const heartGroup = new THREE.Group();
   heartGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), heartMat));
   scene.add(heartGroup);
+  /** Golden mic in the boss's hand (world), where stolen sound flows. */
+  function micPos() {
+    const ry = group.rotation.y;
+    return { x: group.position.x + Math.sin(ry) * 1.4, y: 3.6, z: group.position.z + Math.cos(ry) * 1.4 };
+  }
   function placeHeart() {
     const ry = group.rotation.y;
     heartGroup.position.set(
@@ -66,22 +70,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     alive: false, hp: 1, maxHp: 1,
   });
 
-  // ---- HUD: boss name, 3 hearts, current heart's hp; belly QTE; win screen ----
-  root.insertAdjacentHTML('beforeend', `<div id="boss-hud"><div class="boss-name">The Sound Swallower</div>
-    <div class="boss-hearts">${'<span>♥</span>'.repeat(3)}</div><div class="boss-hp"><i></i></div></div>
-    <div id="boss-qte" hidden><div class="qte-dark"></div><div class="qte-key"></div>
-    <div class="qte-hint">Press the arrows</div><div class="qte-cracks"></div></div>
-    <div id="boss-win" hidden><h1>The world can hear again</h1><p>The end · Thanks for playing</p></div>
-    <div class="boss-banner"></div>`);
-  const hud = root.querySelector('#boss-hud');
-  const heartEls = [...hud.querySelectorAll('.boss-hearts span')];
-  const hpFill = hud.querySelector('.boss-hp i');
-  const qteEl = root.querySelector('#boss-qte');
-  const qteKey = qteEl.querySelector('.qte-key');
-  const qteDark = qteEl.querySelector('.qte-dark');
-  const qteCracks = qteEl.querySelector('.qte-cracks');
-  const winEl = root.querySelector('#boss-win');
-  const bannerEl = root.querySelector('.boss-banner');
+  // ---- HUD, skill names, phase banners, stolen instrument, belly QTE (ui/bossUi.js) ----
+  const ui = createBossUi(root);
 
   const usage = { guitar: 0, drum: 0, flute: 0 };
   offs.push(events.on('attack', ({ instrument }) => { usage[instrument] = (usage[instrument] ?? 0) + 1; }));
@@ -92,25 +82,14 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   let waveHit = false; // the current Sound Wave already hit (or was blocked by) the kid
   let summonTimers = [];
   let swallowed = null; // instrument taken in phase 2
-  let qte = null; // { i, dark }
+  let qte = null; // { i }
   let hurtCd = 0;
   let busy = 0; // s a one-shot clip is playing
-  let bannerT = 0;
-  let bannerMajor = false; // story banners (swallowed instrument) are not covered by skill names
 
   function play(key, seconds) {
     if (!anim?.has(key)) return;
     anim.play(key, { once: true, restart: true, fade: 0.1, timeScale: anim.clipDuration(key) / seconds });
     busy = seconds;
-  }
-
-  // TODO(Task 6): skill names move to ui/bossUi.js.
-  function banner(text, minor = false) {
-    if (minor && bannerMajor && bannerT > 0) return;
-    bannerMajor = !minor;
-    bannerEl.textContent = text;
-    bannerEl.style.opacity = 1;
-    bannerT = 2.5;
   }
 
   function startPhase(p) {
@@ -125,10 +104,12 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     runner.reset();
     tell.clear();
     summonTimers = BOSS.summon[p].map((s) => ({ ...s, t: 2 }));
-    heartEls.forEach((el, i) => el.classList.toggle('gone', i < p));
+    ui.setHearts(p);
   }
 
+  // Phase II: the banner always shows; with 2+ instruments the most-used one is swallowed.
   function swallowInstrument() {
+    ui.phaseBanner('Phase II', 'It wants your sound');
     const owned = combat.instruments.owned;
     if (owned.length < 2) return;
     const most = [...owned].sort((a, b) => usage[b] - usage[a])[0];
@@ -138,7 +119,9 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     events.emit('switch', { instrument: combat.instruments.current });
     events.emit('bossSwallow', { instrument: most });
     play('swallow', 3);
-    banner(`The Sound Swallower swallowed your ${INSTRUMENT_INFO[most].name}!`);
+    ui.steal(most);
+    const kid = player.position;
+    vfx.stealBeam({ x: kid.x, y: 0.9, z: kid.z }, micPos(), INSTRUMENT_INFO[most].color);
   }
 
   function startQte() {
@@ -149,22 +132,15 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     tell.clear();
     for (const e of enemies.list) if (e.alive && !e.static) { e.alive = false; e.mesh.visible = false; }
     play('swallow', 3);
-    qte = { i: 0, dark: 0 };
-    qteEl.hidden = false;
-    hud.hidden = true;
+    qte = { i: 0 };
+    ui.hideHud();
     player.object.visible = false;
     events.emit('bossQte', {});
     showQte();
   }
 
   function showQte() {
-    qteKey.textContent = ARROW[BOSS.qte[qte.i]];
-    qteKey.style.setProperty('--c', hex(INSTRUMENT_INFO[QTE_INST[qte.i % 3]].color));
-    qteKey.classList.remove('pop');
-    void qteKey.offsetWidth; // restart the pop animation
-    qteKey.classList.add('pop');
-    qteCracks.innerHTML = '<span></span>'.repeat(qte.i);
-    qteDark.style.opacity = String(Math.min(0.97, 0.75 + qte.dark));
+    ui.qte.show(BOSS.qte, qte.i, INSTRUMENT_INFO[QTE_INST[qte.i % 3]].color);
   }
 
   function qteInput(input) {
@@ -172,12 +148,12 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
       if (!input.wasPressed(code)) continue;
       if (chord === BOSS.qte[qte.i]) {
         events.emit('attack', { chord, instrument: QTE_INST[qte.i % 3], dir: null, kind: 'press' }); // sounds the chord
+        ui.qte.hit(qte.i);
         qte.i += 1;
-        qte.dark = Math.max(0, qte.dark - 0.05);
         if (qte.i >= BOSS.qte.length) { win(); return; }
       } else {
         events.emit('qteMiss', {});
-        qte.dark = Math.min(0.22, qte.dark + 0.06); // darkness squeezes in, no hearts lost
+        ui.qte.miss(); // darkness squeezes in, no hearts lost
       }
       showQte();
       return;
@@ -186,7 +162,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
 
   function win() {
     phase = 3;
-    qteEl.hidden = true;
+    ui.qte.hide();
+    ui.unsteal();
     player.object.visible = true;
     if (swallowed && !combat.instruments.owned.includes(swallowed)) combat.instruments.owned.push(swallowed);
     play('burst', 2);
@@ -213,7 +190,6 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   // Intro: no phase, skills, summons or heart until it is over.
   let intro = createBossIntro({ stage, land, onLand: landed });
   heartGroup.visible = false;
-  hud.hidden = true;
   const camAim = new THREE.Vector3();
 
   function landed() {
@@ -221,7 +197,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     events.emit('kick', {});
     events.emit('bossHit', { id: 'land', at: land }); // slam thud
     play('point', 1.2);
-    banner('The Sound Swallower');
+    ui.phaseBanner('The Sound Swallower', 'Final Act');
   }
 
   function introUpdate(dt, input) {
@@ -234,7 +210,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     if (!done) return;
     intro = null;
     group.scale.setScalar(1);
-    hud.hidden = false;
+    ui.showHud();
     startPhase(0);
   }
 
@@ -242,7 +218,6 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     anim?.mixer.update(dt);
     busy = Math.max(0, busy - dt);
     if (busy === 0 && phase < 3) anim?.play('idle', { fade: 0.3 });
-    if (bannerT > 0 && (bannerT -= dt) <= 0) bannerEl.style.opacity = 0;
     hurtCd = Math.max(0, hurtCd - dt);
 
     if (intro) { introUpdate(dt, input); return; }
@@ -260,8 +235,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     heartMat.opacity = heartOpen ? 0.95 : 0.35;
     heartMat.color.setHex(heart.flash > 0 ? 0xffffff : 0xff6a5a);
     heart.flash = Math.max(0, heart.flash - dt);
-    hpFill.style.transform = `scaleX(${Math.max(0, heart.hp / heart.maxHp).toFixed(3)})`;
-    hud.classList.toggle('open', heartOpen);
+    ui.setHp(heart.hp / heart.maxHp, heartOpen);
 
     // skills (red ground tells), then the slow walk while no skill is running
     const kid = player.position;
@@ -299,7 +273,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
         vfx.airTell('ring', { x, z }, null, { radius: 1 }, 0.8);
         enemies.spawn(s.kind, x, z);
       }
-      if (n > 0) banner('Summon', true);
+      if (n > 0) ui.skillName('Summon');
       if (n > 0 && busy === 0) play(s.kind === 'woofer' ? 'point' : 'summon', 1.5);
     }
   }
@@ -315,7 +289,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     if (ev.type === 'tell') {
       tell.circle(ev);
       play(TELL_CLIP[ev.id], ev.life + (ev.id === 'slam' ? 0.8 : 0.3));
-      banner(SKILL_NAMES[ev.id], true);
+      ui.skillName(SKILL_NAMES[ev.id]);
       events.emit('bossTell', { id: ev.id, life: ev.life, at: ev.at });
     } else if (ev.type === 'flash') {
       events.emit('bossFlash', { id: ev.id });
@@ -360,7 +334,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
       heart.alive = false;
       const i = enemies.list.indexOf(heart);
       if (i >= 0) enemies.list.splice(i, 1);
-      for (const el of [hud, qteEl, winEl, bannerEl]) el.remove();
+      ui.dispose();
       player.object.visible = true;
       if (swallowed && !combat.instruments.owned.includes(swallowed)) combat.instruments.owned.push(swallowed);
     },

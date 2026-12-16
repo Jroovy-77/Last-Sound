@@ -611,8 +611,7 @@ body {
 .scr-combos .k { color: var(--lamp); font-size: 0.7em; letter-spacing: 0.08em; }
 .scr-combos small { position: absolute; top: 0.2em; right: 0.4em; font-size: 0.6em; color: var(--fog); }
 .scr-combos .none { width: auto; border: 0; background: none; color: var(--fog); font-style: italic; }
-#screen.pause .scr-menu { flex-flow: row wrap; justify-content: center; }
-#screen.pause .scr-menu button { min-width: 0; padding-inline: 0.9em; }
+#screen.pause .scr-menu { flex-flow: column; align-items: center; } /* pause menu stays a vertical list */
 #screen.pause { overflow: auto; }
 
 /* songbook: its own page of skill cards */
@@ -699,31 +698,121 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { .ebar.in, .ebar.hit .ebar-track { animation: none; } }
 
-/* ---------- boss (entities/boss.js) ---------- */
+/* ---------- boss (ui/bossUi.js) ---------- */
+/* top-centre on a dark smudge of fog; the hearts are rust embers, the bar a thin streak of light */
 #boss-hud {
   position: absolute;
   left: 50%;
-  top: 14px;
+  top: calc(var(--pad) * 0.6 + env(safe-area-inset-top, 0px));
   transform: translateX(-50%);
-  text-align: center;
-  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 22em;
+  padding: 0.4em 3em 0.6em;
+  background: var(--boss-smudge) center / 100% 100% no-repeat;
 }
 #boss-hud[hidden] { display: none; }
-.boss-name {
-  font: 600 18px Georgia, 'Times New Roman', serif;
-  letter-spacing: 2px;
-  color: #ece6d6;
-  text-shadow: 0 1px 4px #000;
+.boss-name { font-size: 1.25em; letter-spacing: 0.14em; color: var(--smoke); }
+.boss-hearts { font-size: 1.05em; letter-spacing: 0.4em; text-indent: 0.4em; color: #c2553c; text-shadow: 0 0 0.5em rgba(168, 67, 47, 0.8); }
+.boss-hearts span.gone { color: var(--fog-deep); text-shadow: none; }
+.boss-hp {
+  width: 17em;
+  height: 0.28em;
+  margin-top: 0.25em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(var(--shade), 0.8), rgba(var(--shade), 0) 75%);
+  overflow: hidden;
 }
-.boss-hearts { font-size: 18px; letter-spacing: 6px; color: #ff6a5a; text-shadow: 0 0 8px #ff6a5a88; }
-.boss-hearts span.gone { color: #3a3a3e; text-shadow: none; }
-.boss-hp { margin: 4px auto 0; width: 300px; height: 6px; background: #0009; border-radius: 3px; overflow: hidden; }
-.boss-hp i { display: block; height: 100%; background: #ff6a5a; transform-origin: left; opacity: 0.45; }
+.boss-hp i {
+  display: block;
+  height: 100%;
+  border-radius: 50% 40% 60% 45%;
+  background: linear-gradient(90deg, rgba(168, 67, 47, 0.2), #c2553c 30%, #e08a5e);
+  transform-origin: left;
+  opacity: 0.45;
+  transition: opacity 0.3s;
+}
 #boss-hud.open .boss-hp i { opacity: 1; }
-.boss-banner {
-  position: absolute; left: 0; right: 0; top: 30%; text-align: center;
-  font-size: 28px; font-weight: 700; color: #f2efe8; text-shadow: 0 2px 12px #000c;
-  opacity: 0; transition: opacity 0.5s; pointer-events: none;
+/* skill name: a small line of smoke under the bar (the red ground tell is the real warning) */
+.boss-skill {
+  margin-top: 0.35em;
+  padding: 0.15em 2.4em;
+  font-size: 0.95em;
+  font-style: italic;
+  letter-spacing: 0.12em;
+  color: #e3b39a;
+  background: var(--boss-smudge) center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.boss-skill.show { animation: boss-skill 2s ease-out forwards; }
+@keyframes boss-skill {
+  0% { opacity: 0; transform: translateY(-0.3em); }
+  10% { opacity: 1; transform: none; }
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* phase banner: words rise out of a bank of fog lit from behind in rust */
+#boss-phase {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 36em;
+  margin-left: -18em;
+  padding: 1.6em 0 1.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  background: var(--boss-glow) center / 70% 100% no-repeat, var(--boss-fog) center / 100% 80% no-repeat;
+  opacity: 0;
+}
+#boss-phase .sub { font-size: 0.95em; letter-spacing: 0.5em; text-indent: 0.5em; text-transform: uppercase; color: #e08a5e; }
+#boss-phase .title { font-size: 3.2em; letter-spacing: 0.1em; color: var(--smoke); }
+#boss-phase .rule { background: radial-gradient(ellipse at center, rgba(194, 85, 60, 0.75), rgba(194, 85, 60, 0) 70%); }
+#boss-phase.show { animation: boss-phase 2.8s ease-out forwards; }
+@keyframes boss-phase {
+  0% { opacity: 0; transform: translateY(0.5em) scale(0.97); }
+  14% { opacity: 1; transform: none; }
+  86% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-0.3em); }
+}
+/* stolen instrument (hud.js leaves these classes alone): the icon breaks into its own coloured
+   fog that drifts off toward the boss, then the slot stays dark with a thin rust slash */
+.inst.stealing .disc, .inst.stolen .disc { position: relative; }
+.inst.stealing .disc { animation: steal-shake 0.45s ease-out; }
+.inst.stealing .disc::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: var(--steal-puff) center / contain no-repeat;
+  opacity: 0;
+  animation: steal-puff 1.2s ease-out forwards;
+}
+@keyframes steal-shake {
+  20% { transform: translateX(-0.12em) scale(1.1); } 40% { transform: translateX(0.1em) scale(1.05); }
+  60% { transform: translateX(-0.06em); } 100% { transform: none; }
+}
+@keyframes steal-puff {
+  0% { opacity: 0.95; transform: scale(0.7); }
+  100% { opacity: 0; transform: translate(2.5em, -4em) scale(2); }
+}
+.inst.stolen .disc { opacity: 0.3; color: var(--fog-deep); }
+.inst.stolen .disc::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 48%;
+  height: 0.14em;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #c2553c 30%, #c2553c 70%, transparent);
+  transform: rotate(-38deg);
+}
+.inst.stolen .label { opacity: 0.7; color: #c2553c; text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) {
+  .boss-skill.show, #boss-phase.show { animation-name: fade-only; }
+  .inst.stealing .disc { animation: none; }
 }
 #boss-qte { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 #boss-qte[hidden] { display: none; }
