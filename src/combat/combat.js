@@ -88,8 +88,6 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
     after(delay, () => {
       for (const e of hitsRing(enemies.list, p, spec.radius)) hit(e, spec, p, instrument, attackId);
       vfx.ring(p, spec.radius, color);
-      if (spec.pull) vfx.colorBurst?.(p, { radius: spec.radius * 1.5 }); // finale slam
-      if (spec.combo && spec.level >= 3) vfx.special?.crack?.(p, spec.radius * 0.9); // Lv3+: cracks stay 3 s
       events.emit('quake', { at: p, radius: spec.radius, instrument, step });
     });
   }
@@ -116,10 +114,7 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
   function fireLines(spec, origin, dir, instrument, attackId, big) {
     const color = colorOf(instrument);
     for (const e of resolveShape(spec, enemies.list, origin, dir)) hit(e, spec, origin, instrument, attackId);
-    for (const d of spreadDirs(dir, spec.count, spec.spread)) {
-      vfx.line(origin, d, spec.range, spec.width, color);
-      if (spec.combo && spec.level >= 3 && instrument === 'guitar') vfx.special?.strings?.(origin, d, spec.range); // Lv3+: faint strings on the ground
-    }
+    for (const d of spreadDirs(dir, spec.count, spec.spread)) vfx.line(origin, d, spec.range, spec.width, color);
     if (big) vfx.ring(origin, spec.range * 0.5, color);
   }
 
@@ -374,15 +369,6 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
     let spec = { ...scaleSpec(c[instrument], level), combo: true, id, level };
     if (band && spec.damage) spec = { ...spec, damage: spec.damage * BAND_BONUS };
     if (SPECIALS[id]) vfx.special.castIn(player.position, specialTint(instrument), levelK(level));
-    if (id === 'finale') {
-      vfx.special?.rays?.(player.position);
-      if (instrument !== 'drum') vfx.colorBurst?.(player.position, { radius: 9 }); // the drum bursts at the slam
-    }
-    if (band) {
-      const t = c.target === 'self' ? null : pick(c.target, specReach(reached(spec)));
-      const at = t ? t.position : player.position;
-      vfx.special?.bandSpiral?.({ x: at.x, z: at.z }, Math.min(4, Math.max(2, spec.radius ?? spec.width ?? 2.5)));
-    }
     return fire(reached(spec), c.target, instrument, { big: band });
   }
 

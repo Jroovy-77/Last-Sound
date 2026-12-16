@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS, CAGES, BOSS, GROOVE } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -11,6 +11,7 @@ import { createSpawner } from './entities/spawner.js';
 import { createBoss } from './entities/boss.js';
 import { createMiniboss } from './entities/miniboss.js';
 import { createCages } from './entities/cages.js';
+import { createTutorial } from './world/tutorial.js';
 import { loadModels } from './entities/models.js';
 import { createSpirits } from './entities/spirits.js';
 import { createCombat } from './combat/combat.js';
@@ -76,7 +77,7 @@ let boss = null; // theater zone only (entities/boss.js)
 let miniboss = null; // stage goals (stages 1-3): kill it to open the exit
 let cages = null;
 let exitOpen = false;
-const questText = (n) => `กำจัด ${miniboss?.kind === 'rammer' ? 'Rammer' : 'Muffler'} ${MINIBOSS.name} ${n}/1`;
+const questText = (n) => `Defeat the ${miniboss?.kind === 'rammer' ? 'Rammer' : 'Muffler'} ${n}/1`;
 const camTarget = new THREE.Vector3();
 const BOSS_ZOOM = BOSS.zoom; // boss room: camera farther so the 7 m boss and the arena fit
 
@@ -152,6 +153,7 @@ function applyStageLook(env) {
 }
 
 function setExitOpen(open) {
+  if (open && !exitOpen && miniboss) tutorial?.exitOpened(); // a stage exit opened (first time: hint)
   exitOpen = open;
   level.setActiveExit?.(open ? activeExit : -1);
   level.exitMarkers?.forEach((m, i) => m.material.color.set(open && i === activeExit ? 0xfff1c8 : 0x6a6a6a));
@@ -257,7 +259,6 @@ function leaveZone(next) {
 const input = createInput();
 const vfx = createVfx(scene);
 vfx.warmup(); // pre-compile mark / orb shaders so the first big fight does not hitch
-vfx.footRing(player.object); // thin ring under the kid's feet
 vfx.setFocus(player.position); // effects far from the kid keep only their main layer
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
 const swirl = createSwirl(renderer); // boss suck-in whirlpool over the finished frame
@@ -277,6 +278,9 @@ const minimap = createMinimap(document.getElementById('ui'));
 const enemyBars = createEnemyBars(document.getElementById('ui'));
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
+// First-time hints (beat keys, quest, minimap, exit, cards, first skill): world/tutorial.js
+const tutorial = createTutorial({ root: document.getElementById('ui'), events, skills: combat.skills, getQuest: () => (miniboss ? questText(0) : null),
+  blocked: () => screens.isOpen || levelUp.isOpen || cutscene.active, player, camera: iso.camera });
 const dmgNums = createDamageNumbers(document.getElementById('ui'), events);
 const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
 // ?sfx: dev sound panel (every sound, simulated events, zone reverbs, Muffler dome)
@@ -325,7 +329,6 @@ events.on('cast', ({ id, instrument, band, level }) => {
 // shield ate a hit: ripple where it landed, tiny freeze and a light kick (much less than a real hurt)
 const BLOCK_FEEL = { hitStop: 0.05, shake: 0.12, shakeTime: 0.14 };
 // the silence a monster swallowed escapes when it dies (not for the static boss heart)
-events.on('kill', ({ enemy }) => { if (!enemy.static) vfx.death(enemy.position, { scale: enemy.baseScale ?? 1 }); });
 // monsters seep up out of the floor: a blot of ink under each one (stalker crawls out of its shadow)
 events.on('enemySpawn', ({ enemy }) => { if (!enemy.static) vfx.spawnInk(enemy.position); });
 events.on('shieldBlock', ({ enemy }) => {
@@ -366,7 +369,7 @@ const cutscene = createCutscene(document.getElementById('ui'), { audio: () => au
 const screens = createScreens(
   document.getElementById('ui'),
   {
-    start: () => cutscene.play('intro').then(() => setPaused(false)),
+    start: () => cutscene.play('intro').then(() => { setPaused(false); tutorial.begin(); }),
     resume: () => setPaused(false),
     restart: () => { loadZone(zoneId); setPaused(false); },
     quit: () => loadZone(firstZone),
@@ -421,7 +424,7 @@ events.on('bossDefeated', () => { // boss.js already played the burst-to-dark tr
   cutscene.play('outro').then(() => { loadZone(firstZone); screens.open('title'); });
 });
 loadZone(zoneId);
-if (!params.has('zone')) { setPaused(true); screens.open('title'); }
+if (!params.has('zone')) { setPaused(true); screens.open('title'); } else tutorial.begin();
 
 let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
 // Boss room: frame the kid and the boss together (the live boss position: it walks).
@@ -473,14 +476,16 @@ function frame(now) {
   if (!paused && hitStop > 0) {
     hitStop -= frameDt; // freeze sim and VFX on the cast flash frame
   } else if (!paused) {
-    acc += frameDt;
+    tutorial.update(frameDt); // real time: hints time out even while the world is slowed
+    const worldDt = frameDt * tutorial.timeScale;
+    acc += worldDt;
     while (acc >= SIM.fixedDt) {
       step(SIM.fixedDt);
       acc -= SIM.fixedDt;
     }
-    vfx.update(frameDt);
-    vfx.shield.update(frameDt, player.position, player.state.shield);
-    spirits.update(frameDt);
+    vfx.update(worldDt);
+    vfx.shield.update(worldDt, player.position, player.state.shield);
+    spirits.update(worldDt);
   }
   const cam = boss?.camera; // boss cinematics aim the camera themselves
   iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp);
@@ -500,7 +505,6 @@ function frame(now) {
   enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
   dmgNums.update(iso.camera, paused ? 0 : frameDt);
   audio.setMusicHits(groove.hits); // music: faint beat from 1 Hit, a new layer every 3
-  vfx.setHeat(groove.tier / (GROOVE.tiers.length - 1)); // more Hits = more vivid effects
   hitsUi.update(groove, combat.now());
 
   hud.update({
@@ -525,6 +529,7 @@ requestAnimationFrame(frame);
 
 // Dev-only handle for browser verification.
 if (import.meta.env.DEV) window.__game = {
+  tutorial,
   cutscene,
     player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, audio, vfx,
     get level() { return level; },

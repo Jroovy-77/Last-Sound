@@ -89,6 +89,7 @@ export function createLevelUp(root, events, combat) {
 
   function show(list, heading) {
     cards = list;
+    events.emit('cardsOpen'); // any card panel (level-up or a page of music): first-time hint
     panel.innerHTML = `<h2>${heading}</h2><div class="lu-cards">` +
       cards.map((c, i) => `<button class="lu-card ${c.kind}" data-i="${i}"${c.color ? ` style="--c:${c.color};--glow:${c.glow}"` : ''}>` +
         `${skillIcon(c.id)}<b>${c.title}</b><span>${c.desc}</span></button>`).join('') + '</div>' +

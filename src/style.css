@@ -1209,3 +1209,78 @@ body {
   transition: opacity 0.2s;
 }
 #cheat-toast.on { opacity: 1; }
+
+/* ---- first-time hints (world/tutorial.js): one at a time, above the beat staff ---- */
+#tut-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad) + 12em + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.9em 2.4em;
+  pointer-events: none;
+  color: var(--smoke);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 0.6em);
+  transition: opacity 0.3s, transform 0.3s;
+}
+#tut-hint::before { /* fog patch behind the hint, same smudge as the combo hint */
+  content: '';
+  position: absolute;
+  inset: -0.8em -2em;
+  z-index: -1;
+  background: var(--smudge) center / 100% 100% no-repeat;
+}
+#tut-hint.show { opacity: 1; transform: translate(-50%, 0); }
+#tut-hint .tut-keys { display: flex; gap: 0.35em; }
+#tut-hint .tut-keys:empty { display: none; }
+#tut-hint kbd {
+  min-width: 2em;
+  padding: 0.25em 0.5em;
+  border: 1px solid rgba(207, 200, 186, 0.6);
+  border-radius: 0.3em;
+  font: inherit;
+  font-size: 1.3em;
+  color: var(--smoke);
+  background: rgba(20, 18, 16, 0.55);
+  transition: background 0.2s, color 0.2s;
+}
+#tut-hint kbd.wide { min-width: 3.6em; }
+#tut-hint .tut-text { font-size: 1.15em; letter-spacing: 0.06em; }
+#tut-hint { z-index: 4; max-width: min(36em, 86vw); white-space: normal; } /* over the card panel (same z, later in #ui) */
+#tut-hint.top { bottom: auto; top: calc(var(--pad) + 1.2em + env(safe-area-inset-top, 0px)); }
+#tut-hint .tut-sub { font-size: 0.85em; opacity: 0.75; }
+#tut-hint .tut-sub:empty { display: none; }
+#hud-minimap.tut-focus { animation: tut-focus 1.1s ease-in-out infinite alternate; }
+@keyframes tut-focus { to { filter: drop-shadow(0 0 0.9em rgba(217, 163, 91, 0.9)); } }
+@media (prefers-reduced-motion: reduce) {
+  #tut-hint { transition: opacity 0.3s; transform: translate(-50%, 0); }
+  #hud-minimap.tut-focus { animation: none; filter: drop-shadow(0 0 0.9em rgba(217, 163, 91, 0.9)); }
+}
+/* dim the world while a hint is up; .ring = a lit hole around the HUD part it is about */
+#tut-spot {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(8, 7, 6, 0.55);
+  opacity: 0;
+  transition: opacity 0.35s, left 0.3s, top 0.3s, width 0.3s, height 0.3s;
+}
+#tut-spot.show { opacity: 1; }
+#tut-spot.ring {
+  inset: auto;
+  background: none;
+  border-radius: 1.2em;
+  border: 2px solid rgba(217, 163, 91, 0.95);
+  box-shadow: 0 0 0 200vmax rgba(8, 7, 6, 0.55), 0 0 1.4em rgba(217, 163, 91, 0.7), inset 0 0 1em rgba(217, 163, 91, 0.35);
+  animation: tut-ring 0.9s ease-in-out infinite alternate;
+}
+@keyframes tut-ring { to { border-color: rgba(255, 220, 160, 1); box-shadow: 0 0 0 200vmax rgba(8, 7, 6, 0.55), 0 0 2.2em rgba(217, 163, 91, 0.95), inset 0 0 1.4em rgba(217, 163, 91, 0.5); } }
+#tut-hint .tut-next { font-size: 0.75em; opacity: 0.65; }
+#tut-hint .tut-next kbd { font-size: 1em; min-width: 0; padding: 0.05em 0.4em; }
+@media (prefers-reduced-motion: reduce) { #tut-spot.ring { animation: none; } }
+#tut-spot.ring.kid { border-radius: 50%; transition: opacity 0.35s; } /* follows the kid every frame: no lag */

@@ -34,17 +34,7 @@ const VERT = /* glsl */ `
     vec3 g = vec3(0.0, -aT.w, 0.0);
     vec3 p = aP0 + aV * travel + 0.5 * g * t * t;
     vec3 v = aV * exp(-k * t) + g * t;
-    float lf = 1.0; // landed pieces fade out fast instead of piling up as black specks
-    if (p.y < 0.05) {
-      p.y = 0.05;
-      v = vec3(0.0); // debris lands and stays
-      if (aT.w > 0.0) {
-        // landing time of the drag-free ballistic path; drag only makes the real landing earlier
-        float vy = aV.y;
-        float tl = (vy + sqrt(max(0.0, vy * vy + 2.0 * aT.w * (aP0.y - 0.05)))) / aT.w;
-        lf = 1.0 - smoothstep(0.0, 0.25, t - tl * 0.85);
-      }
-    }
+    if (p.y < 0.05) { p.y = 0.05; v = vec3(0.0); } // debris lands and stays
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vec2 vv = (modelViewMatrix * vec4(v, 0.0)).xy;
@@ -64,7 +54,7 @@ const VERT = /* glsl */ `
     vShape = aS.w;
     vAge = age;
     // stretched shards die as they slow down instead of hanging still in the air
-    vMove = (aS.z > 0.0 ? smoothstep(0.6, 3.5, speed) : 1.0) * lf;
+    vMove = aS.z > 0.0 ? smoothstep(0.6, 3.5, speed) : 1.0;
   }
 `;
 

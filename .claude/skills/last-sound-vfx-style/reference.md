@@ -54,3 +54,14 @@
 ## Outline
 
 เส้นขอบ screen-space: thickness 1 CSS px, สี `0x0b0910`, VFX วาดหลัง pass (ไม่มีเส้นขอบแต่ยังโดนกำแพงบัง)
+
+## สกิลเริ่มต้น (special) — ล็อกเช่นกัน
+
+VFX ของ special ทั้ง 3 เครื่องตามโค้ดก่อน commit `3a3cc1d` (คือ `3a3cc1d^1`) ถือเป็นต้นแบบ ห้ามแก้ ไฟล์ที่ล็อก: `src/fx/specialVfx.js`, `src/combat/specials.js` และ `TINT` ใน `src/config.js`
+- สี special: `TINT` guitar `0xd9a35b`, drum `0xc0645a`, flute `0x8fb4c4` (หม่นตั้งใจ ไม่ใช่สีเครื่องดนตรีของการโจมตีปกติ)
+- ฝุ่นและแสง: `DUST 0x8a8478`, `ASH 0x6d6a66`, `RUST 0xa8432f`
+- เศษ (`debris()`) ใช้สี `0x38322c` ตั้งใจไว้
+- `hotColor()` ใน specialVfx.js เป็น helper ที่เพิ่มทีหลังให้ vfx.js ใช้ special เองไม่ได้เรียก
+
+## ประวัติ
+- 2026-12-17: commit `3a3cc1d vfx` (merge เข้า main ใน `24f8805`) เคยแก้ทั้งการโจมตีปกติและ special ผู้ใช้สั่งย้อนกลับเป็นแบบก่อน commit นั้น ตัวเลขในไฟล์นี้คือค่าหลังย้อน

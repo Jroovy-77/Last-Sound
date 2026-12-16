@@ -1,14 +1,15 @@
 ---
 name: last-sound-vfx-style
-description: Use whenever making, changing, tuning or reviewing ANY combat VFX in Last Sound (src/fx/*) — new skills, specials, enemy attacks, boss tells, or requests like "make the shards punchier / brighter / thicker". Holds the locked normal-attack reference studied from Hell Clock that must never be edited.
+description: Use whenever making, changing, tuning or reviewing ANY combat VFX in Last Sound (src/fx/*, src/combat/specials.js) — new skills, specials, enemy attacks, boss tells, or requests like "make the shards punchier / brighter / thicker" or "make the specials match the style". Holds the locked reference (normal attacks + the starting instrument specials) that must never be edited.
 ---
 
 # สไตล์ VFX ของ Last Sound
 
 ## กติกาข้อแรก: ต้นแบบล็อกแล้ว ห้ามแก้
 
-VFX ของ **การโจมตีปกติ** (guitar / drum / flute: `line`, `cone`, `ring`) คือต้นแบบที่ศึกษามาจาก Hell Clock
-ผู้ใช้สั่งไว้ว่า **ห้ามเปลี่ยน** ตัวเลขทั้งหมดอยู่ใน [reference.md](reference.md)
+ต้นแบบที่ผู้ใช้สั่งว่า **ห้ามเปลี่ยน** มี 2 ชุด:
+1. VFX ของ **การโจมตีปกติ** (guitar / drum / flute: `line`, `cone`, `ring`) ที่ศึกษามาจาก Hell Clock ตัวเลขอยู่ใน [reference.md](reference.md)
+2. VFX ของ **สกิลเริ่มต้น** (special ของทั้ง 3 เครื่องที่มีอยู่ตอนล็อก) สีหม่น (`TINT`) ฝุ่น `DUST` / `ASH` / `RUST` และแสงครีม เป็นหน้าตาที่ตั้งใจ ไม่ใช่สิ่งที่ต้องแก้ให้ตรงตารางสีข้างล่าง
 
 โค้ดที่ล็อก (ห้ามแก้ค่า ห้ามแก้ shader ห้าม "ปรับให้เข้ากับของใหม่"):
 - `src/fx/vfx.js`: `FLAVOR`, `INK`, `SMOKE`, `Y`, `LINE_FRAG`, `CONE_FRAG`, `RING_FRAG`, `WAVE_FRAG`, `ORB_FRAG`, `MARKS`,
@@ -16,6 +17,9 @@ VFX ของ **การโจมตีปกติ** (guitar / drum / flute: `
   `blownDust()`, `cast()` และเมธอด `line()`, `cone()`, `ring()`
 - `src/fx/particles.js`: VERT / FRAG และ blending ของสองชั้น (ink = Normal, glow = Additive)
 - `src/fx/outline.js`: ค่า default ของเส้นขอบ (thickness 1, สี `0x0b0910`)
+- `src/fx/specialVfx.js`: ทั้งไฟล์ (`DUST`, `ASH`, `RUST`, `shards()`, `debris()`, `puff()`, `castIn()`, `spark()`, shader ฯลฯ)
+- `src/combat/specials.js`: สีและ VFX ในทุก recipe ของ special รวมถึง `specialTint()`
+- `src/config.js`: `TINT`
 
 ข้อห้ามที่ใช้แม้ผู้ขอจะรีบ หรือบอกว่า "ดูบางไป / มืดไป":
 - ห้ามแก้ค่าร่วมพวกนี้เพื่อให้ของใหม่ดูเข้ากัน **ของใหม่ต้องเข้าหาต้นแบบ ไม่ใช่ต้นแบบเข้าหาของใหม่**
@@ -28,13 +32,14 @@ VFX ของ **การโจมตีปกติ** (guitar / drum / flute: `
 
 | ใคร | สี | ลักษณะ |
 | --- | --- | --- |
-| ผู้เล่น (การโจมตี, special) | สีเครื่องดนตรีจาก `INSTRUMENT_INFO` (guitar `0xff9a3c`, drum `0xe0413a`, flute `0x5cc8ff`) + แกนขาว | additive เรือง มีขอบหมึกดำ |
+| ผู้เล่น (การโจมตีปกติ และ VFX ใหม่) | สีเครื่องดนตรีจาก `INSTRUMENT_INFO` (guitar `0xff9a3c`, drum `0xe0413a`, flute `0x5cc8ff`) + แกนขาว | additive เรือง มีขอบหมึกดำ |
 | มอนสเตอร์ | ขาวอากาศ `AIR 0xf4f2ee` เท่านั้น | คลื่นอากาศจาง ๆ ไม่มี shard / debris / สี |
 | บอส | แดง (สงวนไว้ให้บอสคนเดียว) | วงเตือนแดงบนพื้น |
 | dash (ไม่ใช่การโจมตี) | สีตัวเด็ก `0xfff1d6`, `0xe8b34a` | ห้ามใช้สีเครื่องดนตรี |
 | หมึก / ควัน / ฝุ่น | `INK 0x0b0910`, `SMOKE 0x1a1620`, ฝุ่น `0x3a3028` | normal blend (additive วาดสีดำไม่ได้) |
 
-ข้อสังเกต: สีแดงของ drum เป็นสีผู้เล่น ไม่ขัดกับ "แดง = บอส" เพราะบอสใช้เป็นวงเตือนบนพื้น ไม่ใช่ shard
+ข้อสังเกต: special เริ่มต้นใช้สีหม่นของตัวเอง (`TINT`) และถูกล็อกไว้ ตารางนี้ใช้กับ VFX ใหม่เท่านั้น ห้ามย้อนไปแก้ special เริ่มต้นตามตารางนี้
+สีแดงของ drum เป็นสีผู้เล่น ไม่ขัดกับ "แดง = บอส" เพราะบอสใช้เป็นวงเตือนบนพื้น ไม่ใช่ shard
 
 ## ท่าโจมตีหนึ่งท่ามี 5 ชั้น (ใช้กับของใหม่ทุกชิ้นของผู้เล่น)
 

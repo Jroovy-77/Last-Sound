@@ -31,6 +31,8 @@ const FOOT_Y = 0.035; // ground decals under the effects (Y 0.06); never the sam
 const INK_Y = 0.025;
 // kinds drawn in the world layer (layer 0) so characters can stand over them
 const WORLD_KINDS = new Set(['ink']);
+// normal-attack marks: locked reference (.claude/skills/last-sound-vfx-style), Hits heat never touches them
+const ATTACK_KINDS = new Set(['line', 'cone', 'ring', 'wave']);
 
 // Per-instrument feel. Guitar: thin taut strings. Drum: short heavy shards, lots of debris and dust.
 // Flute: very long thin streaks, almost no debris, soft wind wisps.
@@ -94,7 +96,7 @@ const LINE_FRAG = /* glsl */ `${HEAD}
     float core = 1.0 - smoothstep(0.0, w * 0.3, x);
     float tail = clamp(uProgress * 1.3 - 0.3, 0.0, 1.0);
     a *= smoothstep(tail, tail + 0.15, v);
-    vec3 col = mix(uColor, vec3(1.0), core * 0.7 * uWhite);
+    vec3 col = mix(uColor, vec3(1.0), core * 0.7);
     gl_FragColor = vec4(col, a * uOpacity);
   }
 `;
@@ -113,7 +115,7 @@ const CONE_FRAG = /* glsl */ `${HEAD}
     float behind = step(r, front) * smoothstep(front - 0.45, front, r);
     float streak = pow(0.5 + 0.5 * sin(side * uHalf * 46.0), 6.0);
     float a = max(arc, behind * (0.08 + 0.22 * streak)) * (1.0 - smoothstep(0.75, 1.0, side));
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.8 * uWhite), a * uOpacity);
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.8), a * uOpacity);
   }
 `;
 
@@ -127,7 +129,7 @@ const RING_FRAG = /* glsl */ `${HEAD}
     float rim = 1.0 - smoothstep(uThick * 0.4, uThick, d);
     float core = 1.0 - smoothstep(0.0, uThick * 0.35, d);
     float wash = step(r, front) * smoothstep(front - 0.3, front, r) * 0.15;
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.8 * uWhite), max(rim, wash) * uOpacity);
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.8), max(rim, wash) * uOpacity);
   }
 `;
 
@@ -182,7 +184,7 @@ const WAVE_FRAG = /* glsl */ `${HEAD}
     float d2 = abs(r - front * 0.88 - wob * 0.5);
     float echo = (1.0 - smoothstep(t * 0.3, t * 0.8, d2)) * 0.4;
     float ends = uArc > 3.1 ? 1.0 : 1.0 - smoothstep(0.6, 1.0, side);
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.75 * uWhite), max(rim, echo) * ends * uOpacity);
+    gl_FragColor = vec4(mix(uColor, vec3(1.0), core * 0.75), max(rim, echo) * ends * uOpacity);
   }
 `;
 
@@ -361,7 +363,7 @@ export function createVfx(scene) {
 
   function play(kind, mesh, color, life, opacity, delay = 0) {
     const u = mesh.material.uniforms;
-    const lit = heat > 0 && kind !== 'ink' && !kind.startsWith('tell') && color !== AIR;
+    const lit = heat > 0 && !ATTACK_KINDS.has(kind) && kind !== 'ink' && !kind.startsWith('tell') && color !== AIR;
     if (lit) {
       color = hotColor(color, heat);
       opacity = Math.min(1, opacity * (1 + HEAT_OPACITY * heat));
@@ -381,11 +383,10 @@ export function createVfx(scene) {
       p, v, life: o.life * 1.08, drag: o.drag, w: o.w * 1.75, len: o.len * 1.3, stretch: o.stretch * 1.2,
       color: INK, alpha: 0.75, delay: (o.delay ?? 0) + 0.014,
     });
-    glow.emit({ p, v, life: o.life, drag: o.drag, w: o.w * (1 + 0.3 * heat), len: o.len, stretch: o.stretch, color, delay: o.delay });
+    glow.emit({ p, v, life: o.life, drag: o.drag, w: o.w, len: o.len, stretch: o.stretch, color, delay: o.delay });
   }
 
   function debris(p, f, n, spread = 1) {
-    if (far(p)) return;
     for (let i = 0; i < n; i++) {
       const a = rnd(0, 2 * PI);
       const s = rnd(1.5, 4.5) * spread;
@@ -399,7 +400,6 @@ export function createVfx(scene) {
   }
 
   function dust(p, n, radius) {
-    if (far(p)) return;
     for (let i = 0; i < n; i++) {
       const a = rnd(0, 2 * PI);
       const s = rnd(1, 2.5) * radius;
@@ -413,7 +413,6 @@ export function createVfx(scene) {
   }
 
   function embers(p, color, n, power = 1) {
-    if (far(p)) return;
     for (let i = 0; i < n; i++) {
       const a = rnd(0, 2 * PI);
       const s = rnd(1, 4) * power;
@@ -428,29 +427,23 @@ export function createVfx(scene) {
   function impact(pos, color, power = 1) {
     const f = flavorOf(color);
     const p = { x: pos.x, y: 0.6, z: pos.z };
-    const pop = 1 + 0.6 * heat; // high Hits: a bigger, stronger colored pop
-    glow.emit({ p, life: 0.09, w: 1.1 * power, shape: SHAPE.DOT, color: 0xffffff, alpha: fa(0.9) });
-    if (far(pos)) { // main layer only: the colored pop
-      glow.emit({ p, life: 0.2, w: 1.5 * power * pop, shape: SHAPE.DOT, color, alpha: 0.6 });
-      return;
-    }
-    glow.emit({ p, life: 0.2, w: 1.7 * power * pop, shape: SHAPE.DOT, color, alpha: Math.min(1, 0.7 * pop) });
+    glow.emit({ p, life: 0.09, w: 1.1 * power, shape: SHAPE.DOT, color: 0xffffff, alpha: 0.9 });
+    glow.emit({ p, life: 0.2, w: 1.7 * power, shape: SHAPE.DOT, color, alpha: 0.7 });
     ink.emit({ p, life: 0.28, w: 1.6 * power, shape: SHAPE.DOT, color: SMOKE, alpha: 0.35, delay: 0.04 });
-    const n = cn(Math.round(7 * power * (1 + 0.5 * heat)));
+    const n = Math.round(7 * power);
     for (let i = 0; i < n; i++) {
       const a = rnd(0, 2 * PI);
       const s = rnd(7, 13) * power;
       shard(color, p, { x: Math.cos(a) * s, y: rnd(-1, 4), z: Math.sin(a) * s },
         { life: rnd(0.18, 0.28), drag: 10, w: f.w * 0.8, len: 0.15, stretch: f.stretch * 0.9 });
     }
-    debris(p, f, cn(Math.round((f.debris * 0.6 + 1) * power)), 0.8);
-    embers(p, color, cn(3));
+    debris(p, f, Math.round((f.debris * 0.6 + 1) * power), 0.8);
+    embers(p, color, 3);
   }
 
   /** count shards fanning from origin along dir; spread in radians; width = lateral band in m. */
   function volley(origin, dir, range, spread, count, color, width = 0) {
     const f = flavorOf(color);
-    count = cn(count);
     const yaw0 = Math.atan2(dir.x, dir.z);
     const side = { x: dir.z, z: -dir.x };
     for (let i = 0; i < count; i++) {
@@ -466,7 +459,7 @@ export function createVfx(scene) {
       });
     }
     // dark wisps along the path, and a few embers
-    const wisps = far(origin) ? 0 : cn(Math.round(count * f.wisp));
+    const wisps = Math.round(count * f.wisp);
     for (let i = 0; i < wisps; i++) {
       const t = rnd(0.15, 0.9);
       const yaw = yaw0 + rnd(-spread / 2, spread / 2);
@@ -482,7 +475,7 @@ export function createVfx(scene) {
 
   function ringBurst(origin, radius, color) {
     const f = flavorOf(color);
-    const n = cn(Math.round(14 + radius * 9));
+    const n = Math.round(14 + radius * 9);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 2 * PI + rnd(-0.35, 0.35); // uneven spacing: no perfect crown
       const s = radius * rnd(0.55, 1.15) * f.drag;
@@ -492,8 +485,8 @@ export function createVfx(scene) {
         stretch: f.stretch * rnd(0.6, 1.3), delay: rnd(0, 0.07),
       });
     }
-    debris({ x: origin.x, y: 0.3, z: origin.z }, f, cn(f.debris), Math.min(2, radius * 0.5));
-    dust(origin, cn(f.dust + Math.round(radius)), radius);
+    debris({ x: origin.x, y: 0.3, z: origin.z }, f, f.debris, Math.min(2, radius * 0.5));
+    dust(origin, f.dust + Math.round(radius), radius);
   }
 
   // ---------- sound waves + blown dust (the attack "is" sound: docs/vfx-plan.md §5.1) ----------
@@ -501,8 +494,6 @@ export function createVfx(scene) {
   /** n full rings rippling out from origin, staggered like an echo. */
   function soundWaves(origin, color, radius, n = 2, { gap = 0.06, life = 0.42, opacity = 0.75, start = 0.15 } = {}) {
     for (let i = 0; i < n; i++) {
-      if (waveBudget <= 0) return; // too many rings this frame: the main ground marks stay, extra waves drop
-      waveBudget--;
       const m = acquire('wave');
       m.position.set(origin.x, Y + 0.01, origin.z);
       m.scale.setScalar(radius * (1 - i * 0.12));
@@ -510,7 +501,7 @@ export function createVfx(scene) {
       u.uArc.value = PI;
       u.uThick.value = THREE.MathUtils.clamp(0.14 / radius, 0.012, 0.09);
       u.uStart.value = start;
-      u.uWobble.value = calm ? 0 : THREE.MathUtils.clamp(0.09 / radius, 0.008, 0.05);
+      u.uWobble.value = THREE.MathUtils.clamp(0.09 / radius, 0.008, 0.05);
       u.uFreq.value = 10 + i * 5 + Math.round(radius * 2);
       u.uPhase.value = rnd(0, 2 * PI);
       play('wave', m, color, life * (1 + i * 0.15), opacity * (1 - i * 0.25), i * gap);
@@ -521,8 +512,6 @@ export function createVfx(scene) {
   function soundArcs(origin, dir, range, color, halfAngle, n = 3, { gap = 0.05, life = 0.36, opacity = 0.8 } = {}) {
     const yaw = Math.atan2(dir.x, dir.z);
     for (let i = 0; i < n; i++) {
-      if (waveBudget <= 0) return;
-      waveBudget--;
       const m = acquire('wave');
       m.position.set(origin.x, Y + 0.01, origin.z);
       m.rotation.y = yaw;
@@ -531,7 +520,7 @@ export function createVfx(scene) {
       u.uArc.value = halfAngle;
       u.uThick.value = THREE.MathUtils.clamp(0.16 / range, 0.015, 0.08);
       u.uStart.value = 0.1;
-      u.uWobble.value = calm ? 0 : THREE.MathUtils.clamp(0.07 / range, 0.006, 0.04);
+      u.uWobble.value = THREE.MathUtils.clamp(0.07 / range, 0.006, 0.04);
       u.uFreq.value = 18 + i * 6;
       u.uPhase.value = rnd(0, 2 * PI);
       play('wave', m, color, life, opacity * (1 - i * 0.18), i * gap);
@@ -543,8 +532,6 @@ export function createVfx(scene) {
    * plus darker ground puffs. Reads as air being pushed, not as a projectile.
    */
   function blownDust(origin, radius, n, color, { swirl = 1, arcDir = null, arcHalf = PI } = {}) {
-    if (far(origin)) return;
-    n = cn(n);
     const yaw0 = arcDir ? Math.atan2(arcDir.x, arcDir.z) : 0;
     for (let i = 0; i < n; i++) {
       // angle in the same convention as soundArcs: 0 = +Z (or arcDir)
@@ -576,17 +563,17 @@ export function createVfx(scene) {
   /** Combo release around the kid: shock flash, big echoing waves, a ring of blown dust. */
   function cast(origin, color, { band = false, power = 1 } = {}) {
     const p = { x: origin.x, y: 0.6, z: origin.z };
-    glow.emit({ p, life: 0.1, w: 2.2 * power, shape: SHAPE.DOT, color: 0xffffff, alpha: fa(0.8) });
+    glow.emit({ p, life: 0.1, w: 2.2 * power, shape: SHAPE.DOT, color: 0xffffff, alpha: 0.8 });
     glow.emit({ p, life: 0.28, w: 3.2 * power, shape: SHAPE.DOT, color, alpha: 0.5 });
     ink.emit({ p: { x: p.x, y: 0.3, z: p.z }, life: 0.4, w: 3 * power, shape: SHAPE.DOT, color: SMOKE, alpha: 0.25, delay: 0.05 });
     if (band) {
       // band bonus: one ripple per instrument color
       BAND_COLORS.forEach((c, i) => soundWaves(origin, c, (3.2 + i * 0.9) * power, 1, { gap: 0, life: 0.5 + i * 0.08 }));
     } else {
-      soundWaves(origin, color, 3.6 * power, calm ? 2 : 3, { gap: 0.07, life: 0.5 });
+      soundWaves(origin, color, 3.6 * power, 3, { gap: 0.07, life: 0.5 });
     }
     blownDust(origin, 1.6 * power, Math.round(36 * power), color, { swirl: 1.4 });
-    dust(origin, cn(6), 1.8 * power);
+    dust(origin, 6, 1.8 * power);
   }
 
   // ---------- dash (Shift roll) ----------
@@ -597,7 +584,6 @@ export function createVfx(scene) {
 
   /** Dirt kicked off the ground, thrown mostly along `toward` (unit xz) with some spread. */
   function kick(p, toward, n, speed) {
-    if (far(p)) return;
     for (let i = 0; i < n; i++) {
       const a = Math.atan2(toward.z, toward.x) + rnd(-0.9, 0.9);
       const s = rnd(0.5, 1) * speed;
@@ -623,7 +609,7 @@ export function createVfx(scene) {
   function dashStart(pos, dir) {
     const back = { x: -dir.x, z: -dir.z };
     const p = { x: pos.x, y: 0.5, z: pos.z };
-    glow.emit({ p, life: 0.08, w: 0.9, shape: SHAPE.DOT, color: 0xffffff, alpha: fa(0.7) });
+    glow.emit({ p, life: 0.08, w: 0.9, shape: SHAPE.DOT, color: 0xffffff, alpha: 0.7 });
     // small ground ring where the feet push off
     const m = acquire('ring');
     m.position.set(pos.x, Y, pos.z);
@@ -631,7 +617,7 @@ export function createVfx(scene) {
     m.material.uniforms.uThick.value = 0.14;
     play('ring', m, DASH_TINT, 0.22, 0.6);
     // push-off shards fanning backward, low to the ground
-    for (let i = 0, n = cn(8); i < n; i++) {
+    for (let i = 0; i < 8; i++) {
       const a = Math.atan2(back.z, back.x) + rnd(-0.7, 0.7);
       const s = rnd(5, 9);
       shard(i % 3 ? DASH_HOT : DASH_TINT, { x: pos.x, y: rnd(0.15, 0.45), z: pos.z },
@@ -644,7 +630,7 @@ export function createVfx(scene) {
   /** Called every fixed step while dashing: speed streaks left behind + dust at the feet. */
   function dashStep(pos, dir) {
     const side = { x: dir.z, z: -dir.x };
-    for (let i = 0, n = calm ? 2 : 3; i < n; i++) {
+    for (let i = 0; i < 3; i++) {
       const lat = rnd(-0.32, 0.32);
       const p = { x: pos.x + side.x * lat - dir.x * 0.2, y: rnd(0.25, 1.15), z: pos.z + side.z * lat - dir.z * 0.2 };
       // Moves forward slower than the kid, so in world space it trails behind as a long streak.
@@ -816,7 +802,6 @@ export function createVfx(scene) {
     /** Hits heat 0..1 (main.js: Hits tier / top tier). Higher = purer hues, stronger marks. */
     setHeat(k) {
       heat = THREE.MathUtils.clamp(k || 0, 0, 1);
-      glow.setCore(0.9 * (1 - HEAT_WHITE * heat));
       special.setHeat?.(heat);
     },
     setCalm(v) {
@@ -872,36 +857,26 @@ export function createVfx(scene) {
      * shape 'ring' {radius} | 'lane' {length, width} | 'cone' {range, angle}; dir = unit xz.
      */
     airTell(shape, pos, dir, p, life) {
-      // steady rim + fill growing to the rim over the windup (see tellFrag); never fades out
       if (shape === 'ring') {
-        const m = acquire('tellRing');
+        const m = acquire('ring');
         m.position.set(pos.x, Y, pos.z);
         m.scale.setScalar(p.radius);
-        const u = m.material.uniforms;
-        u.uThick.value = THREE.MathUtils.clamp(0.1 / p.radius, 0.012, 0.08);
-        u.uPulse.value = calm ? 0 : 1;
-        play('tellRing', m, AIR, life, 1);
+        m.material.uniforms.uThick.value = THREE.MathUtils.clamp(0.14 / p.radius, 0.02, 0.1);
+        play('ring', m, AIR, life, 0.28);
       } else if (shape === 'lane') {
-        const m = acquire('tellLane');
+        const m = acquire('line');
         m.position.set(pos.x, Y, pos.z);
         m.rotation.y = yawOf(dir);
         m.scale.set(p.width, 1, p.length);
-        const u = m.material.uniforms;
-        u.uThick.value = THREE.MathUtils.clamp(0.2 / p.width, 0.02, 0.15);
-        u.uThickB.value = THREE.MathUtils.clamp(0.1 / p.length, 0.01, 0.1);
-        u.uPulse.value = calm ? 0 : 1;
-        play('tellLane', m, AIR, life, 1);
+        play('line', m, AIR, life, 0.2);
       } else if (shape === 'cone') {
-        const m = acquire('tellCone');
+        const m = acquire('cone');
         m.geometry = coneGeo(p.angle);
-        const u = m.material.uniforms;
-        u.uHalf.value = (p.angle * PI) / 360;
-        u.uThick.value = THREE.MathUtils.clamp(0.1 / p.range, 0.012, 0.08);
-        u.uPulse.value = calm ? 0 : 1;
+        m.material.uniforms.uHalf.value = (p.angle * PI) / 360;
         m.position.set(pos.x, Y, pos.z);
         m.rotation.y = yawOf(dir);
         m.scale.setScalar(p.range);
-        play('tellCone', m, AIR, life, 1);
+        play('cone', m, AIR, life, 0.18);
       }
     },
 
@@ -993,10 +968,15 @@ export function createVfx(scene) {
 
     /** Persistent orb owned by a projectile; caller moves it and removes it via removeMesh. */
     projectileMesh(color, radius) {
-      const m = new THREE.Mesh(sphereGeo(radius), orbMat(color));
+      if (!orbMats.has(color)) {
+        orbMats.set(color, new THREE.ShaderMaterial({
+          vertexShader: ORB_VERT, fragmentShader: ORB_FRAG, uniforms: { uColor: { value: new THREE.Color(color) } },
+        }));
+      }
+      const m = new THREE.Mesh(sphereGeo(radius), orbMats.get(color));
       m.layers.set(FX_LAYER);
       scene.add(m);
-      orbs.set(m, { color, r: radius, f: flavorOf(color), px: m.position.x, py: m.position.y, pz: m.position.z, has: false });
+      orbs.set(m, { color, r: radius, f: flavorOf(color) });
       return m;
     },
 
@@ -1028,29 +1008,13 @@ export function createVfx(scene) {
 
       // orb halo + trail, emitted at the orb's current position
       for (const [m, o] of orbs) {
-        const p = sp;
-        p.x = m.position.x; p.y = m.position.y; p.z = m.position.z;
+        const p = { x: m.position.x, y: m.position.y, z: m.position.z };
         glow.emit({ p, life: 0.05, w: o.r * 5, shape: SHAPE.DOT, color: o.color, alpha: 0.55 });
-        // stretched glow shard along the travel direction: a tapered tail that is easy to follow in a crowd
-        if (o.has && dt > 1e-4) {
-          const dx = p.x - o.px;
-          const dy = p.y - o.py;
-          const dz = p.z - o.pz;
-          const d = Math.hypot(dx, dy, dz);
-          if (d > 1e-3 && d / dt < 80) {
-            sv.x = dx / dt; sv.y = dy / dt; sv.z = dz / dt;
-            glow.emit({
-              p, v: sv, life: 0.22, drag: 5, w: o.r * 1.6, len: 0.25 + o.r, stretch: 0.045,
-              color: o.color, alpha: 0.9,
-            });
-          }
-        }
-        o.px = p.x; o.py = p.y; o.pz = p.z; o.has = true;
         glow.emit({
           p: { x: p.x + rnd(-0.08, 0.08), y: p.y + rnd(-0.08, 0.08), z: p.z + rnd(-0.08, 0.08) },
           life: 0.28, w: o.r * 1.5, shape: SHAPE.DOT, color: o.color, alpha: 0.55,
         });
-        if (Math.random() < 0.6 && !far(p)) {
+        if (Math.random() < 0.6) {
           ink.emit({
             p, v: { x: rnd(-0.4, 0.4), y: rnd(0.2, 0.8), z: rnd(-0.4, 0.4) }, life: 0.4, drag: 2,
             w: o.r * 2.2, shape: SHAPE.DOT, color: SMOKE, alpha: 0.35, delay: 0.03,

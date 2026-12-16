@@ -115,7 +115,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     lose: {
       cls: 'pause lose',
       body: () => '<div class="scr-sub">Out of hearts</div><h2 class="scr-head">The last sound fades</h2>' +
-        '<p class="scr-tag">เสียงสุดท้ายดับลง</p>',
+        '<p class="scr-tag">The city falls silent again.</p>',
       items: [
         btn('Try again', () => { closeAll(); actions.restart(); }),
         btn('Quit to title', () => { stack.length = 0; actions.quit(); open('title'); }),
