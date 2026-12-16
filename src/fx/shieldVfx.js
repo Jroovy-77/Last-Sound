@@ -177,18 +177,23 @@ export function createShieldVfx(scene, fx) {
   let flick = 0;
   let out = 0; // > 0 while dissolving after expiry
   let moteT = 0;
+  let calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyStyle() {
+    for (const m of [shell, outer]) {
+      const u = m.material.uniforms;
+      u.uFreq.value = style.freq;
+      u.uAmp.value = style.amp;
+      u.uThick.value = style.thick;
+      u.uSpin.value = style.spin * (calm ? 0.3 : 1); // calm: staff lines turn slowly
+    }
+  }
 
   function setColor(c) {
     color = c;
     style = styleByColor.get(c) ?? STYLE.guitar;
-    for (const m of [shell, outer]) {
-      const u = m.material.uniforms;
-      u.uColor.value.set(c);
-      u.uFreq.value = style.freq;
-      u.uAmp.value = style.amp;
-      u.uThick.value = style.thick;
-      u.uSpin.value = style.spin;
-    }
+    for (const m of [shell, outer]) m.material.uniforms.uColor.value.set(c);
+    applyStyle();
     ground.material.uniforms.uColor.value.set(c);
   }
 
@@ -258,6 +263,12 @@ export function createShieldVfx(scene, fx) {
   }
 
   return {
+    /** Reduced motion: slow gentle dim instead of the fast expiry flicker, slower staff lines, fewer motes. */
+    setCalm(v) {
+      calm = !!v;
+      applyStyle();
+    },
+
     /** A hit was blocked by the shield; `from` = attacker position. */
     block(from) {
       if (!live) return;
@@ -316,8 +327,13 @@ export function createShieldVfx(scene, fx) {
 
       let alpha = 1;
       if (live && timeLeft < WARN_TIME) {
-        flick += dt * (7 + (WARN_TIME - timeLeft) * 14);
-        alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.cos(flick));
+        if (calm) { // ~2 Hz, small amplitude
+          flick += dt * TAU * 2;
+          alpha = 0.82 + 0.18 * (0.5 + 0.5 * Math.cos(flick));
+        } else {
+          flick += dt * (7 + (WARN_TIME - timeLeft) * 14);
+          alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.cos(flick));
+        }
       }
       if (out > 0) {
         out -= dt;
@@ -363,7 +379,7 @@ export function createShieldVfx(scene, fx) {
 
       // a few motes of light drifting up off the shell (flute: swirling around it)
       if (live && (moteT -= dt) <= 0) {
-        moteT = 0.07;
+        moteT = calm ? 0.18 : 0.07;
         const d = randomDir(true);
         const swirl = style.spin > 2 ? 1.6 : 0.3;
         fx.glow.emit({

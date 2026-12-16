@@ -34,7 +34,17 @@ const VERT = /* glsl */ `
     vec3 g = vec3(0.0, -aT.w, 0.0);
     vec3 p = aP0 + aV * travel + 0.5 * g * t * t;
     vec3 v = aV * exp(-k * t) + g * t;
-    if (p.y < 0.05) { p.y = 0.05; v = vec3(0.0); } // debris lands and stays
+    float lf = 1.0; // landed pieces fade out fast instead of piling up as black specks
+    if (p.y < 0.05) {
+      p.y = 0.05;
+      v = vec3(0.0); // debris lands and stays
+      if (aT.w > 0.0) {
+        // landing time of the drag-free ballistic path; drag only makes the real landing earlier
+        float vy = aV.y;
+        float tl = (vy + sqrt(max(0.0, vy * vy + 2.0 * aT.w * (aP0.y - 0.05)))) / aT.w;
+        lf = 1.0 - smoothstep(0.0, 0.25, t - tl * 0.85);
+      }
+    }
 
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     vec2 vv = (modelViewMatrix * vec4(v, 0.0)).xy;
@@ -54,12 +64,13 @@ const VERT = /* glsl */ `
     vShape = aS.w;
     vAge = age;
     // stretched shards die as they slow down instead of hanging still in the air
-    vMove = aS.z > 0.0 ? smoothstep(0.6, 3.5, speed) : 1.0;
+    vMove = (aS.z > 0.0 ? smoothstep(0.6, 3.5, speed) : 1.0) * lf;
   }
 `;
 
 const FRAG = /* glsl */ `
   uniform float uInk;
+  uniform float uCore; // how white the hot center gets (vfx setHeat lowers it: purer color)
   varying vec2 vUv;
   varying vec4 vC;
   varying float vShape;
@@ -88,7 +99,7 @@ const FRAG = /* glsl */ `
       core = 0.0;
     }
     float fade = (1.0 - smoothstep(0.55, 1.0, vAge)) * vMove;
-    vec3 col = uInk > 0.5 ? vC.rgb : mix(vC.rgb, vec3(1.0), core * 0.9);
+    vec3 col = uInk > 0.5 ? vC.rgb : mix(vC.rgb, vec3(1.0), core * uCore);
     float alpha = a * fade * vC.a;
     if (alpha < 0.004) discard;
     gl_FragColor = vec4(col, alpha);
@@ -119,7 +130,7 @@ export function createParticleLayer(scene, { max = 3000, ink = false, renderOrde
   const material = new THREE.ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { uTime: { value: 0 }, uInk: { value: ink ? 1 : 0 } },
+    uniforms: { uTime: { value: 0 }, uInk: { value: ink ? 1 : 0 }, uCore: { value: 0.9 } },
     transparent: true,
     side: THREE.DoubleSide,
     depthWrite: false,
@@ -131,6 +142,7 @@ export function createParticleLayer(scene, { max = 3000, ink = false, renderOrde
   mesh.layers.set(FX_LAYER); // drawn after the outline pass, never outlined
   scene.add(mesh);
 
+  const expire = new Float64Array(max); // time each slot dies (for the live-particle budget)
   let head = 0;
   let dirtyLo = Infinity;
   let dirtyHi = -1;
@@ -138,6 +150,17 @@ export function createParticleLayer(scene, { max = 3000, ink = false, renderOrde
 
   return {
     get time() { return material.uniforms.uTime.value; },
+
+    /** White-hot center strength of glow particles (default 0.9). */
+    setCore(k) { material.uniforms.uCore.value = k; },
+
+    /** Particles still alive or waiting on their delay (vfx.js budget: ~320 at once). */
+    liveCount() {
+      const now = material.uniforms.uTime.value;
+      let n = 0;
+      for (let i = 0; i < max; i++) if (expire[i] > now) n++;
+      return n;
+    },
 
     /**
      * p, v: {x,y,z}; life s; drag 1/s; grav m/s²; w, len, stretch: size; shape: SHAPE.*;
@@ -151,6 +174,7 @@ export function createParticleLayer(scene, { max = 3000, ink = false, renderOrde
       A.aP0.array.set([o.p.x, o.p.y, o.p.z], i * 3);
       A.aV.array.set([o.v?.x ?? 0, o.v?.y ?? 0, o.v?.z ?? 0], i * 3);
       A.aT.array.set([now + (o.delay ?? 0), o.life, o.drag ?? 0, o.grav ?? 0], i * 4);
+      expire[i] = now + (o.delay ?? 0) + o.life;
       A.aS.array.set([o.w, o.len ?? o.w, o.stretch ?? 0, o.shape ?? SHAPE.SHARD], i * 4);
       color.set(o.color);
       A.aC.array.set([color.r, color.g, color.b, o.alpha ?? 1], i * 4);

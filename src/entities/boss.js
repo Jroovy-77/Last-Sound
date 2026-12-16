@@ -167,6 +167,9 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   offs.push(events.on('kill', ({ enemy }) => {
     if (enemy !== heart || phase > 1) return;
     vfx.airWave('ring', heart.position, null, { radius: 4 });
+    vfx.special?.heartShatter?.(heart.position, 0xff6a5a);
+    vfx.special?.rays?.(heart.position);
+    vfx.colorBurst?.(heart.position, { radius: 14 });
     events.emit('bossHeartBreak', { phase });
     if (phase === 0) {
       startPhase(1);
