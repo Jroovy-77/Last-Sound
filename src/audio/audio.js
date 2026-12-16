@@ -604,6 +604,43 @@ export function createAudio(events) {
   events.on('bossTell', ({ at }) => play('telegraph_muffler', { at }));
   events.on('bossHit', ({ at }) => play('muffler_slam', { at, rate: 0.8 }));
   events.on('bossWave', ({ at }) => play('muffler_slam', { at, rate: 1.1, gain: 0.8 }));
+  // Sucked into the mouth: air rushing in (noise, band sweeping up), a falling low groan, a gulp.
+  events.on('bossSuck', ({ time }) => {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const end = t + time;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.9, end - 0.05);
+    out.gain.exponentialRampToValueAtTime(0.0001, end + 0.12);
+    out.connect(sfxBus);
+    const n = ctx.createBufferSource();
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (time + 0.3)), ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 2.5;
+    bp.frequency.setValueAtTime(250, t);
+    bp.frequency.exponentialRampToValueAtTime(2600, end);
+    n.connect(bp).connect(out);
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(38, end);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 400;
+    const og = ctx.createGain();
+    og.gain.value = 0.35;
+    o.connect(lp).connect(og).connect(out);
+    n.start(t);
+    o.start(t);
+    n.stop(end + 0.2);
+    o.stop(end + 0.2);
+    play('muffler_slam', { rate: 0.6, gain: 0.9, when: time }); // the gulp as the screen closes
+  });
   events.on('songPickup', () => {
     const t = ctx?.currentTime ?? 0;
     pickupStep = t - lastPickup < PICKUP_CHAIN ? Math.min(pickupStep + 1, PICKUP_STEPS) : 1;

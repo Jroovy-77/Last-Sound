@@ -16,6 +16,7 @@ import { createSpirits } from './entities/spirits.js';
 import { createCombat } from './combat/combat.js';
 import { createVfx } from './fx/vfx.js';
 import { createOutline } from './fx/outline.js';
+import { createSwirl } from './fx/swirl.js';
 import { createHud } from './ui/hud.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
@@ -163,6 +164,7 @@ function checkExit() {
 const input = createInput();
 const vfx = createVfx(scene);
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
+const swirl = createSwirl(renderer); // boss suck-in whirlpool over the finished frame
 const enemies = createEnemies(scene, events, vfx);
 const spawner = createSpawner(enemies);
 const groove = createGroove(); // Hits: +1 per combo skill cast
@@ -391,6 +393,7 @@ function frame(now) {
   sun.target.position.copy(player.position);
   level.update?.(frameDt, player.position, iso.camera, renderer); // real maps: cutaway, beacon
   outline.render(scene, iso.camera);
+  swirl.render(boss?.swirl ?? 0);
   enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
   dmgNums.update(iso.camera, paused ? 0 : frameDt);
   audio.setMusicTier(groove.tier);

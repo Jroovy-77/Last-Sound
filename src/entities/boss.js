@@ -136,6 +136,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     ui.hideHud();
     const o = player.object;
     suck = { t: 0, from: o.position.clone(), rotY: o.rotation.y, gust: 0, closed: false };
+    events.emit('bossSuck', { time: BOSS.suck.time });
   }
 
   /** Mouth of the boss (world): the kid is pulled in here. */
@@ -352,6 +353,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     /** Live boss position (it walks); main.js frames the camera on it. */
     get position() { return group.position; },
     /** Intro or inside the belly: main.js stops the rest of the sim and only runs the boss. */
+    /** 0..1 screen whirlpool while the kid is sucked in (main.js, fx/swirl.js). */
+    get swirl() { return suck ? Math.min(1, suck.t / BOSS.suck.time) ** 2 : 0; },
     get cinematic() { return !!intro || phase === 2; },
     /** Camera override while a cinematic aims it, else null (main.js frames kid + boss). */
     get camera() {
