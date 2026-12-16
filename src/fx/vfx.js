@@ -624,6 +624,39 @@ export function createVfx(scene) {
       play('ring', m, color, Math.max(0.12, life), 0.35);
     },
 
+    /** Boss lands from a jump: wide smoke ring, ground dust, blown motes and thrown chunks. */
+    bossLand(at, radius) {
+      ink.emit({ p: { x: at.x, y: 0.4, z: at.z }, life: 0.6, w: radius * 2.2, shape: SHAPE.DOT, color: SMOKE, alpha: 0.4 });
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * 2 * PI + rnd(-0.2, 0.2);
+        const s = rnd(1, 2) * radius;
+        ink.emit({
+          p: { x: at.x + Math.cos(a) * radius * 0.4, y: rnd(0.2, 0.5), z: at.z + Math.sin(a) * radius * 0.4 },
+          v: { x: Math.cos(a) * s, y: rnd(0.3, 1), z: Math.sin(a) * s },
+          life: rnd(0.8, 1.3), drag: 2.5, w: rnd(1, 1.8), shape: SHAPE.DOT, color: SMOKE, alpha: 0.4,
+          rot: rnd(0, 2 * PI), spin: rnd(-1.5, 1.5), delay: rnd(0, 0.05),
+        });
+      }
+      dust(at, 10, radius);
+      blownDust(at, radius * 0.6, Math.round(20 + radius * 6), 0xd8cfc0, { swirl: 0.8 });
+      debris({ x: at.x, y: 0.2, z: at.z }, null, 10, 1.4);
+    },
+
+    /** Instrument stolen: streaks of its color flow from `from` (kid) into `to` (boss mic) for `life` s. */
+    stealBeam(from, to, color, life = 1.2) {
+      const fy = from.y ?? 0.8;
+      const ty = to.y ?? 1.6;
+      const travel = 0.35;
+      const v = { x: (to.x - from.x) / travel, y: (ty - fy) / travel, z: (to.z - from.z) / travel };
+      const n = Math.round(life * 40);
+      for (let i = 0; i < n; i++) {
+        const delay = (i / n) * Math.max(0, life - travel);
+        const p = { x: from.x + rnd(-0.12, 0.12), y: fy + rnd(-0.12, 0.12), z: from.z + rnd(-0.12, 0.12) };
+        glow.emit({ p, v, life: travel, w: rnd(0.05, 0.09), len: 0.2, stretch: 0.03, color: i % 4 ? color : 0xffffff, alpha: 0.9, delay });
+        if (i % 5 === 0) glow.emit({ p, life: 0.2, w: 0.6, shape: SHAPE.DOT, color, alpha: 0.35, delay });
+      }
+    },
+
     /** One tick of a held flute beam (finale / spinning sweep): mark + a few streaks, no dust. */
     beamTick(origin, dir, range, width, color, { streaks = 6 } = {}) {
       const m = acquire('line');
