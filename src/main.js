@@ -127,7 +127,7 @@ function loadZone(id) {
   minimap.setQuest(miniboss ? questText(0) : null);
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
-  player.state.calm = !ZONES[id].timed; // practice room / theater: timid walk
+  player.state.calm = !ZONES[id].timed && !level.boss; // practice room: timid walk; boss room: normal walk
   iso.snapTo(cameraTarget(), level.boss ? BOSS_ZOOM : 1);
   hud.showBanner(ZONES[id].name, zoneSubtitle(id));
 }
@@ -264,6 +264,7 @@ const screens = createScreens(
     resume: () => setPaused(false),
     restart: () => { loadZone(zoneId); setPaused(false); },
     quit: () => loadZone(firstZone),
+    bossTest: () => { location.search = '?zone=theater&all=1'; }, // dev: reload straight into the boss room
     sound: (k) => audio.play(...MENU_SOUND[k]),
     changed: () => { applySettings(); saveSettings(settings); },
   },
