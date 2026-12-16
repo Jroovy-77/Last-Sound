@@ -87,7 +87,7 @@ export function createSpirits(scene, player, combat, events) {
     s.lunge = SPIRIT.attackTime;
     s.lungeDir = dir || { x: Math.sin(player.state.facing), z: Math.cos(player.state.facing) };
     if (s.casting === 0) playOnce(s, 'attack', SPIRIT.attackClipTime);
-    player.react('attack', instrument);
+    player.react('attack', instrument, dir);
   });
 
   events.on('switch', ({ instrument }) => {

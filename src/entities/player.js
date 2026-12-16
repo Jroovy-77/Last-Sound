@@ -8,6 +8,7 @@ const SKILL_POSE_TIME = { wave: 0.6, shield: 0.7, echo: 0.6, finale: 1.0 };
 const HIT_POSE_TIME = 0.3;
 const SWITCH_POSE_TIME = 0.3;
 import { instantiate } from './models.js';
+import { createCommandPose } from './commandPose.js';
 
 // Placeholder kid built from primitives (used only if kid.glb fails to load).
 // Silhouette cues from the design: oversized mustard hoodie, big head, red sneakers, white headphones.
@@ -55,11 +56,11 @@ function buildModelKid() {
   const root = new THREE.Group();
   root.add(anim.root);
   anim.play('idle');
-  return { root, body: anim.root, anim };
+  return { root, body: anim.root, anim, command: createCommandPose(anim.model) };
 }
 
 export function createPlayer(scene, spawn) {
-  const { root, body, anim } = buildModelKid() || buildPlaceholderKid();
+  const { root, body, anim, command } = buildModelKid() || buildPlaceholderKid();
   root.position.copy(spawn);
   scene.add(root);
 
@@ -208,7 +209,13 @@ export function createPlayer(scene, spawn) {
    * Body language for attacks: 'attack' (normal beat, which = instrument) or 'cast' (combo skill, which = skill id).
    * Uses the upper-body clip when kid.glb has one, else a code-driven lean.
    */
-  function react(kind, which) {
+  function react(kind, which, dir) {
+    // Normal beat: code-driven "command" gesture toward the target (right arm up, palm out).
+    if (kind === 'attack' && command) {
+      command.fire(dir);
+      state.pose = 0;
+      return;
+    }
     const key = kind === 'cast' ? `skill_${which}` : `attack_${which}`;
     const length = kind === 'cast' ? SKILL_POSE_TIME[which] ?? 0.6 : ATTACK_POSE_TIME;
     if (anim?.playUpper(key, length)) {
@@ -250,6 +257,7 @@ export function createPlayer(scene, spawn) {
       } else anim.play('idle', { fade: 0.2 });
     }
     anim.update(dt);
+    command?.apply(dt, state.facing, anim.upperBusy() || state.rollTime > 0 || state.actionTime > 0);
 
     let lean = 0;
     let lift = 0;
