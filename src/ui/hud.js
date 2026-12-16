@@ -1,4 +1,6 @@
 import { INSTRUMENTS, INSTRUMENT_INFO, COMBOS, COMBO_ORDER, COMBO_WINDOW, SKILL_LEVELS } from '../config.js';
+import { addMotes } from './motes.js';
+import { ember, puff, smudge, fogBank, hazeRgb } from './hazeArt.js';
 
 // DOM HUD, styled as a frameless "sheet music" layer over the gray world (see style.css, HUD block).
 //   top-left  minimap (minimap.js)          top-right  hearts
@@ -16,10 +18,10 @@ const arrow = (chord) =>
   `<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${ROT[chord]}deg)" aria-hidden="true">` +
   '<path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg>';
 
-const HEART_PATH = 'M12 20.5s-7.6-4.7-9.6-9.4C.9 7.4 3.4 3.8 7 3.8c2.1 0 3.7 1.1 5 2.9 1.3-1.8 2.9-2.9 5-2.9 3.6 0 6.1 3.6 4.6 7.3-2 4.7-9.6 9.4-9.6 9.4z';
-const heart = () =>
-  `<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path class="h-fill" d="${HEART_PATH}"/>` +
-  `<path class="h-line" d="${HEART_PATH}"/><path class="h-shine" d="M6.6 6.8c-1.3.3-2 1.6-1.8 2.9"/></svg>`;
+// Hearts are embers (docs/ui-design.md §6.1): a puffy warm glow; lost = cold ash. Baked sprites
+// (hazeArt.js), 3 shapes so the row does not look stamped, each turned a little.
+const heart = (_, i = 0) =>
+  `<span class="heart" style="--lit:${ember(true, i % 3)};--ash:${ember(false, i % 3)};--r:${(i * 47) % 50 - 25}deg"></span>`;
 
 const ICONS = {
   guitar:
@@ -53,6 +55,7 @@ export function createHud(root, events) {
     `<div id="hud-hurt"></div>
      <div id="hud-banner" aria-live="polite"><div class="sub"></div><div class="title"></div><div class="rule"></div></div>
      <div id="hud-toast" aria-live="polite"></div>
+     <div id="hud-hint" aria-live="polite"><span class="h-key"></span><span class="h-text"><small>Finish with</small><b></b></span></div>
      <div id="hud-hearts" role="img"></div>
      <div id="hud-instruments">
        <kbd>Q</kbd>
@@ -67,7 +70,7 @@ export function createHud(root, events) {
      </div>
      <div id="hud-combos">
        ${COMBO_ORDER.map((id) => `<div class="combo locked" data-id="${id}">
-          <div class="cd"></div>
+          <div class="cd"><i></i></div>
           <span class="keys">${COMBOS[id].keys.map((k) => `<b>${arrow(k)}</b>`).join('')}</span>
           <span class="name">${COMBOS[id].name}</span>
           <span class="meta"><span class="cdt"></span>
@@ -86,12 +89,23 @@ export function createHud(root, events) {
   const windowBar = windowEl.firstElementChild;
   const instEls = Object.fromEntries([...root.querySelectorAll('.inst')].map((el) => [el.dataset.inst, el]));
   const beatEls = [...beatsEl.querySelectorAll('.beat')];
+  // hazy sprites (baked once) used as plain background images: no CSS filters
+  root.style.setProperty('--smudge', smudge());
+  root.style.setProperty('--fogbank', fogBank());
+  root.style.setProperty('--glow', ember(true, 1));
+  root.style.setProperty('--puff-empty', puff());
+  const beatPuff = (b) => (b ? puff(hazeRgb(INSTRUMENT_INFO[b.instrument].color), true) : '');
+  // dust drifting in warm light around each piece (motes.js: one shared canvas, no CSS effects)
+  addMotes(heartsEl, { n: 9, warm: true, rise: 9, size: [3, 6] });
+  addMotes($('#hud-instruments'), { n: 6, rise: 8 });
+  addMotes(beatsEl, { n: 14, warm: true, rise: 12, size: [3, 8] });
+  addMotes($('#hud-combos'), { n: 8, rise: 8, size: [3, 6] });
   const combos = Object.fromEntries(
     [...root.querySelectorAll('.combo')].map((el) => [
       el.dataset.id,
       {
         el,
-        cd: el.querySelector('.cd'),
+        cd: el.querySelector('.cd i'),
         cdt: el.querySelector('.cdt'),
         pips: [...el.querySelectorAll('.pips i')],
         keys: [...el.querySelectorAll('.keys b')],
@@ -111,13 +125,17 @@ export function createHud(root, events) {
   let bannerTimer = 0;
   const played = []; // last 3 beats as the HUD saw them (the tracker empties itself on a cast)
   let holdUntil = 0; // keep the 3 combo beats lit for a moment after a cast
+  let hintKey = ''; // chord suggested as the 3rd beat when 2 beats already match a ready combo
+  const hintEl = root.querySelector('#hud-hint');
+  const hintKeyEl = hintEl.querySelector('.h-key');
+  const hintName = hintEl.querySelector('b');
 
   function renderHearts(h, max) {
     if (max !== maxHearts) {
       heartsEl.innerHTML = Array.from({ length: max }, heart).join('');
       maxHearts = max;
     }
-    const els = heartsEl.children;
+    const els = heartsEl.querySelectorAll('.heart');
     for (let i = 0; i < max; i++) {
       const full = i < h;
       els[i].classList.toggle('empty', !full);
@@ -125,7 +143,7 @@ export function createHud(root, events) {
       if (full && hearts >= 0 && i >= hearts) replay(els[i], 'regain');
     }
     heartsEl.classList.toggle('low', h === 1);
-    heartsEl.setAttribute('aria-label', `หัวใจ ${h} จาก ${max}`);
+    heartsEl.setAttribute('aria-label', `Hearts ${h} of ${max}`);
     hearts = h;
   }
 
@@ -156,16 +174,17 @@ export function createHud(root, events) {
         const b = played[i];
         el.firstElementChild.innerHTML = b ? arrow(b.chord) : '';
         el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '');
+        el.style.setProperty('--puff', beatPuff(b));
         el.classList.toggle('on', !!b);
       });
       replay(beatEls[2], 'pop');
       replay(beatsEl, 'cast');
       const name = COMBOS[id].name + (level > 1 ? `  Lv${level}` : '');
-      toast(band ? `${name} · เต็มวง!` : name, band ? 'cast band' : 'cast', hex(INSTRUMENT_INFO[instrument].color));
+      toast(band ? `${name} · Full band!` : name, band ? 'cast band' : 'cast', hex(INSTRUMENT_INFO[instrument].color));
     });
     events.on('fizzle', ({ id, reason }) => {
       replay(combos[id]?.el, 'deny');
-      toast(reason === 'locked' ? `${COMBOS[id].name} · ยังไม่ปลด` : `${COMBOS[id].name} · รอคูลดาวน์`, 'fizzle');
+      toast(reason === 'locked' ? `${COMBOS[id].name} · Locked` : `${COMBOS[id].name} · On cooldown`, 'fizzle');
     });
     events.on('switch', ({ instrument }) => replay(instEls[instrument], 'swap'));
     events.on('playerHit', () => {
@@ -211,6 +230,7 @@ export function createHud(root, events) {
           const b = recent[i];
           el.firstElementChild.innerHTML = b ? arrow(b.chord) : '';
           el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '');
+        el.style.setProperty('--puff', beatPuff(b));
           el.classList.toggle('on', !!b);
           if (b && i === recent.length - 1) replay(el, 'pop');
         });
@@ -221,6 +241,7 @@ export function createHud(root, events) {
       windowBar.style.transform = `scaleX(${Math.max(0, left).toFixed(3)})`;
 
       const progress = tracker.progress(now);
+      let hint = '';
       for (const id of COMBO_ORDER) {
         const c = combos[id];
         const lv = skills.level(id);
@@ -235,9 +256,14 @@ export function createHud(root, events) {
         if (lv !== c.lv) {
           c.lv = lv;
           c.pips.forEach((p, i) => p.classList.toggle('on', i < lv));
-          c.el.setAttribute('aria-label', `${COMBOS[id].name} เลเวล ${lv}`);
+          c.el.setAttribute('aria-label', `${COMBOS[id].name} level ${lv}`);
         }
-        c.cd.style.transform = `scaleX(${f.toFixed(3)})`;
+        const fk = f.toFixed(3);
+        if (fk !== c.fk) { // fog slides off to the right and thins out as the skill recharges
+          c.fk = fk;
+          c.cd.style.transform = `translateX(${((1 - f) * 100).toFixed(1)}%)`;
+          c.cd.style.opacity = (0.55 + 0.45 * f).toFixed(2);
+        }
         const t = state === 'cooling' ? skills.cooldownLeft(id).toFixed(1) : '';
         if (t !== c.cdText) c.cdt.textContent = c.cdText = t;
         const p = state === 'ready' ? progress[id] : 0;
@@ -249,6 +275,17 @@ export function createHud(root, events) {
             k.classList.toggle('next', p > 0 && i === p);
           });
         }
+        if (p === 2) hint = id;
+      }
+      // 2 of 3 beats in: a hazy pop-up rises over the staff with the arrow that finishes the combo
+      if (holding || recent.length !== 2) hint = '';
+      if (hint !== hintKey) {
+        hintKey = hint;
+        if (hint) {
+          hintKeyEl.innerHTML = arrow(COMBOS[hint].keys[2]);
+          hintName.textContent = COMBOS[hint].name;
+          replay(hintEl, 'show');
+        } else hintEl.classList.remove('show');
       }
     },
   };

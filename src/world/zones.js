@@ -88,7 +88,7 @@ function plaza({ size, spawn, exits }) {
 
 export const ZONES = {
   tutorial: {
-    name: 'ห้องซ้อมดนตรี',
+    name: 'Studio',
     size: [22, 16],
     timed: false,
     spawn: [0, 4],
@@ -101,7 +101,7 @@ export const ZONES = {
     theme: { background: 0x6f6f72, fogNear: 14, fogFar: 40 },
   },
   stage1: {
-    name: 'ถนนรถติดร้าง',
+    name: 'Gridlock',
     size: [120, 120],
     timed: true,
     spawn: [0, 0],
@@ -110,7 +110,7 @@ export const ZONES = {
     theme: { background: 0x8a8a8c, fogNear: 12, fogFar: 38 },
   },
   stage2: {
-    name: 'สถานีรถไฟใต้ดิน',
+    name: 'Subway',
     size: [120, 120],
     timed: true,
     spawn: [0, 0],
@@ -119,7 +119,7 @@ export const ZONES = {
     theme: { background: 0x2e2e33, fogNear: 6, fogFar: 26 },
   },
   stage3: {
-    name: 'ลานหน้าโรงละคร',
+    name: 'Plaza',
     size: [120, 120],
     timed: true,
     spawn: [0, 10],
@@ -128,7 +128,7 @@ export const ZONES = {
     theme: { background: 0x7c7a80, fogNear: 12, fogFar: 40 },
   },
   theater: {
-    name: 'ในโรงละคร',
+    name: 'Theater',
     size: [36, 30],
     timed: false,
     spawn: [0, 10],

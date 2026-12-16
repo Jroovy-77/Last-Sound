@@ -1,18 +1,101 @@
-// Top-left minimap in the Diablo IV / Hell Clock style: frameless, translucent rectangle that
-// fades out at the edges, walkable ground drawn as a faint fill with bright outlines, revealed
-// only where the kid has been (fog of war), zone name on top. Rotated with the iso camera like
+// Top-right minimap, "Silent Dust" style (docs/ui-design.md §6.3): a patch wiped clean on
+// fogged glass (shape, haze and rim are baked once, see bakeGlass), walkable ground drawn as a faint fill with bright
+// outlines, revealed only where the kid has been (fog of war), zone name under it. Rotated with the iso camera like
 // Diablo IV: screen-up = map-up, so the map always matches what is on screen.
 //
 // Per zone: a blocked mask is baked once (4 px/m) and turned into an outline image with a
 // pixel pass. An "explored" canvas grows as the kid walks; the visible map = outline image
 // masked by explored, recomposited only when something new is revealed.
 
-const W = 300; // CSS px
+import { addMotes } from './motes.js';
+
+const W = 200; // CSS px
 const H = 200;
-const VIEW = 64; // metres across the width
+const VIEW = 50; // metres across the width
 const PX_PER_M = 4; // bake resolution
 const REVEAL_RADIUS = 16; // metres revealed around the kid
 const REVEAL_STEP = 1.5; // re-reveal after moving this far
+// Wiped-glass patch (100 x 100 units, scaled to W x H): drawn and clipped in the canvas, no CSS mask.
+const BLOB = new Path2D('M51 9c19-1 37 13 39 33 3 21-11 41-33 46-23 5-44-9-48-31C5 34 27 10 51 9z');
+
+/** Soft round blob (radial gradient to transparent). */
+function blob(g, x, y, r, rgb, a) {
+  const grd = g.createRadialGradient(x, y, 0, x, y, r);
+  grd.addColorStop(0, `rgba(${rgb},${a})`);
+  grd.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grd;
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+/**
+ * The hazy disc, baked once (concept art: a pale fog patch with a dry-brush edge).
+ * base: mottled pale fog under the map. rim: ragged dry-brush edge + scattered dust over it.
+ */
+function bakeGlass(dpr) {
+  const make = () => {
+    const c = document.createElement('canvas');
+    c.width = W * dpr;
+    c.height = H * dpr;
+    const g = c.getContext('2d');
+    g.scale((W * dpr) / 100, (H * dpr) / 100);
+    return [c, g];
+  };
+  let seed = 3;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  const [base, b] = make();
+  b.save();
+  b.clip(BLOB);
+  b.fillStyle = 'rgba(150,143,128,0.78)';
+  b.fillRect(0, 0, 100, 100);
+  for (let i = 0; i < 40; i++) { // mottled fog: lighter and darker clouds
+    const light = rand() > 0.4;
+    blob(b, 10 + rand() * 80, 10 + rand() * 80, 8 + rand() * 18, light ? '206,198,180' : '96,91,80', light ? 0.22 : 0.16);
+  }
+  b.restore();
+
+  const [rim, r] = make();
+  // soft inner shade so the edge reads as a rim
+  r.save();
+  r.clip(BLOB);
+  r.lineJoin = 'round';
+  r.strokeStyle = 'rgba(40,37,32,0.22)';
+  r.lineWidth = 7;
+  r.stroke(BLOB);
+  r.restore();
+  // dry-brush edge: many short pale dabs and specks scattered around the outline
+  for (let i = 0; i < 900; i++) {
+    const a = rand() * Math.PI * 2;
+    const k = rand();
+    const d = 40 + (k * k) * 12 * (rand() > 0.5 ? 1 : -0.4); // mostly just outside, some inside
+    const x = 50 + Math.cos(a) * d;
+    const y = 50 + Math.sin(a) * d;
+    r.fillStyle = `rgba(200,192,174,${(0.12 + rand() * 0.4).toFixed(2)})`;
+    const sz = 0.25 + rand() * 0.8;
+    r.fillRect(x, y, sz, sz);
+  }
+  r.lineCap = 'round';
+  for (let i = 0; i < 14; i++) { // a few brush strokes along the edge
+    const a = rand() * Math.PI * 2;
+    r.strokeStyle = `rgba(196,188,170,${(0.1 + rand() * 0.18).toFixed(2)})`;
+    r.lineWidth = 0.8 + rand() * 2.4;
+    r.beginPath();
+    r.arc(50, 50, 39 + rand() * 6, a, a + 0.25 + rand() * 0.6);
+    r.stroke();
+  }
+  return { base, rim };
+}
+
+/** Warm glowing dot for the kid (no shadowBlur per frame). */
+function bakeKid() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 48;
+  const g = c.getContext('2d');
+  blob(g, 24, 24, 22, '217,163,91', 0.45);
+  blob(g, 24, 24, 9, '255,226,170', 1);
+  blob(g, 24, 24, 4, '255,248,230', 1);
+  return c;
+}
 
 export function createMinimap(root) {
   const wrap = document.createElement('div');
@@ -24,9 +107,12 @@ export function createMinimap(root) {
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   wrap.appendChild(canvas);
+  addMotes(wrap, { n: 12, rise: 8, size: [3, 7] }); // dust drifting off the wiped glass
   root.appendChild(wrap);
   const ctx = canvas.getContext('2d');
   ctx.scale(dpr, dpr);
+  const glass = bakeGlass(dpr);
+  const kidDot = bakeKid();
 
   let bounds = null;
   let outline = null; // full map, outline style
@@ -67,14 +153,22 @@ export function createMinimap(root) {
     const blocked = (x, y) => x < 0 || y < 0 || x >= w || y >= h || src[(y * w + x) * 4] > 127;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        if (blocked(x, y)) continue;
-        const edge = blocked(x - 1, y) || blocked(x + 1, y) || blocked(x, y - 1) || blocked(x, y + 1);
         const i = (y * w + x) * 4;
-        if (edge) { out[i] = 232; out[i + 1] = 226; out[i + 2] = 212; out[i + 3] = 235; }
-        else { out[i] = 150; out[i + 1] = 146; out[i + 2] = 138; out[i + 3] = 60; }
+        if (blocked(x, y)) { out[i] = 70; out[i + 1] = 66; out[i + 2] = 58; out[i + 3] = 150; continue; } // buildings: darker fog
+        const edge = blocked(x - 1, y) || blocked(x + 1, y) || blocked(x, y - 1) || blocked(x, y + 1);
+        if (edge) { out[i] = 52; out[i + 1] = 48; out[i + 2] = 41; out[i + 3] = 170; } // soft ink edge
+        else { out[i] = 214; out[i + 1] = 206; out[i + 2] = 188; out[i + 3] = 60; }
       }
     }
     o.putImageData(img, 0, 0);
+    // soften once at bake time (painted look); never a filter per frame
+    const soft = document.createElement('canvas');
+    soft.width = w;
+    soft.height = h;
+    const sg = soft.getContext('2d');
+    sg.filter = 'blur(1.2px)';
+    sg.drawImage(outline, 0, 0);
+    outline = soft;
 
     explored = document.createElement('canvas');
     explored.width = w;
@@ -125,6 +219,11 @@ export function createMinimap(root) {
     };
 
     ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(glass.base, 0, 0, W, H);
+    ctx.save(); // map and enemies stay inside the wiped patch
+    ctx.scale(W / 100, H / 100);
+    ctx.clip(BLOB);
+    ctx.scale(100 / W, 100 / H);
     // Same basis as project(), as a canvas matrix: baked px -> world -> map px.
     ctx.save();
     ctx.translate(cx, cy);
@@ -139,11 +238,14 @@ export function createMinimap(root) {
       const [x, y] = toPx(e.position.x, e.position.z);
       if (x < 0 || y < 0 || x > W || y > H) continue;
       const big = e.kind === 'muffler';
-      ctx.fillStyle = big ? '#c06aff' : '#ff5a4a';
+      ctx.fillStyle = big ? '#8c3524' : '#3a3630'; // dark specks; big ones rust
       ctx.beginPath();
       ctx.arc(x, y, big ? 3.5 : 2, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    ctx.restore(); // end of the glass clip
+    ctx.drawImage(glass.rim, 0, 0, W, H);
 
     // Open exit: glowing diamond, or an arrow on the edge when off-map
     if (exit) {
@@ -151,12 +253,10 @@ export function createMinimap(root) {
       // Clamp to an ellipse inside the edge fade so the arrow stays readable.
       const dx = ex - cx;
       const dy = ey - cy;
-      const t = Math.min(1, 1 / Math.max(1e-6, Math.hypot(dx / (cx * 0.72), dy / (cy * 0.72))));
+      const t = Math.min(1, 1 / Math.max(1e-6, Math.hypot(dx / (cx * 0.74), dy / (cy * 0.74))));
       ctx.save();
       ctx.translate(cx + dx * t, cy + dy * t);
-      ctx.fillStyle = '#ffd76a';
-      ctx.shadowColor = '#ffb020';
-      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#e2ad62';
       ctx.beginPath();
       if (t < 1) {
         ctx.rotate(Math.atan2(dy, dx));
@@ -172,23 +272,8 @@ export function createMinimap(root) {
       ctx.restore();
     }
 
-    // Kid: small white arrow along facing (yaw, 0 = +Z)
-    const f = player.state.facing;
-    const [fu, fv] = project(Math.sin(f), Math.cos(f), up, right);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(Math.atan2(fv, fu));
-    ctx.fillStyle = '#fff';
-    ctx.shadowColor = '#000';
-    ctx.shadowBlur = 3;
-    ctx.beginPath();
-    ctx.moveTo(6, 0);
-    ctx.lineTo(-4, -4);
-    ctx.lineTo(-1.5, 0);
-    ctx.lineTo(-4, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    // Kid: the warm light in the middle (concept art)
+    ctx.drawImage(kidDot, cx - 12, cy - 12, 24, 24);
   }
 
   return { setLevel, update };

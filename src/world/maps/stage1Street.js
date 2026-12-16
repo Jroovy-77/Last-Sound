@@ -85,7 +85,7 @@ function cityFiller(kit, r) {
 
 export default {
   id: 1,
-  name: 'ถนนรถติดร้าง',
+  name: 'Gridlock',
   seed: 1601,
   layout: LAYOUT,
   // Look: a city frozen at dusk under an ash sky (docs/visual-plan.md, stage 1).

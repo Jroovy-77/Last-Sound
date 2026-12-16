@@ -57,50 +57,30 @@ body {
 }
 
 /* ---------- HUD ---------- */
-#hud-minimap {
-  position: absolute;
-  left: 10px;
-  top: 8px;
-  width: 300px;
-  /* translucent, frameless, fades out toward the edges */
-  background: radial-gradient(ellipse at center, #0009 35%, #0000 70%);
-}
-#hud-minimap canvas {
-  width: 300px;
-  height: 200px;
-  display: block;
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at center, #000 60%, #0000 100%);
-  mask-image: radial-gradient(ellipse 50% 50% at center, #000 60%, #0000 100%);
-}
-.minimap-title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 6px;
-  text-align: center;
-  z-index: 1;
-  font: 600 14px Georgia, 'Times New Roman', serif;
-  letter-spacing: 1px;
-  font-variant: small-caps;
-  color: #ece6d6;
-  text-shadow: 0 1px 3px #000, 0 0 6px #000;
-}
-/* HUD design tokens. Frameless "sheet music" layer: parchment serif text on soft dark fades,
-   colour only from the instruments (the one thing in the gray world that has colour) and gold for
-   combos. Every state also has a shape or text cue, not colour alone.
+/* "Silent Dust" (docs/ui-design.md): no frames, no hard edges. Things the player owns glow warm
+   (lamp); silence is cold gray fog. Every state also has a shape or text cue, not colour alone.
    Sizes are in em off #ui's font-size, which scales with the window (about 17 px at 1920x1080). */
 #ui {
-  --ink: #ece6d6;
-  --ink-2: #b8b1a2;
-  --ink-3: #6e695f;
-  --gold: #ffd76a;
-  --gold-deep: #d9993a;
-  --blood: #e8564a;
-  --shade: 8, 7, 6;
-  --serif: Georgia, 'Leelawadee UI', 'Leelawadee', Tahoma, serif;
-  --pad: max(14px, 1.1em);
+  --ash: #14130f;
+  --fog: #8a8478;
+  --fog-deep: #4a463e;
+  --smoke: #cfc8ba;
+  --lamp: #d9a35b;
+  --rust: #a8432f;
+  /* older names, still read by enemy bars and the boss HUD */
+  --ink: var(--smoke);
+  --ink-2: #a39d90;
+  --ink-3: #6b665c;
+  --gold: var(--lamp);
+  --gold-deep: #a87a3e;
+  --blood: var(--rust);
+  --shade: 20, 19, 15;
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; /* font TBD: docs/ui-design.md §3 */
+  --pad: max(18px, 1.6em);
+  --haze: 0 0 0.75em var(--ash), 0 0 0.2em var(--ash);
   font: 400 clamp(13px, 0.45vw + 0.4vh + 4px, 21px) / 1.25 var(--serif);
-  color: var(--ink);
+  color: var(--smoke);
+  text-shadow: var(--haze);
   -webkit-font-smoothing: antialiased;
 }
 #ui kbd {
@@ -110,116 +90,152 @@ body {
   height: 1.55em;
   padding: 0 0.3em;
   box-sizing: border-box;
-  border-radius: 0.32em;
-  border: 1px solid rgba(236, 230, 214, 0.35);
-  border-bottom-width: 2px;
-  background: rgba(var(--shade), 0.55);
+  border-radius: 0.4em 0.3em 0.45em 0.35em;
+  border: 1px solid rgba(207, 200, 186, 0.28);
+  background: rgba(var(--shade), 0.5);
   font: 600 0.72em/1 ui-monospace, Consolas, monospace;
   color: var(--ink-2);
+  text-shadow: none;
 }
-#hud-hearts, #hud-instruments, #hud-beats, #hud-combos, #hud-banner, #hud-toast { position: absolute; }
+#hud-hearts, #hud-instruments, #hud-beats, #hud-combos, #hud-banner, #hud-toast, #hud-hint { position: absolute; }
 
-/* ---- hearts (top-right) ---- */
-#hud-hearts {
+/* dust motes (motes.js): one canvas over the UI, drawn in JS */
+#motes { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
+
+/* ---- minimap (top-right): patch wiped clean on fogged glass ---- */
+#hud-minimap {
+  position: absolute;
   right: calc(var(--pad) + env(safe-area-inset-right, 0px));
-  top: calc(var(--pad) * 0.8 + env(safe-area-inset-top, 0px));
+  top: calc(var(--pad) * 0.7 + env(safe-area-inset-top, 0px));
+  width: 12em;
   display: flex;
-  gap: 0.28em;
-  padding: 0.5em 0.2em 0.5em 1.6em;
-  background: radial-gradient(ellipse 70% 90% at 70% 50%, rgba(var(--shade), 0.55), rgba(var(--shade), 0) 75%);
+  flex-direction: column;
 }
-.heart { width: 1.75em; height: 1.75em; overflow: visible; filter: drop-shadow(0 2px 2px #0009); }
-.heart .h-fill { fill: var(--blood); transition: fill 0.25s, opacity 0.25s; }
-.heart .h-line { fill: none; stroke: #2a0d0b; stroke-width: 1.4; stroke-linejoin: round; opacity: 0.7; }
-.heart .h-shine { fill: none; stroke: #ffd1c8; stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }
-/* Empty heart = hollow outline (shape cue, not just a darker colour) */
-.heart.empty .h-fill { fill: rgba(var(--shade), 0.3); }
-.heart.empty .h-line { stroke: var(--ink-2); stroke-width: 1.5; opacity: 0.55; }
-.heart.empty .h-shine { opacity: 0; }
-.heart.break { animation: heart-break 0.5s ease-out; }
-.heart.regain { animation: heart-regain 0.45s ease-out; }
-#hud-hearts.low .heart:not(.empty) { animation: heart-beat 0.9s ease-in-out infinite; }
+#hud-minimap canvas {
+  position: relative;
+  width: 12em;
+  height: 12em;
+  display: block;
+}
+.minimap-title {
+  order: 2;
+  margin-top: 0.2em;
+  text-align: center;
+  font-size: 0.82em;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-transform: uppercase;
+  color: var(--fog);
+}
+
+/* ---- hearts = embers (top-left) ---- */
+#hud-hearts {
+  left: calc(var(--pad) + env(safe-area-inset-left, 0px));
+  top: calc(var(--pad) + env(safe-area-inset-top, 0px));
+  display: flex;
+  gap: 0.45em;
+}
+/* baked glow sprites (hazeArt.js): --lit = warm puffy light, --ash = cold smoke. No CSS filters. */
+.heart {
+  width: 3.4em;
+  height: 3.4em;
+  margin: -0.7em -0.55em;
+  background: var(--lit) center / contain no-repeat;
+  transform: rotate(var(--r, 0deg));
+}
+/* lost = cold ash: the glow is gone, a gray smoke ring is left (shape cue, not just colour) */
+.heart.empty { background-image: var(--ash); }
+.heart.break { animation: ember-break 0.5s ease-out; }
+.heart.regain { animation: ember-regain 0.5s ease-out; }
+#hud-hearts.low .heart:not(.empty) { animation: heart-beat 0.86s ease-in-out infinite; }
 #hud-hearts.shake { animation: shake 0.32s; }
 #hud-hearts.shielded .heart:not(.empty) { animation: shielded 0.5s ease-out; }
-@keyframes heart-break {
-  0% { transform: scale(1.35); filter: drop-shadow(0 0 6px var(--blood)); }
-  40% { transform: scale(0.8) rotate(-8deg); }
-  100% { transform: none; }
+@keyframes ember-break {
+  0% { transform: rotate(var(--r)) scale(1.4); }
+  45% { transform: rotate(var(--r)) scale(0.82); }
+  100% { transform: rotate(var(--r)); }
 }
-@keyframes heart-regain { 0% { transform: scale(0.4); } 60% { transform: scale(1.2); } 100% { transform: none; } }
-@keyframes heart-beat { 0%, 100% { transform: none; } 15% { transform: scale(1.18); } 30% { transform: scale(0.96); } 45% { transform: scale(1.1); } }
-@keyframes shielded { 0% { filter: drop-shadow(0 0 8px #9fe6ff) brightness(1.4); } 100% { filter: drop-shadow(0 2px 2px #0009); } }
+@keyframes ember-regain {
+  0% { transform: rotate(var(--r)) scale(0.5); }
+  100% { transform: rotate(var(--r)); }
+}
+@keyframes heart-beat {
+  0%, 100% { transform: rotate(var(--r)); }
+  15% { transform: rotate(var(--r)) scale(1.16); }
+  30% { transform: rotate(var(--r)) scale(0.97); }
+  45% { transform: rotate(var(--r)) scale(1.08); }
+}
+@keyframes shielded { 0% { opacity: 0.5; } }
 @keyframes shake {
   20% { transform: translateX(-5px); } 40% { transform: translateX(4px); }
   60% { transform: translateX(-3px); } 80% { transform: translateX(2px); }
 }
 
-/* hurt flash: red at the screen edge only, the centre stays readable */
+/* hurt: rust breathes in from the screen edge, the centre stays readable */
 #hud-hurt {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(232, 86, 74, 0) 55%, rgba(200, 40, 30, 0.55) 100%);
+  background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(168, 67, 47, 0) 50%, rgba(140, 45, 28, 0.55) 100%);
 }
-#hud-hurt.flash { animation: hurt 0.55s ease-out; }
+#hud-hurt.flash { animation: hurt 0.6s ease-out; }
 @keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
 
-/* ---- instruments (bottom-left) ---- */
+/* ---- instruments (bottom-left): drawn with a finger in the dust ---- */
 #hud-instruments {
   left: calc(var(--pad) + env(safe-area-inset-left, 0px));
   bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
   display: flex;
-  align-items: center;
-  gap: 0.55em;
-  padding: 1.2em 2.2em 0.4em 0.6em;
-  background: radial-gradient(ellipse 75% 85% at 35% 65%, rgba(var(--shade), 0.6), rgba(var(--shade), 0) 72%);
+  align-items: flex-end;
+  gap: 0.5em;
 }
-#hud-instruments kbd { margin-bottom: 1.35em; }
+#hud-instruments kbd { margin-bottom: 1.5em; opacity: 0.8; }
 .inst {
   --c: #888;
+  --c-ui: color-mix(in srgb, var(--c) 58%, var(--fog));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3em;
-  width: 3.6em;
-  transition: transform 0.2s;
+  gap: 0.2em;
+  width: 3.8em;
+  transition: transform 0.25s;
 }
 .inst .disc {
-  position: relative;
+  background: var(--puff-empty) center / 130% 130% no-repeat;
   display: grid;
   place-items: center;
-  width: 2.8em;
-  height: 2.8em;
-  border-radius: 50%;
-  background: rgba(var(--shade), 0.7);
-  border: 1px dashed var(--ink-3);
-  color: var(--ink-3);
-  transition: all 0.2s;
+  width: 2.9em;
+  height: 2.9em;
+  color: var(--fog-deep);
+  transition: color 0.25s, width 0.25s, height 0.25s;
 }
-.inst-icon { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.inst-icon .thick { stroke-width: 3.4; }
-.inst-icon .dot { fill: rgba(var(--shade), 1); stroke-width: 1.2; }
-.inst .label { font-size: 0.78em; color: var(--ink-3); letter-spacing: 0.02em; transition: color 0.2s; }
-/* not owned yet: dark silhouette */
-.inst:not(.owned) .disc { opacity: 0.5; }
+.inst-icon { width: 80%; height: 80%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.inst-icon .thick { stroke-width: 3.2; }
+.inst-icon .dot { fill: var(--ash); stroke-width: 1.1; }
+.inst .label { font-size: 0.8em; letter-spacing: 0.08em; color: var(--fog); transition: color 0.25s; }
+/* not found yet: a faint shape under the dust */
+.inst:not(.owned) .disc { opacity: 0.45; }
 .inst:not(.owned) .label { opacity: 0; }
-.inst.owned .disc { border: 1px solid rgba(236, 230, 214, 0.28); color: var(--ink-2); }
-.inst.owned .label { color: var(--ink-2); }
-.inst.active { transform: translateY(-0.2em); }
+.inst.owned .disc { color: var(--fog); }
+.inst.active { transform: translateY(-0.15em); }
 .inst.active .disc {
   width: 3.3em;
   height: 3.3em;
-  color: #fff;
-  border: 2px solid var(--c);
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 45%, #000) 0%, rgba(var(--shade), 0.85) 70%);
-  box-shadow: 0 0 0.9em color-mix(in srgb, var(--c) 60%, transparent), inset 0 0 0.6em color-mix(in srgb, var(--c) 35%, transparent);
+  color: var(--c-ui);
 }
-.inst.active .label { color: var(--ink); font-weight: 700; }
-.inst.active .label::after { content: ''; display: block; height: 2px; margin-top: 0.15em; border-radius: 1px; background: var(--c); }
+.inst.active .label { color: var(--smoke); }
+.inst.active .label::after {
+  content: '';
+  display: block;
+  height: 0.16em;
+  margin-top: 0.12em;
+  border-radius: 50% 40% 60% 45%;
+  background: linear-gradient(90deg, transparent, var(--c-ui) 25%, var(--c-ui) 70%, transparent);
+}
 .inst.swap .disc { animation: swap 0.35s ease-out; }
-@keyframes swap { 0% { transform: scale(0.7) rotate(-20deg); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes swap { 0% { transform: scale(0.75); } 60% { transform: scale(1.1); } 100% { transform: none; } }
 
-/* ---- last 3 beats on a staff (bottom-centre) ---- */
+/* ---- last 3 beats as dust puffs (bottom-centre) ---- */
 #hud-beats {
   left: 50%;
   bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
@@ -227,259 +243,314 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.8em 3em 0.2em;
-  background: radial-gradient(ellipse 60% 80% at 50% 60%, rgba(var(--shade), 0.6), rgba(var(--shade), 0) 75%);
+  gap: 0.6em;
 }
-#hud-beats .staff {
-  position: relative;
-  display: flex;
-  gap: 1.1em;
-  padding: 0 1.4em;
-}
-/* 5 staff lines that fade out at both ends */
-#hud-beats .staff::before {
+/* the dark patch the puffs glow on (concept art: bottom band) */
+#hud-beats::before {
   content: '';
   position: absolute;
-  left: -1.5em;
-  right: -1.5em;
-  top: 50%;
-  height: 2.4em;
-  transform: translateY(-50%);
-  background: repeating-linear-gradient(to bottom, rgba(236, 230, 214, 0.2) 0 1px, transparent 1px 0.6em);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  inset: -1.4em -5em -1em;
+  z-index: -1;
+  background: var(--smudge) center / 100% 100% no-repeat;
+  opacity: 0.9;
 }
+#hud-beats .staff { position: relative; display: flex; gap: 0.8em; }
 .beat {
-  --c: var(--ink-3);
+  --c: var(--fog);
+  --c-ui: color-mix(in srgb, var(--c) 62%, var(--fog));
   position: relative;
   display: grid;
   place-items: center;
-  width: 3.2em;
-  height: 3.2em;
-  border-radius: 50%;
-  border: 1px solid rgba(236, 230, 214, 0.2);
-  background: radial-gradient(circle, rgba(var(--shade), 0.25) 40%, rgba(var(--shade), 0.55));
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  width: 3.6em;
+  height: 3.6em;
+}
+/* the puff: a baked hazy cloud (hazeArt.js), tinted by the instrument once a beat lands */
+.beat::before {
+  content: '';
+  position: absolute;
+  inset: -0.5em;
+  background: var(--puff-empty) center / contain no-repeat;
+  transition: transform 0.2s;
 }
 .beat .glyph { display: contents; }
-.beat .arrow { width: 1.55em; height: 1.55em; fill: #fff; filter: drop-shadow(0 1px 1px #000a); }
-.beat.on {
-  border: 2px solid var(--c);
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 55%, #000), rgba(var(--shade), 0.9) 75%);
-  box-shadow: 0 0 0.9em color-mix(in srgb, var(--c) 70%, transparent);
-}
-.beat.pop { animation: beat-pop 0.22s ease-out; }
-@keyframes beat-pop { 0% { transform: scale(1.3); } 100% { transform: none; } }
-#hud-beats.cast .beat.on {
-  border-color: var(--gold);
-  box-shadow: 0 0 1.2em var(--gold), 0 0 0.3em #fff inset;
-}
-#hud-beats.cast .staff::before { background: repeating-linear-gradient(to bottom, rgba(255, 215, 106, 0.55) 0 1px, transparent 1px 0.6em); }
-/* time left to continue the combo */
+.beat .arrow { position: relative; width: 1.5em; height: 1.5em; fill: var(--smoke); }
+.beat.on::before { background-image: var(--puff); transform: scale(1.12); }
+.beat.pop { animation: beat-pop 0.24s ease-out; }
+@keyframes beat-pop { 0% { transform: scale(1.35); } 100% { transform: none; } }
+#hud-beats.cast .beat.on::before { transform: scale(1.3); }
+/* combo window: a thin trail of warm dust that burns down */
 #hud-beats .window {
-  width: 11em;
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(236, 230, 214, 0.1);
+  width: 12em;
+  height: 0.2em;
+  border-radius: 50%;
+  background: rgba(138, 132, 120, 0.14);
   overflow: hidden;
   opacity: 0;
   transition: opacity 0.15s;
 }
 #hud-beats .window.live { opacity: 1; }
-#hud-beats .window i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transform-origin: center; }
+#hud-beats .window i { display: block; height: 100%; background: linear-gradient(90deg, transparent, var(--lamp) 20%, var(--lamp) 80%, transparent); transform-origin: center; }
 
-/* ---- combo list (bottom-right) ---- */
+/* ---- combo list (bottom-right): writing in the dust ---- */
 #hud-combos {
   right: calc(var(--pad) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--pad) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 0.35em;
-  min-width: 15.5em;
+  gap: 0.3em;
+  min-width: 15em;
 }
 .combo {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.6em;
-  height: 2.3em;
-  padding: 0 0.7em 0 0.55em;
-  border-radius: 0.45em;
-  overflow: hidden;
-  background: linear-gradient(90deg, rgba(var(--shade), 0.35), rgba(var(--shade), 0.78) 40%);
-  border: 1px solid rgba(236, 230, 214, 0.14);
-  transition: border-color 0.2s, opacity 0.2s;
+  height: 2.1em;
+  padding: 0 0.6em;
+  transition: opacity 0.25s;
 }
-/* cooldown: a dark sheet that shrinks toward the right edge */
-.combo .cd {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  transform-origin: right;
-  transform: scaleX(0);
-}
-.combo > :not(.cd) { position: relative; }
-.combo .keys { display: flex; gap: 0.15em; }
-.combo .keys b {
-  display: grid;
-  place-items: center;
-  width: 1.35em;
-  height: 1.35em;
-  border-radius: 0.25em;
-  background: rgba(236, 230, 214, 0.08);
-  transition: background 0.12s;
-}
-.combo .keys .arrow { width: 0.95em; height: 0.95em; fill: var(--ink-2); transition: fill 0.12s; }
-.combo .keys b.done { background: color-mix(in srgb, var(--gold) 30%, transparent); }
-.combo .keys b.done .arrow { fill: var(--gold); }
-.combo .keys b.next { background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 1px #fff inset; animation: blink 0.35s infinite alternate; }
-.combo .keys b.next .arrow { fill: #fff; }
-.combo .name { flex: 1; font-size: 0.92em; color: var(--ink); white-space: nowrap; }
-.combo .meta { display: flex; align-items: center; gap: 0.4em; }
-.combo .cdt { font: 600 0.78em ui-monospace, Consolas, monospace; color: var(--ink-2); min-width: 2.2em; text-align: right; }
-.combo .pips { display: flex; gap: 0.16em; }
-.combo .pips i { width: 0.36em; height: 0.36em; transform: rotate(45deg); border: 1px solid var(--ink-3); }
-.combo .pips i.on { background: var(--gold); border-color: var(--gold); }
-.combo .lock { display: none; width: 0.95em; height: 0.95em; fill: none; stroke: var(--ink-3); stroke-width: 2; }
-.combo.ready { border-color: rgba(255, 215, 106, 0.55); }
-.combo.ready::after {
+/* a soft dark smudge behind each row so it reads on bright fog */
+.combo::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--gold);
-  box-shadow: 0 0 6px var(--gold);
+  inset: 0 -0.6em;
+  background: var(--smudge) center / 100% 100% no-repeat;
 }
-.combo.primed { border-color: var(--gold); box-shadow: 0 0 0.8em rgba(255, 215, 106, 0.3); }
+/* cooldown: a bank of fog settles over the row, then drifts off to the right as it recharges */
+.combo .cd {
+  position: absolute;
+  inset: -0.3em -0.4em;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.combo .cd i {
+  position: absolute;
+  inset: 0 0 0 -30%;
+  background: var(--fogbank) center / 100% 100% no-repeat;
+  transform: translateX(100%);
+  opacity: 0;
+  will-change: transform;
+}
+.combo > :not(.cd) { position: relative; }
+.combo .keys { display: flex; gap: 0.2em; }
+.combo .keys b { display: grid; place-items: center; width: 1.3em; height: 1.3em; }
+.combo .keys .arrow { width: 1em; height: 1em; fill: var(--fog); transition: fill 0.35s ease-out; }
+.combo .keys b.done .arrow { fill: var(--lamp); }
+.combo .keys b.next .arrow { fill: var(--smoke); animation: blink 0.35s infinite alternate; }
+.combo .name { flex: 1; font-size: 1em; letter-spacing: 0.03em; color: var(--smoke); white-space: nowrap; }
+.combo .meta { display: flex; align-items: center; gap: 0.4em; z-index: 3; }
+.combo .cdt { font: 600 0.78em ui-monospace, Consolas, monospace; color: var(--smoke); min-width: 2.2em; text-align: right; }
+.combo .pips { display: flex; gap: 0.2em; }
+.combo .pips i { width: 0.34em; height: 0.34em; border-radius: 50%; background: var(--fog-deep); }
+.combo .pips i.on { background: var(--lamp); box-shadow: 0 0 4px var(--lamp); }
+.combo .lock { display: none; }
+.combo.primed .name { color: #f3e4c4; }
+.combo.cooling .keys .arrow { fill: var(--fog); }
 .combo.cooling .name { color: var(--ink-2); }
-/* locked: dark silhouette with a padlock */
-.combo.locked { opacity: 0.45; background: rgba(var(--shade), 0.55); border-style: dashed; }
-.combo.locked .name, .combo.locked .keys .arrow { color: var(--ink-3); fill: var(--ink-3); }
+/* locked: sunk in the dust, keys unknown */
+.combo.locked { opacity: 0.8; }
+.combo.locked .name { color: var(--fog); }
+.combo.locked .keys b { display: none; }
+.combo.locked .keys::before { content: '? ? ?'; width: 4.3em; color: var(--fog); letter-spacing: 0.1em; }
 .combo.locked .pips { display: none; }
-.combo.locked .lock { display: block; }
-.combo.fire { animation: combo-fire 0.45s ease-out; }
-.combo.refresh { animation: combo-refresh 0.5s ease-out; }
+.combo.fire { animation: combo-fire 0.5s ease-out; }
+.combo.refresh .name { animation: combo-refresh 0.6s ease-out; }
 .combo.deny { animation: shake 0.3s; }
-@keyframes combo-fire { 0% { background: rgba(255, 215, 106, 0.55); transform: translateX(-0.4em); } 100% { transform: none; } }
-@keyframes combo-refresh { 0% { box-shadow: 0 0 1.1em var(--gold); } 100% { box-shadow: none; } }
-@keyframes blink { to { opacity: 0.45; } }
+@keyframes combo-fire { 0% { transform: translateX(-0.4em); } 100% { transform: none; } }
+@keyframes combo-refresh { 0% { color: #fff3d6; text-shadow: 0 0 0.6em var(--lamp); } }
+@keyframes blink { to { opacity: 0.4; } }
 
-/* ---- cast / fizzle toast (just above the beats) ---- */
+/* ---- cast / fizzle toast: rises off the kid and dissolves ---- */
 #hud-toast {
   left: 50%;
-  bottom: calc(var(--pad) + 6.6em + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--pad) + 7.2em + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   padding: 0.2em 1.6em;
   white-space: nowrap;
-  font-size: 1.35em;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 1.45em;
+  letter-spacing: 0.06em;
   opacity: 0;
-  color: var(--gold);
-  text-shadow: 0 0 0.5em color-mix(in srgb, var(--c, var(--gold)) 80%, transparent), 0 2px 3px #000;
+  color: color-mix(in srgb, var(--c, var(--lamp)) 55%, #f3e4c4);
+  text-shadow: 0 0 0.6em color-mix(in srgb, var(--c, var(--lamp)) 60%, transparent), var(--haze);
 }
 #hud-toast.show { animation: toast 1.1s ease-out forwards; }
-#hud-toast.band { font-size: 1.6em; }
-#hud-toast.fizzle { font-size: 1em; font-weight: 400; color: var(--ink-2); text-shadow: 0 1px 3px #000; }
+
+/* ---- combo hint: 2 of 3 beats in, a patch of fog rises over the staff with the last arrow glowing in it ---- */
+#hud-hint {
+  left: 50%;
+  bottom: calc(var(--pad) + 7.6em + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.3em 1.4em 0.3em 0.6em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 0.8em) scale(0.92);
+  transition: opacity 0.18s, transform 0.18s;
+}
+#hud-hint::before { /* the fog patch it floats in */
+  content: '';
+  position: absolute;
+  inset: -1.2em -2.6em;
+  z-index: -1;
+  background: var(--smudge) center / 100% 100% no-repeat, var(--smudge) center / 80% 70% no-repeat;
+}
+#hud-hint.show { opacity: 1; transform: translate(-50%, 0); animation: hint-in 0.3s ease-out, hint-bob 0.5s ease-in-out 0.3s infinite alternate; }
+#hud-hint .h-key { position: relative; display: grid; place-items: center; width: 2.6em; height: 2.6em; }
+#hud-hint .h-key::before { /* warm light behind the arrow, breathing */
+  content: '';
+  position: absolute;
+  inset: -1em;
+  background: var(--glow) center / contain no-repeat;
+  animation: hint-pulse 0.5s ease-in-out infinite alternate;
+}
+#hud-hint .h-key .arrow { position: relative; width: 1.5em; height: 1.5em; fill: #fff3d6; }
+#hud-hint .h-text { display: flex; flex-direction: column; line-height: 1.15; }
+#hud-hint small { font-size: 0.72em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fog); text-shadow: var(--haze); }
+#hud-hint b { font-weight: 600; font-size: 1.25em; letter-spacing: 0.04em; color: #f3e4c4; text-shadow: 0 0 0.6em rgba(217, 163, 91, 0.55), var(--haze); }
+@keyframes hint-in { 0% { opacity: 0; transform: translate(-50%, 1.2em) scale(0.85); } 60% { opacity: 1; transform: translate(-50%, -0.15em) scale(1.03); } 100% { transform: translate(-50%, 0); } }
+@keyframes hint-bob { from { transform: translate(-50%, 0) scale(1); } to { transform: translate(-50%, -0.4em) scale(1.05); } }
+@keyframes hint-pulse { from { opacity: 0.4; transform: scale(0.85); } to { opacity: 1; transform: scale(1.1); } }
+#hud-toast.band { font-size: 1.7em; }
+#hud-toast.fizzle { font-size: 1em; color: var(--fog); text-shadow: var(--haze); }
 @keyframes toast {
-  0% { opacity: 0; transform: translate(-50%, 0.5em) scale(0.9); }
-  15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
-  70% { opacity: 1; transform: translate(-50%, -0.2em); }
-  100% { opacity: 0; transform: translate(-50%, -0.6em); }
+  0% { opacity: 0; transform: translate(-50%, 0.5em); }
+  18% { opacity: 1; transform: translate(-50%, 0); }
+  65% { opacity: 1; transform: translate(-50%, -0.2em); }
+  100% { opacity: 0; transform: translate(-50%, -0.7em); }
 }
 
-/* ---- zone banner ---- */
+/* ---- zone banner: rises out of the fog, sinks back ---- */
 #hud-banner {
   left: 0;
   right: 0;
-  top: 20%;
+  top: 18%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25em;
+  gap: 0.2em;
   opacity: 0;
-  text-shadow: 0 2px 14px #000, 0 0 3px #000;
 }
 #hud-banner .sub {
-  font-size: 0.95em;
-  letter-spacing: 0.45em;
-  text-indent: 0.45em;
-  color: var(--gold);
-  font-variant: small-caps;
+  font-size: 0.9em;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  text-transform: uppercase;
+  color: var(--lamp);
 }
-#hud-banner .title { font-size: 2.5em; font-weight: 700; letter-spacing: 0.06em; color: var(--ink); }
+#hud-banner .title { font-size: 3em; letter-spacing: 0.08em; color: var(--smoke); }
+/* a brush stroke of dust instead of a ruled line */
 .rule {
-  width: 16em;
-  height: 1px;
+  width: 14em;
+  height: 0.22em;
   margin-top: 0.3em;
-  background: linear-gradient(90deg, transparent, rgba(236, 230, 214, 0.7), transparent);
-  position: relative;
-}
-.rule::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 0.45em;
-  height: 0.45em;
-  background: var(--gold);
-  transform: translate(-50%, -50%) rotate(45deg);
-  box-shadow: 0 0 6px var(--gold);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(217, 163, 91, 0.7), rgba(217, 163, 91, 0) 70%);
 }
 #hud-banner.show { animation: banner 2.6s ease-out forwards; }
-#hud-banner.show .title { animation: banner-track 2.6s ease-out forwards; }
-@keyframes banner { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes banner-track { 0% { letter-spacing: 0.25em; } 30% { letter-spacing: 0.06em; } }
+@keyframes banner {
+  0% { opacity: 0; transform: translateY(0.4em); }
+  25% { opacity: 1; transform: none; }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
-/* ---- pause ---- */
-#pause {
+/* ---- menu screens (screens.js): title, how to play, pause ---- */
+#screen {
   position: absolute;
   inset: 0;
+  z-index: 5;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, rgba(var(--shade), 0.6), rgba(var(--shade), 0.88));
-  backdrop-filter: grayscale(1) blur(2px);
-  z-index: 5;
+  pointer-events: auto;
   text-align: center;
+  background: radial-gradient(ellipse 70% 65% at 50% 50%, rgba(var(--shade), 0.72), rgba(var(--shade), 0.94));
 }
-#pause[hidden] { display: none; }
-.pause-card { display: flex; flex-direction: column; align-items: center; animation: pause-in 0.25s ease-out; }
-.pause-sub { font-size: 0.85em; letter-spacing: 0.5em; text-indent: 0.5em; color: var(--gold); font-variant: small-caps; }
-#pause h1 { margin: 0.1em 0 0; font-size: 2.8em; letter-spacing: 0.08em; color: var(--ink); font-weight: 700; }
-#pause .resume { margin: 1em 0 1.4em; color: var(--ink); font-size: 1.1em; display: flex; align-items: center; gap: 0.5em; }
-#pause .resume kbd { font-size: 0.9em; min-width: 2.6em; }
-.pause-keys {
+#screen[hidden] { display: none; }
+#screen.title { background: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(38, 33, 26, 0.86), rgba(var(--shade), 0.97)); }
+.scr-card { display: flex; flex-direction: column; align-items: center; animation: scr-in 0.5s ease-out; }
+@keyframes scr-in { from { opacity: 0; } }
+.scr-logo {
+  margin: 0;
+  font-weight: 400;
+  font-size: 4.6em;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  text-transform: uppercase;
+  color: #e6dcc8;
+  text-shadow: 0 0 0.5em rgba(217, 163, 91, 0.25), var(--haze);
+  animation: logo-in 2.4s ease-out;
+}
+@keyframes logo-in { 0% { opacity: 0; letter-spacing: 0.55em; } 100% { opacity: 1; } }
+.scr-tag { margin: 0.4em 0 2.2em; font-size: 1.05em; letter-spacing: 0.12em; color: var(--fog); font-style: italic; }
+.scr-sub { font-size: 0.85em; letter-spacing: 0.45em; text-indent: 0.45em; text-transform: uppercase; color: var(--lamp); }
+.scr-head { margin: 0.1em 0 1.2em; font-weight: 400; font-size: 3em; letter-spacing: 0.08em; color: var(--smoke); }
+.scr-menu { display: flex; flex-direction: column; align-items: center; gap: 0.2em; isolation: isolate; }
+.scr-menu button {
+  position: relative;
+  min-width: 10em;
+  padding: 0.45em 1.6em;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 1.2em;
+  letter-spacing: 0.1em;
+  color: var(--fog);
+  text-shadow: var(--haze);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+/* selected: the dust clears and a warm brush stroke sits under the word */
+.scr-menu button.sel { color: #f3e4c4; }
+.scr-menu button::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 30%;
+  bottom: 18%;
+  border-radius: 50% 40% 55% 45% / 60%;
+  background: radial-gradient(ellipse at center, rgba(217, 163, 91, 0.34), rgba(217, 163, 91, 0) 72%);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition: opacity 0.2s, transform 0.25s;
+  z-index: -1;
+}
+.scr-menu button.sel::before { opacity: 1; transform: none; }
+.scr-menu button:focus-visible { outline: 1px dashed var(--lamp); outline-offset: 2px; }
+.scr-keys {
   display: grid;
   grid-template-columns: auto auto;
   gap: 0.55em 1.2em;
-  margin: 0;
-  padding: 1em 1.6em;
-  border-top: 1px solid rgba(236, 230, 214, 0.15);
+  margin: 1.6em 0 1.2em;
+  padding: 1em 1.6em 0;
   color: var(--ink-2);
   font-size: 0.95em;
+  background: radial-gradient(ellipse 60% 3px at 50% 0, rgba(138, 132, 120, 0.45), transparent) no-repeat;
 }
-.pause-keys dt { display: flex; gap: 0.2em; justify-content: flex-end; }
-.pause-keys dd { margin: 0; text-align: left; align-self: center; }
-.pause-keys kbd.wide { min-width: 3.4em; }
-@keyframes pause-in { from { opacity: 0; transform: translateY(0.6em); } }
+.scr-keys dt { display: flex; gap: 0.2em; justify-content: flex-end; }
+.scr-keys dd { margin: 0; text-align: left; align-self: center; }
+.scr-keys kbd.wide { min-width: 3.4em; }
+#screen.pause .scr-keys { margin-top: 2em; font-size: 0.85em; opacity: 0.8; }
 
 /* small windows: tighter HUD so the corners do not meet */
 @media (max-width: 1000px), (max-height: 620px) {
   #hud-combos { min-width: 0; }
   #hud-combos .pips { display: none; }
-  #hud-beats { padding-left: 1em; padding-right: 1em; }
+  #hud-minimap, #hud-minimap canvas { width: 9em; }
+  #hud-minimap canvas { height: 9em; }
+  .scr-logo { font-size: 3.2em; }
 }
 
-/* reduced motion: no pops, shakes or pulses; banner and toast only fade */
+/* reduced motion: no pops, shakes, pulses or drifting fog; things only fade */
 @media (prefers-reduced-motion: reduce) {
-  #hud-hearts, .heart, .inst, .inst .disc, .beat, .combo, .combo .keys b, .pause-card { animation: none !important; transition: none !important; }
-  #hud-banner.show .title { animation: none; }
+  #hud-hearts, .heart, .heart .h-core, .inst, .inst .disc, .beat, .combo, .combo .keys b, .combo .keys .arrow, #hud-hint, #hud-hint .h-key::before,
+  .scr-card, .scr-logo { animation: none !important; transition: none !important; }
+  #hud-banner.show { animation-name: fade-only; }
   #hud-toast.show { animation-name: fade; }
 }
+@keyframes fade-only { 0% { opacity: 0; } 20%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes fade { 0% { opacity: 0; transform: translateX(-50%); } 15%, 70% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
 
 /* ---- enemy health bars (enemyBars.js): only after the first hit ---- */

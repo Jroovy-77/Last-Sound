@@ -363,7 +363,7 @@ function shopFiller(kit, r) {
 
 export default {
   id: 3,
-  name: 'ลานหน้าโรงละคร',
+  name: 'Plaza',
   seed: 3303,
   layout: LAYOUT,
   // Look: back under the sky at an eerie, beautiful dusk just before the boss

@@ -43,11 +43,11 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   });
 
   // ---- HUD: boss name, 3 hearts, current heart's hp; belly QTE; win screen ----
-  root.insertAdjacentHTML('beforeend', `<div id="boss-hud"><div class="boss-name">ผู้กลืนเสียง</div>
+  root.insertAdjacentHTML('beforeend', `<div id="boss-hud"><div class="boss-name">The Sound Swallower</div>
     <div class="boss-hearts">${'<span>♥</span>'.repeat(3)}</div><div class="boss-hp"><i></i></div></div>
     <div id="boss-qte" hidden><div class="qte-dark"></div><div class="qte-key"></div>
-    <div class="qte-hint">กดตามลูกศร</div><div class="qte-cracks"></div></div>
-    <div id="boss-win" hidden><h1>เสียงของโลกกลับมาแล้ว</h1><p>จบเกม · ขอบคุณที่เล่น</p></div>
+    <div class="qte-hint">Press the arrows</div><div class="qte-cracks"></div></div>
+    <div id="boss-win" hidden><h1>The world can hear again</h1><p>The end · Thanks for playing</p></div>
     <div class="boss-banner"></div>`);
   const hud = root.querySelector('#boss-hud');
   const heartEls = [...hud.querySelectorAll('.boss-hearts span')];
@@ -110,7 +110,7 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     events.emit('switch', { instrument: combat.instruments.current });
     events.emit('bossSwallow', { instrument: most });
     play('swallow', 3);
-    banner(`ผู้กลืนเสียงกลืน${INSTRUMENT_INFO[most].name}ไป!`);
+    banner(`The Sound Swallower swallowed your ${INSTRUMENT_INFO[most].name}!`);
   }
 
   function startQte() {

@@ -1,0 +1,148 @@
+// Hazy painted sprites for the "Silent Dust" HUD (docs/ui-design.md), baked once on a 2D canvas
+// and used as static background images: soft glow and fog without any CSS filter at run time
+// (CSS blur / drop-shadow repainted every frame and made the game lag).
+//   ember(lit, variant)  heart: puffy warm glow with a bright core and a few sparks / cold ash
+//   puff(rgb)            beat slot: hazy cloud, tinted by the instrument that played it
+//   smudge()             dark fog patch behind text rows and icons
+
+const cache = new Map();
+
+function rng(seed) {
+  let s = seed * 9301 + 49297;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+function canvas(w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return [c, c.getContext('2d')];
+}
+
+/** Soft round blob: radial gradient from rgba(rgb, a) to transparent. */
+function blob(g, x, y, r, rgb, a) {
+  const grd = g.createRadialGradient(x, y, 0, x, y, r);
+  grd.addColorStop(0, `rgba(${rgb},${a})`);
+  grd.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grd;
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+function memo(key, make) {
+  if (!cache.has(key)) cache.set(key, make());
+  return cache.get(key);
+}
+
+export function ember(lit, variant = 0) {
+  return memo(`ember${lit}${variant}`, () => {
+    const S = 96;
+    const [c, g] = canvas(S, S);
+    const rand = rng(11 + variant * 7);
+    const cx = S / 2;
+    const cy = S / 2;
+    if (lit) {
+      blob(g, cx, cy, 46, '217,163,91', 0.28); // wide halo
+      // lumpy glow body: overlapping warm blobs around the centre
+      for (let i = 0; i < 9; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = 5 + rand() * 10;
+        blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 15 + rand() * 13, '232,176,104', 0.4 + rand() * 0.2);
+      }
+      blob(g, cx + (rand() - 0.5) * 4, cy + (rand() - 0.5) * 4, 20, '255,226,170', 0.95); // hot core
+      blob(g, cx, cy, 10, '255,246,222', 1);
+      for (let i = 0; i < 5; i++) { // sparks drifting off it
+        const a = rand() * Math.PI * 2;
+        const d = 26 + rand() * 16;
+        blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2 + rand() * 2.5, '255,220,160', 0.8);
+      }
+    } else {
+      // cold ash: a faint gray smoke ring, a dim ember left in the middle
+      for (let i = 0; i < 7; i++) {
+        const a = rand() * Math.PI * 2;
+        const d = 6 + rand() * 10;
+        blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 12 + rand() * 10, '120,114,102', 0.16);
+      }
+      blob(g, cx, cy, 8, '150,120,92', 0.45);
+    }
+    return `url(${c.toDataURL()})`;
+  });
+}
+
+export function puff(rgb = '138,132,120', lit = false) {
+  return memo(`puff${rgb}${lit}`, () => {
+    const S = 128;
+    const [c, g] = canvas(S, S);
+    const rand = rng(rgb.length * 13 + (lit ? 5 : 1));
+    const cx = S / 2;
+    const cy = S / 2;
+    for (let i = 0; i < 14; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = rand() * 22;
+      blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 16 + rand() * 18, rgb, lit ? 0.22 + rand() * 0.18 : 0.08 + rand() * 0.08);
+    }
+    if (lit) {
+      blob(g, cx, cy, 30, rgb, 0.55);
+      blob(g, cx, cy, 14, '255,240,214', 0.5);
+    }
+    for (let i = 0; i < (lit ? 10 : 5); i++) { // dust specks
+      const a = rand() * Math.PI * 2;
+      const d = 20 + rand() * 36;
+      blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1.5 + rand() * 2, lit ? '255,226,180' : '190,182,166', lit ? 0.7 : 0.35);
+    }
+    return `url(${c.toDataURL()})`;
+  });
+}
+
+export function smudge() {
+  return memo('smudge', () => {
+    const W = 256;
+    const H = 64;
+    const [c, g] = canvas(W, H);
+    const rand = rng(3);
+    for (let i = 0; i < 34; i++) {
+      const x = 34 + rand() * (W - 68);
+      blob(g, x, H / 2 + (rand() - 0.5) * 10, 20 + rand() * 12, '20,19,15', 0.1 + rand() * 0.06);
+    }
+    return `url(${c.toDataURL()})`;
+  });
+}
+
+/** Cooldown cover: a bank of gray fog, solid on the right, its left edge frayed into wisps. */
+export function fogBank() {
+  return memo('fogBank', () => {
+    const W = 384;
+    const H = 64;
+    const [c, g] = canvas(W, H);
+    const rand = rng(17);
+    for (let i = 0; i < 70; i++) {
+      blob(g, rand() * W, H / 2 + (rand() - 0.5) * 24, 18 + rand() * 18, '38,35,30', 0.4 + rand() * 0.2);
+    }
+    for (let i = 0; i < 26; i++) { // paler wisps on top
+      blob(g, rand() * W, H / 2 + (rand() - 0.5) * 28, 10 + rand() * 14, '96,90,80', 0.06 + rand() * 0.06);
+    }
+    // fade the leading (left) edge and the top / bottom so it reads as fog, not a box
+    g.globalCompositeOperation = 'destination-in';
+    const gx = g.createLinearGradient(0, 0, W, 0);
+    gx.addColorStop(0, 'rgba(0,0,0,0)');
+    gx.addColorStop(0.28, 'rgba(0,0,0,1)');
+    gx.addColorStop(0.9, 'rgba(0,0,0,1)');
+    gx.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gx;
+    g.fillRect(0, 0, W, H);
+    const gy = g.createLinearGradient(0, 0, 0, H);
+    gy.addColorStop(0, 'rgba(0,0,0,0)');
+    gy.addColorStop(0.3, 'rgba(0,0,0,1)');
+    gy.addColorStop(0.7, 'rgba(0,0,0,1)');
+    gy.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gy;
+    g.fillRect(0, 0, W, H);
+    return `url(${c.toDataURL()})`;
+  });
+}
+
+/** "r,g,b" of a 0xRRGGBB colour, mixed toward the fog gray (the world has little colour). */
+export function hazeRgb(hex, mix = 0.62) {
+  const f = [0x8a, 0x84, 0x78];
+  const c = [(hex >> 16) & 255, (hex >> 8) & 255, hex & 255];
+  return c.map((v, i) => Math.round(v * mix + f[i] * (1 - mix))).join(',');
+}

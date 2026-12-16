@@ -83,9 +83,9 @@ export const SIM = {
 export const INSTRUMENTS = ['guitar', 'drum', 'flute'];
 
 export const INSTRUMENT_INFO = {
-  guitar: { name: 'กีตาร์', color: 0xff9a3c },
-  drum: { name: 'กลอง', color: 0xe0413a },
-  flute: { name: 'ขลุ่ย', color: 0x5cc8ff },
+  guitar: { name: 'Guitar', color: 0xff9a3c },
+  drum: { name: 'Drum', color: 0xe0413a },
+  flute: { name: 'Flute', color: 0x5cc8ff },
 };
 
 /** Arrow key → chord. Same on every instrument. */
@@ -108,21 +108,21 @@ export const ATTACK_INTERVAL = 0.4;
  */
 export const NORMAL_ATTACKS = {
   C: {
-    role: 'ตีเป้าเดียว แรงสุด',
+    role: 'single target, hardest hit',
     target: 'nearest',
     guitar: { shape: 'line', range: 5, width: 0.9, damage: 1, maxHits: 1 },
     drum: { shape: 'quake', range: 6, radius: 1.3, delay: 0.15, damage: 1.4, stun: 0.5 },
     flute: { shape: 'line', range: 14, width: 0.6, damage: 0.9, pierce: true, piercesDome: true },
   },
   G: {
-    role: 'โดนหลายตัว',
+    role: 'hits a crowd',
     target: 'densest',
     guitar: { shape: 'cone', range: 4, angle: 90, damage: 0.6 },
     drum: { shape: 'quake', range: 8, radius: 2.6, delay: 0.25, damage: 0.8, stun: 0.6 },
     flute: { shape: 'line', range: 10, width: 0.5, damage: 0.5, count: 3, spread: 30, pierce: true },
   },
   Am: {
-    role: 'ป้องกันตัว ผลัก/หน่วง',
+    role: 'self-defense, push / slow',
     target: 'self',
     guitar: { shape: 'ring', radius: 2, damage: 0.5, knockback: 3 },
     drum: { shape: 'ring', radius: 3.5, damage: 0.6, knockback: 4, stun: 1 },
@@ -132,7 +132,7 @@ export const NORMAL_ATTACKS = {
     },
   },
   F: {
-    role: 'ตีไกล',
+    role: 'long range',
     target: 'farthest',
     guitar: { shape: 'projectile', range: 10, damage: 0.8, speed: 14, radius: 0.35 },
     drum: { shape: 'quakeLine', range: 9, count: 4, radius: 1.1, interval: 0.08, delay: 0.1, damage: 0.7, stun: 0.8 },
@@ -151,7 +151,7 @@ export const BAND_BONUS = 1.5;
  */
 export const COMBOS = {
   wave: {
-    name: 'คลื่นผลัก',
+    name: 'Push Wave',
     keys: ['C', 'G', 'C'],
     cooldown: 4,
     target: 'nearest',
@@ -162,7 +162,7 @@ export const COMBOS = {
     flute: { shape: 'line', range: 14, width: 3, damage: 1.5, knockback: 8, pierce: true, slow: 0.5, slowTime: 1.5 },
   },
   shield: {
-    name: 'โล่เพลงกล่อม',
+    name: 'Lullaby Shield',
     keys: ['Am', 'F', 'Am'],
     cooldown: 8,
     target: 'self',
@@ -179,7 +179,7 @@ export const COMBOS = {
     },
   },
   echo: {
-    name: 'เสียงสะท้อน',
+    name: 'Echo',
     keys: ['C', 'Am', 'F'],
     cooldown: 6,
     target: 'nearest',
@@ -193,7 +193,7 @@ export const COMBOS = {
     },
   },
   finale: {
-    name: 'ท่าไม้ตาย',
+    name: 'Finale',
     keys: ['F', 'G', 'C'],
     cooldown: 15,
     target: 'densest',

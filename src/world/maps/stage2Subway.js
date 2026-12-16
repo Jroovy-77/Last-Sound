@@ -382,7 +382,7 @@ function wallFace(kit, { ax, cx, cz, len }) {
 
 export default {
   id: 2,
-  name: 'สถานีรถไฟใต้ดิน',
+  name: 'Subway',
   seed: 2202,
   layout: LAYOUT,
   // Look: cold damp teal underground, warm sodium lamps here and there, the thickest mist

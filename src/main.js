@@ -17,6 +17,7 @@ import { createOutline } from './fx/outline.js';
 import { createHud } from './ui/hud.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
+import { createScreens } from './ui/screens.js';
 import { createAudio } from './audio/audio.js';
 
 // Keyboard-only game: warn on touch-only devices (design: mobile shows a warning).
@@ -26,6 +27,7 @@ if (isTouchOnly) document.getElementById('mobile-warning').hidden = false;
 // Prototype URL params: ?zone=stage2 picks a zone, &all=1 unlocks every combo and instrument.
 const params = new URLSearchParams(location.search);
 let zoneId = ZONES[params.get('zone')] ? params.get('zone') : 'stage1';
+const firstZone = zoneId;
 const unlockAll = params.has('all');
 
 const canvas = document.getElementById('game');
@@ -67,9 +69,9 @@ const BOSS_ZOOM = 1.6; // boss room: camera 1.5x farther so the 7 m boss and the
 // Banner subtitle per zone: the tutorial room, the 3 stages, then the boss.
 const zoneSubtitle = (id) => {
   const i = ZONE_ORDER.indexOf(id);
-  if (id === 'tutorial') return 'บทนำ';
-  if (id === 'theater') return 'บทสุดท้าย';
-  return i > 0 ? `ด่าน ${i}` : '';
+  if (id === 'tutorial') return 'Prologue';
+  if (id === 'theater') return 'Final Act';
+  return i > 0 ? `Stage ${i}` : '';
 };
 
 function loadZone(id) {
@@ -164,26 +166,23 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// ---- pause (Esc) ----
+// ---- menu screens: title, how to play, pause (ui/screens.js) ----
 // UI-level keys, handled outside the fixed-step sim so they work while paused.
-const pauseEl = document.createElement('div');
-pauseEl.id = 'pause';
-pauseEl.hidden = true;
-pauseEl.innerHTML =
-  '<div class="pause-card"><div class="pause-sub">Last Sound</div><h1>หยุดเกม</h1><div class="rule"></div>' +
-  '<p class="resume"><kbd>Esc</kbd> เล่นต่อ</p>' +
-  '<dl class="pause-keys">' +
-  '<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>เดินหลบ</dd>' +
-  '<dt><kbd class="wide">Shift</kbd></dt><dd>พุ่งหลบ</dd>' +
-  '<dt><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><kbd>←</kbd></dt><dd>บีทโจมตี · 3 บีทต่อกัน = คอมโบ</dd>' +
-  '<dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>สลับเครื่องดนตรี</dd>' +
-  '</dl></div>';
-document.getElementById('ui').appendChild(pauseEl);
+// The sim is paused whenever a screen is open; the title opens on load (?zone=... skips it).
 let paused = false;
+const screens = createScreens(
+  document.getElementById('ui'),
+  {
+    start: () => setPaused(false),
+    resume: () => setPaused(false),
+    restart: () => { loadZone(zoneId); setPaused(false); },
+    quit: () => loadZone(firstZone),
+  },
+  () => ({ title: ZONES[zoneId].name, sub: zoneSubtitle(zoneId) }),
+);
 
 function setPaused(v) {
   paused = v;
-  pauseEl.hidden = !v;
   if (!v) {
     input.endStep(); // drop presses made while paused
     last = performance.now();
@@ -193,19 +192,24 @@ function setPaused(v) {
 
 window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
-  if (e.code === 'Escape') setPaused(!paused);
+  if (screens.isOpen) {
+    screens.handleKey(e);
+    return;
+  }
+  if (e.code === 'Escape') { setPaused(true); screens.open('pause'); }
   if (e.code === 'F3') {
     e.preventDefault();
     debugEl.hidden = !debugEl.hidden;
   }
 });
 // Auto-pause when the tab loses focus.
-window.addEventListener('blur', () => { if (!paused) setPaused(true); });
+window.addEventListener('blur', () => { if (!screens.isOpen) { setPaused(true); screens.open('pause'); } });
 
 // Dev readout: hidden by default so it does not cover the HUD; F3 or ?debug shows it.
 const debugEl = document.getElementById('debug');
 debugEl.hidden = !params.has('debug');
 loadZone(zoneId);
+if (!params.has('zone')) { setPaused(true); screens.open('title'); }
 
 let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
 // Boss room: frame the kid and the boss together (the boss stands far back on the stage).

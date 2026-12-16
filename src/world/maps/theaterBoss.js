@@ -278,7 +278,7 @@ function farWallDress(kit) {
 
 export default {
   id: 4,
-  name: 'ในโรงละคร',
+  name: 'Theater',
   seed: 4404,
   size: 40,
   // Look: dark velvet interior, warm gold lamps, one cold-white spotlight on the empty stage.
