@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  createSkillRunner, hitsCircle, hitsBand, stepToward, SKILL_POOL, SKILL_NAMES,
+  createSkillRunner, hitsCircle, hitsBand, stepToward, applyPull, SKILL_POOL, SKILL_NAMES,
 } from '../src/entities/bossSkills.js';
 import { BOSS } from '../src/config.js';
 
@@ -225,5 +225,32 @@ describe('stepToward', () => {
     expect(p).toEqual({ x: 2, z: 2 });
     const q = stepToward({ x: 9, z: -9 }, { x: 9.5, z: -9.5 }, 1, 1, 3, small); // already outside, inside minDist
     expect(q).toEqual({ x: 2, z: -2 });
+  });
+});
+
+describe('applyPull', () => {
+  it('pull never moves the kid closer than minDist', () => {
+    const pull = { to: { x: 0, z: 0 }, speed: 2 };
+    const kid = { x: 0, z: 3.2 };
+    const p = applyPull(kid, pull, 1, BOSS.walk.minDist);
+    expect(Math.hypot(p.x, p.z)).toBeGreaterThanOrEqual(BOSS.walk.minDist - 1e-9);
+    expect(p.z).toBeLessThan(3.2);
+    const far = applyPull({ x: 10, z: 0 }, pull, 0.5, BOSS.walk.minDist); // far: speed * dt
+    expect(far.x).toBeCloseTo(9, 6);
+    const close = applyPull({ x: 1, z: 0 }, pull, 1, BOSS.walk.minDist); // already inside: stays
+    expect(close).toEqual({ x: 1, z: 0 });
+  });
+});
+
+describe('runner hardening', () => {
+  it('returns no events for a bad dt', () => {
+    const r = createSkillRunner({ rng: seeded(1) });
+    for (const dt of [0, -1, NaN]) expect(r.update(dt, { phase: 0, boss: BOSS_AT, kid: { x: 2, z: 3 } })).toEqual([]);
+  });
+
+  it('events do not share one at object', () => {
+    const r = createSkillRunner({ rng: seeded(3) });
+    const evs = simulate(r, 0, 40).map((e) => e.ev).filter((ev) => ev.at);
+    for (let i = 1; i < evs.length; i++) expect(evs[i].at).not.toBe(evs[i - 1].at);
   });
 });

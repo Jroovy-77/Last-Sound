@@ -318,13 +318,14 @@ loadZone(zoneId);
 if (!params.has('zone')) { setPaused(true); screens.open('title'); }
 
 let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
-// Boss room: frame the kid and the boss together (the boss stands far back on the stage).
+// Boss room: frame the kid and the boss together (the live boss position: it walks).
 function cameraTarget() {
   if (!level?.boss) return player.position;
+  const b = boss?.position ?? level.boss;
   return camTarget.set(
-    player.position.x + (level.boss.x - player.position.x) * 0.5,
+    player.position.x + (b.x - player.position.x) * 0.5,
     0,
-    player.position.z + (level.boss.z - player.position.z) * 0.5,
+    player.position.z + (b.z - player.position.z) * 0.5,
   );
 }
 

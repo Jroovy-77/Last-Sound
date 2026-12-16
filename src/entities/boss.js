@@ -1,25 +1,38 @@
 import * as THREE from 'three';
 import { BOSS, CHORD_KEYS, INSTRUMENT_INFO, PLAYER } from '../config.js';
 import { instantiate } from './models.js';
+import { createSkillRunner, SKILL_NAMES, hitsCircle, hitsBand, stepToward, applyPull } from './bossSkills.js';
+import { createBossTell } from '../fx/bossTell.js';
 
 // Boss fight: ผู้กลืนเสียง (design-doc "บอส"). Created by main.js when the theater zone loads.
-//   Phase 1: slow golden-mic slams on a spotlight circle + Leakers. Break heart 1.
-//   Phase 2: swallows the kid's most-used instrument, faster slams, Leakers + Woofers. Break heart 2.
+//   Phase 1: walks slowly at the kid, Golden Mic Slam / Sound Wave (bossSkills.js) + Leakers. Break heart 1.
+//   Phase 2: swallows the kid's most-used instrument, faster skills + Mic Suction, Leakers + Woofers. Break heart 2.
 //   Phase 3: swallows the kid. Dark screen, press the shown arrows in order (cannot die). Win.
 // The heart is a static target in enemies.list (enemies.addStatic): every attack can hit it, an
 // open heart is picked first (`priority`), combos deal BOSS.comboMult x (`comboMult`).
-// Monster VFX stay plain white air (vfx.airTell / airWave), like every other monster.
+// Skill tells are red ground decals (fx/bossTell.js), the only red warnings in the game;
+// minion VFX stay plain white air (vfx.airTell / airWave), like every other monster.
 
 const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const KEY_OF = Object.fromEntries(Object.entries(CHORD_KEYS).map(([code, chord]) => [chord, code]));
 const QTE_INST = ['guitar', 'drum', 'flute'];
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
+const TELL_CLIP = { slam: 'slam', wave: 'point', suction: 'swallow' };
+const HEART_OFF = { y: 2.6, fwd: 2.2 }; // belly heart: up and in front of the body
 
 export function createBoss({ scene, root, events, vfx, enemies, player, combat, spot }) {
   const offs = [];
   const group = new THREE.Group();
-  group.position.set(spot.x, spot.y, spot.z);
+  // Fight starts on the arena floor (tells only sit right on the floor).
+  // TODO(Task 5): the jump-down intro from the stage replaces this placement.
+  const a = spot.arena;
+  group.position.set(
+    Math.min(a.maxX, Math.max(a.minX, spot.x)), 0,
+    Math.min(a.maxZ, Math.max(a.minZ, BOSS.intro?.landZ ?? -6)),
+  );
   scene.add(group);
+  const runner = createSkillRunner();
+  const tell = createBossTell(scene);
   const anim = instantiate('boss', BOSS.modelHeight);
   if (anim) group.add(anim.root);
   else { // placeholder: a big dark half-body
@@ -34,8 +47,16 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   const heartMat = new THREE.MeshBasicMaterial({ color: 0xff6a5a, transparent: true, opacity: 0.95, fog: false });
   const heartGroup = new THREE.Group();
   heartGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), heartMat));
-  heartGroup.position.set(spot.x, spot.y + 2.6, spot.z + 2.2);
   scene.add(heartGroup);
+  function placeHeart() {
+    const ry = group.rotation.y;
+    heartGroup.position.set(
+      group.position.x + Math.sin(ry) * HEART_OFF.fwd,
+      group.position.y + HEART_OFF.y,
+      group.position.z + Math.cos(ry) * HEART_OFF.fwd,
+    );
+  }
+  placeHeart();
   const heart = enemies.addStatic({
     kind: 'bossHeart', mesh: heartGroup, mats: [], anim: null, baseScale: 1, position: heartGroup.position,
     radius: BOSS.heartRadius, priority: true, comboMult: BOSS.comboMult, noBar: true,
@@ -65,14 +86,14 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   let phase = 0; // 0, 1 = heart fights; 2 = belly QTE; 3 = won
   let heartTimer = 0;
   let heartOpen = false;
-  let slamTimer = 3;
-  let slam = null; // { at, t }
+  let waveHit = false; // the current Sound Wave already hit (or was blocked by) the kid
   let summonTimers = [];
   let swallowed = null; // instrument taken in phase 2
   let qte = null; // { i, dark }
   let hurtCd = 0;
   let busy = 0; // s a one-shot clip is playing
   let bannerT = 0;
+  let bannerMajor = false; // story banners (swallowed instrument) are not covered by skill names
 
   function play(key, seconds) {
     if (!anim?.has(key)) return;
@@ -80,7 +101,10 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     busy = seconds;
   }
 
-  function banner(text) {
+  // TODO(Task 6): skill names move to ui/bossUi.js.
+  function banner(text, minor = false) {
+    if (minor && bannerMajor && bannerT > 0) return;
+    bannerMajor = !minor;
     bannerEl.textContent = text;
     bannerEl.style.opacity = 1;
     bannerT = 2.5;
@@ -95,7 +119,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     heartTimer = 1.5;
     heartGroup.visible = true;
     heartGroup.scale.setScalar(1);
-    slamTimer = BOSS.slam.every[p];
+    runner.reset();
+    tell.clear();
     summonTimers = BOSS.summon[p].map((s) => ({ ...s, t: 2 }));
     heartEls.forEach((el, i) => el.classList.toggle('gone', i < p));
   }
@@ -117,6 +142,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     phase = 2;
     heartGroup.visible = false;
     heart.alive = false;
+    runner.reset();
+    tell.clear();
     for (const e of enemies.list) if (e.alive && !e.static) { e.alive = false; e.mesh.visible = false; }
     play('swallow', 3);
     qte = { i: 0, dark: 0 };
@@ -204,30 +231,33 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     hpFill.style.transform = `scaleX(${Math.max(0, heart.hp / heart.maxHp).toFixed(3)})`;
     hud.classList.toggle('open', heartOpen);
 
-    // golden-mic slam on a spotlight circle where the kid stands
-    if (slam) {
-      slam.t -= dt;
-      if (slam.t <= 0) {
-        vfx.airWave('ring', slam.at, null, { radius: BOSS.slam.radius });
-        const p = player.position;
-        if (Math.hypot(p.x - slam.at.x, p.z - slam.at.z) <= BOSS.slam.radius + PLAYER.radius) {
-          const r = player.takeHit();
-          if (r?.hit) { events.emit('playerHit', { enemy: heart }); vfx.blood(p, slam.at); }
-        }
-        events.emit('bossSlam', { at: slam.at });
-        slam = null;
-      }
-    } else if ((slamTimer -= dt) <= 0) {
-      slamTimer = BOSS.slam.every[phase];
-      slam = { at: { x: player.position.x, z: player.position.z }, t: BOSS.slam.windup };
-      vfx.airTell('ring', slam.at, null, { radius: BOSS.slam.radius }, BOSS.slam.windup);
-      play('slam', BOSS.slam.windup + 0.8);
-      events.emit('enemyWindup', { enemy: heart });
+    // skills (red ground tells), then the slow walk while no skill is running
+    const kid = player.position;
+    for (const ev of runner.update(dt, { phase, boss: group.position, kid })) skillEvent(ev);
+    const wave = runner.wave;
+    tell.band(wave);
+    if (wave && !waveHit && hitsBand(kid, wave.at, wave.r, wave.thick, PLAYER.radius)) {
+      waveHit = hurtKid(wave.at); // a dash through the band dodges it
     }
+    if (runner.pull) {
+      const p = applyPull(kid, runner.pull, dt, BOSS.walk.minDist); // the kid's dash still works
+      kid.x = p.x;
+      kid.z = p.z;
+    }
+    tell.update(dt);
+    if (!runner.busy) { // locked in place while a skill tells / acts
+      const p = stepToward(group.position, kid, BOSS.walk.speed, dt, BOSS.walk.minDist, spot.arena);
+      group.position.x = p.x;
+      group.position.z = p.z;
+      group.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
+    }
+    placeHeart();
 
     // minions rise in the arena
     for (const s of summonTimers) {
-      if ((s.t -= dt) > 0) continue;
+      s.t -= dt;
+      if (runner.busy) s.t = Math.max(s.t, 0.1); // no summons over a skill
+      if (s.t > 0) continue;
       s.t = s.every;
       const alive = enemies.list.filter((e) => e.alive && e.kind === s.kind).length;
       const n = Math.min(s.count, s.max - alive);
@@ -237,7 +267,35 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
         vfx.airTell('ring', { x, z }, null, { radius: 1 }, 0.8);
         enemies.spawn(s.kind, x, z);
       }
+      if (n > 0) banner('Summon', true);
       if (n > 0 && busy === 0) play(s.kind === 'woofer' ? 'point' : 'summon', 1.5);
+    }
+  }
+
+  /** null = no effect (invulnerable / dashing), else the takeHit result. */
+  function hurtKid(from) {
+    const r = player.takeHit();
+    if (r?.hit) { events.emit('playerHit', { enemy: heart }); vfx.blood(player.position, from); }
+    return r;
+  }
+
+  function skillEvent(ev) {
+    if (ev.type === 'tell') {
+      tell.circle(ev);
+      play(TELL_CLIP[ev.id], ev.life + (ev.id === 'slam' ? 0.8 : 0.3));
+      banner(SKILL_NAMES[ev.id], true);
+      events.emit('bossTell', { id: ev.id, life: ev.life, at: ev.at });
+    } else if (ev.type === 'flash') {
+      events.emit('bossFlash', { id: ev.id });
+    } else if (ev.type === 'hit') {
+      if (ev.id !== 'slam') play('slam', 0.8); // the slam tell's own clip lands on the hit
+      vfx.airWave('ring', ev.at, null, { radius: ev.radius });
+      if (hitsCircle(player.position, ev.at, ev.radius, PLAYER.radius)) hurtKid(ev.at);
+      events.emit('bossHit', { id: ev.id, at: ev.at });
+      events.emit('kick', {});
+    } else if (ev.type === 'release') {
+      waveHit = false;
+      events.emit('bossWave', { at: ev.at });
     }
   }
 
@@ -247,10 +305,14 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
     update,
     heart,
     get phase() { return phase; },
+    /** Live boss position (it walks); main.js frames the camera on it. */
+    get position() { return group.position; },
     /** Phase 3: the kid is inside the belly; main.js stops the rest of the sim. */
     get swallowedKid() { return phase === 2; },
     dispose() {
       offs.forEach((off) => off());
+      runner.reset();
+      tell.dispose();
       scene.remove(group, heartGroup);
       heart.alive = false;
       const i = enemies.list.indexOf(heart);

@@ -600,6 +600,10 @@ export function createAudio(events) {
   // ---- systems still to come emit these (docs/sfx-plan.md section 6) ----
   events.on('enemyWindup', ({ enemy }) =>
     play(enemy?.kind === 'muffler' ? 'telegraph_muffler' : 'telegraph_stalker', { at: enemy?.position }));
+  // Boss skills (entities/boss.js): red tell = the big windup, hit / wave release = a low slam.
+  events.on('bossTell', ({ at }) => play('telegraph_muffler', { at }));
+  events.on('bossHit', ({ at }) => play('muffler_slam', { at, rate: 0.8 }));
+  events.on('bossWave', ({ at }) => play('muffler_slam', { at, rate: 1.1, gain: 0.8 }));
   events.on('songPickup', () => {
     const t = ctx?.currentTime ?? 0;
     pickupStep = t - lastPickup < PICKUP_CHAIN ? Math.min(pickupStep + 1, PICKUP_STEPS) : 1;

@@ -401,8 +401,6 @@ export const BOSS = {
   comboMult: 3,
   heartOpen: 6, // s the heart stays open
   heartClosed: 2.5, // s closed (untargetable) between openings
-  // Golden-mic slam on a spotlight circle where the kid stands. every = s between slams per phase.
-  slam: { every: [6, 4], windup: 1.2, radius: 3 },
   // Skill runner (entities/bossSkills.js). [a, b] = per phase. flash = s before the hit moment,
   // recover then rest[phase] between skills. Every tell >= 1 s (wave 0.9 + its travel time).
   skills: {

@@ -36,12 +36,24 @@ export function stepToward(pos, target, speed, dt, minDist, arena) {
   };
 }
 
+/** Suction: drag the kid toward pull.to at pull.speed, never closer than minDist. */
+export function applyPull(kid, pull, dt, minDist) {
+  const d = dist(kid, pull.to);
+  if (d <= minDist) return { x: kid.x, z: kid.z };
+  const move = Math.min(pull.speed * dt, d - minDist);
+  return {
+    x: kid.x + ((pull.to.x - kid.x) / d) * move,
+    z: kid.z + ((pull.to.z - kid.z) / d) * move,
+  };
+}
+
 export function createSkillRunner({ cfg = BOSS.skills, rng = Math.random } = {}) {
   let cur = null; // { id, stage, t, dur, phase, at, flashAt, flashed }
   let wave = null;
   let pull = null;
   let last = null;
 
+  const copy = (p) => ({ x: p.x, z: p.z }); // each event / wave / pull owns its point
   const tellLife = (id, phase) => (id === 'suction' ? cfg.suction.tell : cfg[id].tell[phase]);
 
   function pick(phase) {
@@ -70,12 +82,12 @@ export function createSkillRunner({ cfg = BOSS.skills, rng = Math.random } = {})
       const life = tellLife(id, cur.phase);
       cur.at = id === 'slam' ? { x: ctx.kid.x, z: ctx.kid.z } : { x: ctx.boss.x, z: ctx.boss.z };
       if (id === 'slam') {
-        out.push({ type: 'tell', id, at: cur.at, radius: cfg.slam.radius, life, arrowsIn: false });
+        out.push({ type: 'tell', id, at: copy(cur.at), radius: cfg.slam.radius, life, arrowsIn: false });
       } else if (id === 'wave') {
-        out.push({ type: 'tell', id, at: cur.at, radius: cfg.wave.charge, life, arrowsIn: false });
+        out.push({ type: 'tell', id, at: copy(cur.at), radius: cfg.wave.charge, life, arrowsIn: false });
       } else {
         out.push({
-          type: 'tell', id, at: cur.at, radius: cfg.suction.radius,
+          type: 'tell', id, at: copy(cur.at), radius: cfg.suction.radius,
           life: life + cfg.suction.pull, arrowsIn: true,
         });
       }
@@ -83,19 +95,19 @@ export function createSkillRunner({ cfg = BOSS.skills, rng = Math.random } = {})
       enter('tell', life, id === 'suction' ? null : life - cfg.flash);
     } else if (cur.stage === 'tell') {
       if (id === 'slam') {
-        out.push({ type: 'hit', id, at: cur.at, radius: cfg.slam.radius });
+        out.push({ type: 'hit', id, at: copy(cur.at), radius: cfg.slam.radius });
         enter('active', 0);
       } else if (id === 'wave') {
-        out.push({ type: 'release', id, at: cur.at });
-        wave = { at: cur.at, r: 0, thick: cfg.wave.thick };
+        out.push({ type: 'release', id, at: copy(cur.at) });
+        wave = { at: copy(cur.at), r: 0, thick: cfg.wave.thick };
         enter('active', cfg.wave.maxRadius / cfg.wave.speed);
       } else {
-        pull = { to: cur.at, speed: cfg.suction.pullSpeed };
+        pull = { to: copy(cur.at), speed: cfg.suction.pullSpeed };
         enter('active', cfg.suction.pull, cfg.suction.pull - cfg.flash);
       }
     } else if (cur.stage === 'active') {
       if (id === 'suction') {
-        out.push({ type: 'hit', id, at: cur.at, radius: cfg.suction.radius });
+        out.push({ type: 'hit', id, at: copy(cur.at), radius: cfg.suction.radius });
         pull = null;
       }
       if (id === 'wave') wave = null;
@@ -108,6 +120,7 @@ export function createSkillRunner({ cfg = BOSS.skills, rng = Math.random } = {})
 
   function update(dt, ctx) {
     const out = [];
+    if (!(dt > 0)) return out; // 0 / negative / NaN: a NaN dt would never end the stage loop
     if (!cur) startRest(ctx.phase);
     let left = dt;
     for (;;) {
