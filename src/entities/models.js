@@ -44,15 +44,10 @@ export const MODEL_CLIPS = {
     stunned: 'Stalker stunned:',
     // 'Stalker death:' is in the file but Tripo lifts the body up instead of collapsing; the game shrinks it instead.
   },
-  // Sludge (file slime.glb): no death / stun clips, done in code (squash, wobble).
-  slime: {
-    walk: 'Slime blob moves forward in place',
-    spit: 'Slime blob shrinks and squashes down',
-  },
-  rammer: {
-    walk: 'Rammer walks',
-    charge: 'Rammer charge',
-  },
+  // Sludge (file slime.glb): its humanoid clips tear the blob apart, so none are used (enemies.js pose()).
+  slime: {},
+  // 'Rammer charge' is in the file but barely leans; the charge is posed in code.
+  rammer: { walk: 'Rammer walks' },
   // Leaker (chemical drum) and Woofer (stage speaker) have no rig: every move is code (animation-handoff.md §6).
   leaker: {},
   woofer: {},
@@ -78,9 +73,9 @@ const loaded = {}; // name -> { scene, clips: { key: AnimationClip } }
 const UPPER_BODY_CLIPS = /^(attack|skill|upper)_/;
 const LOWER_BODY_BONE = /Hips|Leg|Foot|Toe/;
 
-// Models with no legs (spirit tail / blob): the humanoid rig still has leg bones inside the tail.
+// Models with no legs (spirit tails): the humanoid rig still has leg bones inside the tail.
 // Their leg rotations and hip bob are damped to this fraction so the tail only sways a little.
-const LEGLESS = { guitar: 0.15, drum: 0.15, flute: 0.15, slime: 0.15 };
+const LEGLESS = { guitar: 0.15, drum: 0.15, flute: 0.15 };
 const LEG_BONE = /UpLeg|Leg|Foot|Toe/;
 
 /**

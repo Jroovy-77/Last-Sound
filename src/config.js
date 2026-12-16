@@ -276,12 +276,14 @@ export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 
 /** Mini-boss "ผู้คุมเงียบ" (one per stage). Kill it to open the exit (entities/miniboss.js). */
 export const MINIBOSS = {
+  charge: { trigger: 14, length: 14, width: 2.6, cooldown: 2.5 },
   name: 'ผู้คุมเงียบ',
   hp: 40, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
   ccResist: 0.35, // stun / knockback that gets through
   slam: { every: 5, windup: 1, radius: 4, slow: 0.45, slowTime: 2.5 },
   summon: { count: 4 }, // once, at half hp; kind = the stage's common monster (STAGE_ROSTER[0])
-  kind: { stage1: 'muffler', stage2: 'rammer', stage3: 'muffler' }, // body per stage
+  // body per stage; the exhaust-pipe brute (rammer) rams instead of slamming
+  kind: { stage1: 'muffler', stage2: 'rammer', stage3: 'muffler' },
   minSpawnDist: 28,
 };
 
@@ -291,6 +293,10 @@ export const CAGES = {
   minSpawnDist: 28, // from the kid's start
   minGap: 24, // between cages
   guardRadius: 7,
+  // maps without the timed hunt: one unguarded chest at a set spot [x, z]
+  freeSpots: { tutorial: [[-6, 0]], theater: [[-10, 1]] },
+  arena: 9, // ring that closes around the fight
+  trigger: 7.5, // it closes when the kid gets this close
   guards: [8, 12],
   reinforce: { every: 6, count: 2, max: 8 }, // while the kid fights here, until this many extra came
   aggro: 13, // guards wake when the kid is this close
@@ -329,7 +335,7 @@ export const ENEMIES = {
   },
   rammer: {
     hp: 10, speed: 1.6, radius: 0.9, scale: 2, color: 0x5a4a3a, song: 4, modelHeight: 1.9,
-    attack: { type: 'charge', trigger: 9, windup: 1, length: 10, width: 1.4, speed: 14, wallStun: 1.5, cooldown: 3 },
+    attack: { type: 'charge', trigger: 9, min: 1.5, windup: 1, length: 10, width: 1.4, speed: 14, wallStun: 1.5, cooldown: 3 },
   },
   leaker: {
     hp: 4, speed: 2.2, radius: 0.5, scale: 1, color: 0x6a7a3a, song: 2, modelHeight: 0.95,
@@ -361,23 +367,23 @@ export const STAGE_ROSTER = {
 
 export const SPAWN_TABLE = {
   stage1: {
-    trickle: [[0, 1.5], [60, 1], [120, 0.6]],
-    pack: [[0, 0], [60, 20], [120, 15]],
-    special: [{ kind: 'muffler', after: 45, every: 30, max: 2 }],
+    trickle: [[0, 3], [60, 2.2], [120, 1.5]],
+    pack: [[0, 0], [60, 40], [120, 30]],
+    special: [{ kind: 'muffler', after: 45, every: 45, max: 1 }],
   },
   stage2: {
     swarm: 'sludge', // no Stalkers in the subway
-    trickle: [[0, 2], [60, 1.4], [120, 1]],
-    pack: [[0, 0], [60, 24], [120, 18]],
-    special: [{ kind: 'rammer', after: 30, every: 20, max: 3 }],
+    trickle: [[0, 3.2], [60, 2.4], [120, 1.7]],
+    pack: [[0, 0], [60, 44], [120, 32]],
+    special: [{ kind: 'rammer', after: 40, every: 40, max: 1 }],
   },
   stage3: {
-    trickle: [[0, 1.4], [60, 0.9], [120, 0.55]],
-    pack: [[0, 0], [60, 20], [120, 14]],
+    trickle: [[0, 2.8], [60, 2], [120, 1.4]],
+    pack: [[0, 0], [60, 40], [120, 28]],
     special: [
-      { kind: 'sludge', after: 15, every: 10, max: 4 },
-      { kind: 'muffler', after: 30, every: 25, max: 2 },
-      { kind: 'rammer', after: 45, every: 20, max: 3 },
+      { kind: 'sludge', after: 15, every: 18, max: 2 },
+      { kind: 'muffler', after: 30, every: 40, max: 1 },
+      { kind: 'rammer', after: 45, every: 32, max: 2 },
     ],
   },
 };
@@ -412,5 +418,5 @@ export const PROTO_SPAWNER = {
   minDist: 14,
   maxDist: 18,
   despawnDist: 30,
-  maxOnScreen: 60,
+  maxOnScreen: 32,
 };

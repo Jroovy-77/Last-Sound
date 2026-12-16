@@ -360,6 +360,10 @@ body {
 .combo.locked .keys b { display: none; }
 .combo.locked .keys::before { content: '? ? ?'; width: 4.3em; color: var(--fog); letter-spacing: 0.1em; }
 .combo.locked .pips { display: none; }
+/* used and cooling with another skill waiting: fade out, then the next one fades in (ui/hud.js) */
+.combo.leaving { opacity: 0; transition: opacity 0.3s ease-in 0.25s; }
+.combo.entering { animation: combo-enter 0.35s ease-out; }
+@keyframes combo-enter { from { opacity: 0; transform: translateX(1.2em); } }
 .combo.fire { animation: combo-fire 0.5s ease-out; }
 .combo.refresh .name { animation: combo-refresh 0.6s ease-out; }
 .combo.deny { animation: shake 0.3s; }
@@ -586,11 +590,34 @@ body {
 .scr-hearts { display: flex; gap: 0.15em; }
 .scr-hearts i { width: 1.8em; height: 1.8em; background: var(--ash) center / contain no-repeat; }
 .scr-hearts i.on { background-image: var(--lit); }
-.scr-combos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 0.25em 2em; font-size: 0.92em; color: var(--smoke); }
-.scr-combos li { display: flex; gap: 0.7em; }
-.scr-combos .k { color: var(--lamp); letter-spacing: 0.1em; min-width: 3.4em; text-align: right; }
-.scr-combos small { color: var(--fog); }
-.scr-combos .none { grid-column: 1 / -1; color: var(--fog); font-style: italic; }
+/* skills as a row of small cards; the one under the mouse grows */
+.scr-combos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45em; max-width: 48em; color: var(--smoke); }
+.scr-combos li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 5.4em;
+  padding: 0.4em 0.2em;
+  border: 1px solid rgba(138, 132, 120, 0.28);
+  border-radius: 0.5em;
+  background: rgba(20, 19, 15, 0.82);
+  transition: transform 0.15s, border-color 0.15s;
+}
+.scr-combos li:hover, .scr-combos li:focus-visible { transform: scale(1.75); z-index: 2; border-color: var(--lamp); }
+.scr-combos .skill-icon, .scr-combos .noart { width: 2.9em; height: 2.9em; }
+.scr-combos .noart { display: grid; place-items: center; font-style: normal; font-size: 1em; color: var(--lamp); }
+.scr-combos b { font-weight: 400; font-size: 0.66em; line-height: 1.15; min-height: 2.3em; display: grid; place-items: center; }
+.scr-combos .k { color: var(--lamp); font-size: 0.7em; letter-spacing: 0.08em; }
+.scr-combos small { position: absolute; top: 0.2em; right: 0.4em; font-size: 0.6em; color: var(--fog); }
+.scr-combos .none { width: auto; border: 0; background: none; color: var(--fog); font-style: italic; }
+#screen.pause .scr-menu { flex-flow: row wrap; justify-content: center; }
+#screen.pause .scr-menu button { min-width: 0; padding-inline: 0.9em; }
+#screen.pause { overflow: auto; }
+
+/* songbook: its own page of skill cards */
+#screen.songbook { place-items: safe center; }
+#screen.songbook .scr-combos { max-width: min(58em, 94vw); margin-bottom: 1.4em; }
 
 /* settings rows: label left, value right */
 .scr-menu button.opt { display: flex; justify-content: space-between; align-items: center; gap: 2em; min-width: 17em; }

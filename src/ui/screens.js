@@ -8,6 +8,7 @@
 
 import { addMotes } from './motes.js';
 import { menuFog, ember, titleBack } from './hazeArt.js';
+import { skillIcon } from './icons.js';
 
 const KEYS =
   '<dl class="scr-keys">' +
@@ -97,12 +98,19 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
       },
       items: [
         btn('Resume', () => { closeAll(); actions.resume(); }),
+        btn('Songbook', () => open('songbook')),
         btn('Restart stage', () => { closeAll(); actions.restart(); }),
         ...(settings ? [btn('Settings', () => open('settings'))] : []),
         btn('Quit to title', () => open('quit')),
       ],
       foot: () => KEYS,
       onEsc: () => { closeAll(); actions.resume(); },
+    },
+    songbook: {
+      cls: 'pause songbook',
+      body: () => '<div class="scr-sub">Last Sound</div><h2 class="scr-head">Songbook</h2>' + songCards(),
+      items: [btn('Back', () => back())],
+      onEsc: () => back(),
     },
     quit: {
       cls: 'pause quit',
@@ -116,17 +124,24 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     },
   };
 
-  /** Hearts left and the combos learned so far, as a reminder while paused. */
+  /** Hearts left, as a reminder while paused. */
   function pauseInfo() {
     const d = info?.();
     if (!d) return '';
     const hearts = Array.from({ length: d.maxHearts }, (_, i) => `<i class="${i < d.hearts ? 'on' : ''}"></i>`).join('');
+    return `<div class="scr-info"><div class="scr-hearts" aria-label="Hearts ${d.hearts} of ${d.maxHearts}">${hearts}</div></div>`;
+  }
+
+  /** Every combo learned so far, one card each. */
+  function songCards() {
+    const d = info?.();
+    if (!d) return '';
     const combos = d.combos.length
-      ? d.combos.map((c) => `<li><span class="k">${c.keys.map((k) => ARROW[k] ?? k).join(' ')}</span>` +
-          `<span>${esc(c.name)}${c.level > 1 ? ` <small>Lv${c.level}</small>` : ''}</span></li>`).join('')
+      ? d.combos.map((c) => `<li tabindex="0">${skillIcon(c.id) || '<i class="noart">♪</i>'}` +
+          `<b>${esc(c.name)}</b><span class="k">${c.keys.map((k) => ARROW[k] ?? k).join(' ')}</span>` +
+          `${c.level > 1 ? `<small>Lv${c.level}</small>` : ''}</li>`).join('')
       : '<li class="none">No combos learned yet</li>';
-    return `<div class="scr-info"><div class="scr-hearts" aria-label="Hearts ${d.hearts} of ${d.maxHearts}">${hearts}</div>` +
-      `<ul class="scr-combos">${combos}</ul></div>`;
+    return `<ul class="scr-combos">${combos}</ul>`;
   }
 
   const stack = []; // [{ name, sel }]

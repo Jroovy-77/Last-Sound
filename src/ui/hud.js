@@ -2,11 +2,12 @@ import { INSTRUMENTS, INSTRUMENT_INFO, SKILLS as COMBOS, SPECIALS, COMBO_ORDER, 
 import { addMotes } from './motes.js';
 import { ember, puff, smudge, fogBank, hazeRgb } from './hazeArt.js';
 import { skillIcon } from './icons.js';
+import { pickSlots, COMBO_SLOTS } from './comboSlots.js';
 
 // DOM HUD, styled as a frameless "sheet music" layer over the gray world (see style.css, HUD block).
 //   top-left  minimap (minimap.js)          top-right  hearts
 //   bottom-left instruments (Q / E)         bottom-centre last 3 beats on a staff + combo window
-//   bottom-right combo list (keys, name, level pips, cooldown)
+//   bottom-right combo list (max 4 rows: keys, name, level pips, cooldown)
 //   centre: zone banner, cast / fizzle toast, hurt flash on the screen edge.
 // Steady values (hearts, owned instruments, cooldowns, beats) are read in update() and written to
 // the DOM only when they change. One-shot feedback (pops, flashes, shakes) reacts to game events.
@@ -50,8 +51,9 @@ function replay(el, cls) {
   el.classList.add(cls);
 }
 
-// central combos at the bottom, instrument specials stacked above them
-const ROWS = [...Object.keys(SPECIALS), ...COMBO_ORDER];
+// every skill that can appear in the list; comboSlots.js picks the 4 that show
+const ROWS = [...COMBO_ORDER, ...Object.keys(SPECIALS)];
+const SWAP_MS = 550; // a used skill flashes, fades out, then the next one takes its row (style.css .leaving)
 
 export function createHud(root, events) {
   root.insertAdjacentHTML(
@@ -73,7 +75,7 @@ export function createHud(root, events) {
        <div class="window"><i></i></div>
      </div>
      <div id="hud-combos">
-       ${ROWS.map((id) => `<div class="combo locked${SPECIALS[id] ? ' special' : ''}" data-id="${id}"${SPECIALS[id] ? ' hidden' : ''}>
+       ${ROWS.map((id) => `<div class="combo locked${SPECIALS[id] ? ' special' : ''}" data-id="${id}" hidden>
           <div class="cd"><i></i></div>
           <span class="keys">${COMBOS[id].keys.map((k) => `<b>${arrow(k)}</b>`).join('')}</span>
           ${skillIcon(id)}<span class="name">${COMBOS[id].name}</span>
@@ -120,6 +122,36 @@ export function createHud(root, events) {
       },
     ]),
   );
+
+  let slots = []; // skill id per row
+  const swaps = new Array(COMBO_SLOTS).fill(null); // { to, at } while a row fades out
+  let listKey = ''; // instrument shown: a switch swaps rows at once
+
+  /** Move the rows toward the wanted 4; a skill on screen fades out before it is replaced. */
+  function showSlots(want, instant) {
+    const t = performance.now();
+    for (let i = 0; i < COMBO_SLOTS; i++) {
+      const cur = slots[i];
+      const next = want[i];
+      if (next === cur) {
+        if (swaps[i]) { combos[cur]?.el.classList.remove('leaving'); swaps[i] = null; }
+        continue;
+      }
+      if (cur && !instant) {
+        if (!swaps[i]) { swaps[i] = { at: t + SWAP_MS }; combos[cur].el.classList.add('leaving'); }
+        if (t < swaps[i].at) continue;
+      }
+      swaps[i] = null;
+      if (cur) { combos[cur].el.classList.remove('leaving', 'entering'); combos[cur].el.hidden = true; }
+      slots[i] = next;
+      if (next) {
+        const { el } = combos[next];
+        el.hidden = false;
+        el.style.order = i;
+        replay(el, 'entering');
+      }
+    }
+  }
 
   let hearts = -1;
   let maxHearts = -1;
@@ -251,11 +283,6 @@ export function createHud(root, events) {
         const c = combos[id];
         const lv = skills.level(id);
         const special = SPECIALS[id];
-        if (special) {
-          const hide = lv === 0 || special.instrument !== instruments.current;
-          if (c.el.hidden !== hide) c.el.hidden = hide;
-          if (hide) continue;
-        }
         const f = skills.cooldownFraction(id);
         const state = lv === 0 ? 'locked' : f > 0 ? 'cooling' : 'ready';
         if (state !== c.state) {
@@ -286,8 +313,16 @@ export function createHud(root, events) {
             k.classList.toggle('next', p > 0 && i === p);
           });
         }
-        if (p === 2) hint = id;
+        if (p === 2 && (!special || special.instrument === instruments.current)) hint = id;
       }
+      // the list: learned central combos + owned specials of the held instrument (nothing unlearned)
+      const status = (id) => {
+        const special = SPECIALS[id];
+        if (skills.level(id) === 0 || (special && special.instrument !== instruments.current)) return null;
+        return combos[id].state;
+      };
+      showSlots(pickSlots(slots, ROWS, status), listKey !== instruments.current);
+      listKey = instruments.current;
       // 2 of 3 beats in: a hazy pop-up rises over the staff with the arrow that finishes the combo
       if (holding) hint = ''; // progress() reads the last 2 beats, so a longer run that ends on 2 matching beats hints too
       if (hint !== hintKey) {

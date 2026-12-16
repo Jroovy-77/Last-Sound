@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS } from './config.js';
+import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, MINIBOSS, CAGES } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -120,7 +120,9 @@ function loadZone(id) {
   cages?.dispose();
   const hasGoals = !!level.map && !level.boss && ZONES[id].timed;
   miniboss = hasGoals ? createMiniboss({ level, enemies, player, events, vfx, zone: id }) : null;
-  cages = hasGoals ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id }) : null;
+  const freeSpots = CAGES.freeSpots[id];
+  cages = hasGoals || freeSpots
+    ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, freeSpots }) : null;
   setExitOpen(!miniboss);
   minimap.setQuest(miniboss ? questText(0) : null);
   player.position.copy(level.spawn);
@@ -270,7 +272,7 @@ const screens = createScreens(
     hearts: player.state.hearts,
     maxHearts: PLAYER.maxHearts,
     combos: [...COMBO_ORDER, ...Object.keys(SPECIALS)].filter((id) => combat.skills.level(id) > 0)
-      .map((id) => ({ name: SKILLS[id].name, keys: SKILLS[id].keys, level: combat.skills.level(id) })),
+      .map((id) => ({ id, name: SKILLS[id].name, keys: SKILLS[id].keys, level: combat.skills.level(id) })),
   }),
   settings,
 );
@@ -338,7 +340,7 @@ function step(dt) {
   if (dashing) vfx.dashStep(player.position, player.state.dashDir);
   else if (dashWas) vfx.dashEnd(player.position, player.state.dashDir);
   dashWas = dashing;
-  if (ZONES[zoneId].timed) {
+  if (ZONES[zoneId].timed && !cages?.locked) {
     spawner.update(dt, player.position, level.colliders, level.bounds);
   }
   enemies.update(dt, player, level.colliders);

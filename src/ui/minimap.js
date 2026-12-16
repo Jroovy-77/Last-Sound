@@ -1,7 +1,7 @@
 // Top-right minimap, "Silent Dust" style (docs/ui-design.md §6.3): a patch wiped clean on
 // fogged glass (shape, haze and rim are baked once, see bakeGlass), walkable ground drawn as a faint fill with bright
 // outlines, revealed only where the kid has been (fog of war), zone name under it. Rotated with the iso camera like
-// Diablo IV: screen-up = map-up, so the map always matches what is on screen.
+// Diablo IV: screen-up = map-up.
 //
 // Per zone: a blocked mask is baked once (4 px/m) and turned into an outline image with a
 // pixel pass. An "explored" canvas grows as the kid walks; the visible map = outline image
@@ -266,17 +266,39 @@ export function createMinimap(root) {
       return [cx + (x - cx) * t, cy + (y - cy) * t, t];
     };
     const now = performance.now() / 1000;
-    // Musicians: only a faint lamp glimmer at the rim, drifting a little (no exact pointer)
+    // Small arrow at the rim toward something off the map
+    const arrow = (x, y, color) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(y - cy, x - cx));
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(30,26,20,0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(7, 0);
+      ctx.lineTo(-4, -5);
+      ctx.lineTo(-4, 5);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    };
+    // Pages of music: a paper-coloured arrow, a small square once on the map
     for (const c of cages) {
       if (c.state === 'broken') continue;
-      const [x, y] = toPx(c.x, c.z);
-      const a = Math.atan2(y - cy, x - cx) + Math.sin(now * 0.9 + c.x) * 0.16;
-      blob(ctx, cx + Math.cos(a) * cx * 0.76, cy + Math.sin(a) * cy * 0.76, 13, '217,163,91', 0.3 + 0.12 * Math.sin(now * 2 + c.z));
+      const [x, y, t] = toRim(...toPx(c.x, c.z), 0.8);
+      if (t < 1) { arrow(x, y, '#f4e7c3'); continue; }
+      ctx.fillStyle = '#f4e7c3';
+      ctx.strokeStyle = 'rgba(30,26,20,0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 3, y - 4, 6, 8);
+      ctx.fillRect(x - 3, y - 4, 6, 8);
     }
-    // Mini-boss: a larger rust dot, slow blink, held at the rim when off the map
+    // Mini-boss: a rust arrow, or a slow-blinking dot once on the map
     for (const e of enemies.list) {
       if (!e.alive || !e.boss) continue;
-      const [x, y] = toRim(...toPx(e.position.x, e.position.z), 0.78);
+      const [x, y, t] = toRim(...toPx(e.position.x, e.position.z), 0.8);
+      if (t < 1) { arrow(x, y, '#c0503a'); continue; }
       ctx.fillStyle = `rgba(168,67,47,${0.55 + 0.45 * Math.sin(now * 2.6)})`;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);

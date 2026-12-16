@@ -16,6 +16,63 @@ const AIR_ORB = 0xf4f2ee; // sludge glob in flight (white, like every monster at
 const WALK_CYCLE = { muffler: 1.6 };
 const DIE_TIME = { stalker: 0.4, muffler: 0.8 };
 const SHRINK_TIME = 0.15;
+const TOPPLE_TIME = 0.8; // rammer death: no clip, it falls on its face
+
+/**
+ * Body motion done in code, on top of (or instead of) the clips:
+ * rammer - its charge clip barely leans, so the whole body rears back, then rams head first;
+ * sludge - humanoid clips tear the blob apart, so it only squashes and stretches.
+ */
+function pose(e, dt) {
+  if (e.kind !== 'rammer' && e.kind !== 'sludge') return;
+  const moved = Math.hypot(e.position.x - e.lastX, e.position.z - e.lastZ);
+  const walking = dt > 0 && moved / dt > 0.2;
+  e.lastX = e.position.x;
+  e.lastZ = e.position.z;
+  const state = e.atk?.state;
+  const k = state === 'windup' ? Math.min(1, 1 - e.atk.t / ENEMIES[e.kind].attack.windup) : 0;
+  const b = e.baseScale;
+
+  if (e.kind === 'sludge') {
+    if (e.dying > 0) return;
+    let tall = 0; // > 0 stretched, < 0 squashed
+    let lean = 0;
+    if (state === 'windup') tall = -0.38 * k + Math.sin(k * 45) * 0.03 * k; // gathers itself
+    else if (state === 'recover') tall = 0.42 * Math.min(1, e.atk.t / 0.4) ** 2; // snaps up as it spits
+    else if (walking) {
+      e.beat += dt * 6.5;
+      tall = Math.sin(e.beat) * 0.16;
+      lean = Math.max(0, Math.sin(e.beat)) * 0.14;
+    } else {
+      e.beat += dt * 2.5;
+      tall = Math.sin(e.beat) * 0.05;
+    }
+    e.mesh.scale.set(b * (1 - tall * 0.55), b * (1 + tall), b * (1 - tall * 0.55));
+    e.mesh.rotation.x = lean;
+    return;
+  }
+
+  let lean = 0;
+  let crouch = 0;
+  let bob = 0;
+  if (e.dying > 0) lean = 1.45 * Math.min(1, 1 - (e.dying - SHRINK_TIME) / TOPPLE_TIME);
+  else if (state === 'windup') { lean = -0.3 * Math.min(1, k * 2); crouch = 0.14 * k; }
+  else if (state === 'charge') {
+    e.beat += dt * 18;
+    lean = 0.65;
+    bob = Math.abs(Math.sin(e.beat)) * 0.16;
+  } else if (state === 'recover') lean = -0.22 * Math.min(1, e.atk.t / 0.6); // jolts back upright
+  else if (e.stun > 0) lean = -0.15;
+  else if (walking) {
+    e.beat += dt * 5.5;
+    bob = Math.abs(Math.sin(e.beat)) * 0.09;
+    e.mesh.rotation.z += Math.sin(e.beat) * 0.07;
+  }
+  e.lean += (lean - e.lean) * Math.min(1, dt * 14);
+  e.mesh.rotation.x = e.lean;
+  if (!(e.hop > 0)) e.position.y = bob * b;
+  if (e.dying <= 0) e.mesh.scale.set(b * (1 + crouch * 0.5), b * (1 - crouch), b * (1 + crouch * 0.5));
+}
 
 function buildModel(kind) {
   const cfg = ENEMIES[kind];
@@ -76,8 +133,10 @@ function animate(e, dt) {
   } else if (e.kind === 'stalker') {
     a.play('run', { fade: 0.15, timeScale: slowMul });
     frozen = e.stun > 0;
-  } else if (e.kind === 'rammer' && e.atk?.state === 'charge' && a.has('charge')) {
-    a.play('charge', { fade: 0.1, timeScale: 1.4 });
+  } else if (e.kind === 'rammer') {
+    const s = e.atk?.state; // paws the ground, then legs pump; pose() does the lean
+    a.play('walk', { fade: 0.12, timeScale: s === 'charge' ? 3.4 : s === 'windup' ? 2.2 : slowMul });
+    frozen = e.stun > 0;
   } else if (e.kind !== 'muffler' && a.has('walk')) {
     const moving = !e.atk || e.atk.state === 'chase';
     a.play('walk', { fade: 0.2, timeScale: moving ? slowMul : 0.3 });
@@ -88,7 +147,9 @@ function animate(e, dt) {
     frozen = e.stun > 0;
   }
   a.mixer.timeScale = frozen ? 0.15 : 1; // stunned without a stunned clip: nearly frozen
+  if (e.kind === 'rammer' && e.dying > 0) a.mixer.timeScale = 0;
   a.mixer.update(dt);
+  pose(e, dt);
 }
 
 function strike(e) {
@@ -134,7 +195,7 @@ export function createEnemies(scene, events, vfx = null) {
 
     if (s.state === 'chase') {
       s.cd -= dt;
-      const ready = s.cd <= 0 && d <= atk.trigger && (atk.type !== 'charge' || d > 3);
+      const ready = s.cd <= 0 && d <= atk.trigger && (atk.type !== 'charge' || d > atk.min);
       if (ready) {
         s.state = 'windup';
         s.t = atk.windup;
@@ -195,6 +256,7 @@ export function createEnemies(scene, events, vfx = null) {
       if ((s.dust = (s.dust ?? 0) - dt) <= 0) {
         s.dust = 0.12;
         vfx?.airWave('lane', e.position, s.dir, { length: 2 });
+        vfx?.special?.puff(e.position, { n: 5, radius: 0.9 });
       }
       if (!s.hitKid && d < e.radius + PLAYER.radius + 0.2) {
         s.hitKid = true;
@@ -250,6 +312,7 @@ export function createEnemies(scene, events, vfx = null) {
     if (!e) {
       const { group, mats, anim, baseScale } = buildMesh(kind);
       scene.add(group);
+      group.rotation.order = 'YXZ'; // lean (x) and roll (z) stay local to where it faces
       e = { kind, mesh: group, mats, anim, baseScale, modelScale: baseScale, position: group.position };
       list.push(e);
     }
@@ -281,6 +344,7 @@ export function createEnemies(scene, events, vfx = null) {
       atk: cfg.attack ? { state: 'chase', cd: cfg.attack.cooldown * 0.5, t: 0 } : null,
     });
     e.position.set(x, 0, z);
+    Object.assign(e, { lean: 0, beat: Math.random() * 6, lastX: x, lastZ: z });
     e.mesh.visible = true;
     e.mesh.scale.setScalar(e.baseScale);
     e.mesh.rotation.set(0, 0, 0);
@@ -299,6 +363,9 @@ export function createEnemies(scene, events, vfx = null) {
     enemy.dying = SHRINK_TIME;
     if (t && a?.play('die', { once: true, restart: true, fade: 0.05, timeScale: a.clipDuration('die') / t })) {
       enemy.dying += t; // play the death pose first, then shrink away
+      enemy.mesh.rotation.z = 0;
+    } else if (enemy.kind === 'rammer') {
+      enemy.dying += TOPPLE_TIME;
       enemy.mesh.rotation.z = 0;
     }
   });
@@ -436,6 +503,7 @@ export function createEnemies(scene, events, vfx = null) {
     addStatic,
     hitPlayer,
     animate,
+    attackStep, // the mini-boss borrows the charge
     update,
     clear,
     aliveCount: () => list.reduce((n, e) => n + (e.alive ? 1 : 0), 0),

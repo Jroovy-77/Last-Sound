@@ -10,6 +10,7 @@ import { RUST } from '../fx/specialVfx.js';
 export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
   const kind = MINIBOSS.kind[zone] ?? 'muffler';
   const minion = STAGE_ROSTER[zone]?.[0] ?? 'stalker';
+  const charge = kind === 'rammer' ? { ...ENEMIES.rammer.attack, ...MINIBOSS.charge } : null;
   const spot = randomSpot(level, MINIBOSS.radius,
     (x, z) => Math.hypot(x - level.spawn.x, z - level.spawn.z) >= MINIBOSS.minSpawnDist)
     ?? randomSpot(level, MINIBOSS.radius);
@@ -21,7 +22,9 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
     hp: MINIBOSS.hp, maxHp: MINIBOSS.hp, radius: MINIBOSS.radius,
     dome: kind === 'muffler' ? MINIBOSS.dome : 0, ccResist: MINIBOSS.ccResist,
   });
-  e.baseScale = e.modelScale * (MINIBOSS.scale / (ENEMIES[kind].scale ?? 1));
+  // same height whichever model it wears
+  e.baseScale = e.modelScale * (MINIBOSS.scale / ENEMIES.muffler.scale)
+    * (ENEMIES.muffler.modelHeight / ENEMIES[kind].modelHeight);
   e.mesh.scale.setScalar(e.baseScale);
 
   const s = { awake: false, goal: null, stuck: 0, slam: MINIBOSS.slam.every, windup: 0, summoned: false, aura: 0, contact: 0 };
@@ -83,6 +86,12 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
     const slam = MINIBOSS.slam;
     if (!s.summoned && e.hp <= e.maxHp / 2) summon();
 
+    if (charge) {
+      const busy = enemies.attackStep(e, charge, dt, player, level.colliders);
+      if (!busy && d > e.radius + PLAYER.radius) walk(dt, pp, MINIBOSS.chaseSpeed, true);
+      return;
+    }
+
     if (s.windup > 0) {
       if ((s.windup -= dt) <= 0) {
         fx.ring(e.position, slam.radius, { color: RUST, life: 0.4, opacity: 0.7 });
@@ -120,6 +129,10 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
       e.root = Math.max(0, e.root - dt);
       s.contact = Math.max(0, s.contact - dt);
       if (!s.awake && e.hp < e.maxHp) wake();
+      if (charge && e.stun > 0 && (e.atk.state === 'windup' || e.atk.state === 'charge')) {
+        e.atk.state = 'chase'; // stunned mid-move: it loses the charge
+        e.atk.cd = charge.cooldown * 0.5;
+      }
 
       if (e.stun === 0 && e.root === 0) {
         if (s.awake) chase(dt);

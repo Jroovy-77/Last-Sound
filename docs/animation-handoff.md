@@ -198,3 +198,7 @@
 | `woofer.glb`, `leaker.glb` | ไม่ rig | ไม่มี ขยับด้วยโค้ด |
 
 ทุกตัว retopo 10k quad, Smart UV และ texture 2K ทุกไฟล์อยู่ทั้งใน `Model 3d/` และ `public/models/` ยกเว้น `slime.glb` ที่ยังอยู่แค่ใน `Model 3d/`
+
+### 16 ธ.ค. 2026: ท่าที่ทำด้วยโค้ดแทนคลิป
+- Rammer: ใช้คลิป `Rammer walks` อย่างเดียว คลิป `Rammer charge` แทบไม่โน้มตัว ท่าเตรียม พุ่ง และล้มตายทำใน `enemies.js` (`pose()`)
+- Sludge (slime.glb): ไม่เล่นคลิปแล้ว เพราะคลิปกระดูกคนทำให้ตัวโคลนฉีก ยุบยืดด้วยโค้ดแทน
