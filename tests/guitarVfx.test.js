@@ -18,6 +18,7 @@ function recorder(calls) {
 function fakeContext() {
   const fxCalls = [];
   const gfxCalls = [];
+  const dfxCalls = [];
   const pos = (x, z) => new THREE.Vector3(x, 0, z);
   const enemies = {
     list: [
@@ -29,7 +30,7 @@ function fakeContext() {
   const effects = [];
   const c = {
     player, enemies, scene: new THREE.Scene(), events: { emit() {} },
-    fx: recorder(fxCalls), gfx: recorder(gfxCalls), tint: 0xd9a35b, k: 1,
+    fx: recorder(fxCalls), gfx: recorder(gfxCalls), dfx: recorder(dfxCalls), tint: 0xd9a35b, k: 1,
     after: (_t, fn) => fn(),
     pick: () => enemies.list[0],
     dirTo: () => ({ x: 1, z: 0 }),
@@ -43,7 +44,7 @@ function fakeContext() {
   const run = () => {
     for (const e of effects) for (let i = 0; i < 2000 && e.update(0.016); i++);
   };
-  return { c, run, fxCalls, gfxCalls };
+  return { c, run, fxCalls, gfxCalls, dfxCalls };
 }
 
 const GUITAR = Object.keys(SPECIALS).filter((id) => SPECIALS[id].instrument === 'guitar');
@@ -63,11 +64,13 @@ describe('guitar specials VFX', () => {
     });
   }
 
-  it('drum specials still use fx', () => {
-    const { c, run, fxCalls, gfxCalls } = fakeContext();
+  it('Ground Pound draws only through dfx', () => {
+    const { c, run, fxCalls, gfxCalls, dfxCalls } = fakeContext();
     SPECIAL_CASTS.pound({ ...SPECIALS.pound.drum, level: 1 }, c);
     run();
-    expect(fxCalls.length).toBeGreaterThan(0);
+    expect(fxCalls).toEqual([]);
     expect(gfxCalls).toEqual([]);
+    expect(dfxCalls).toContain('pound');
   });
+
 });

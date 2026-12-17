@@ -219,17 +219,10 @@ export const SPECIAL_CASTS = {
   // ---------------- drum ----------------
   pound(spec, c) {
     const at = xz(c.player.position);
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * TAU + rnd(-0.3, 0.3);
-      const r = spec.radius * rnd(0.7, 1);
-      c.fx.bolt(at, { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r }, { color: 0x1c1712, width: 0.07, life: 0.9, opacity: 0.45 + 0.3 * c.k, y: 0.05, jitter: 0.25, parts: 4 });
-    }
-    c.fx.ring(at, spec.radius, { color: c.tint, life: 0.3, opacity: 0.3 + 0.35 * c.k });
-    c.fx.puff(at, { n: 30, k: c.k, radius: spec.radius * 0.7 });
-    c.fx.debris(at, { n: 10, k: c.k, radius: 1 });
+    c.dfx.pound(at, spec.radius, c.k);
     for (const e of hitsRing(c.enemies.list, at, spec.radius)) {
       c.hit(e, spec, at);
-      if (e.alive) c.fx.motes(e.position, { n: 4, k: c.k, color: DUST, y: e.radius * 2 + 0.4, radius: 0.3, rise: 0.2 });
+      if (e.alive) c.dfx.poundHit(e.position, c.k);
     }
     c.events.emit('quake', { at, radius: spec.radius, instrument: 'drum', step: 0 });
     return null;
