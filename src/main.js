@@ -95,7 +95,9 @@ const zoneSubtitle = (id) => {
   return i > 0 ? `Stage ${i}` : '';
 };
 
-function loadZone(id) {
+/** quest: the starting quest runs here first (New game), so the stage's goals wait for it. */
+function loadZone(id, { quest = false } = {}) {
+  tutorial?.stopQuest();
   dyingToken++; // a restart / quit / skip cancels a death sequence in progress
   loseFogEl.className = '';
   if (level) {
@@ -131,15 +133,11 @@ function loadZone(id) {
   cages?.dispose();
   const hasGoals = !!level.map && !level.boss && ZONES[id].timed;
   minibosses = [];
-  for (const kind of (hasGoals && MINIBOSS.kinds[id]) || []) {
-    const m = createMiniboss({ level, enemies, player, events, vfx, zone: id, kind, others: minibosses });
-    if (m) minibosses.push(m);
-  }
   const freeSpots = CAGES.freeSpots[id];
   cages = hasGoals || freeSpots
     ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, freeSpots }) : null;
-  setExitOpen(!minibosses.length);
-  minimap.setQuest(minibosses.length ? questText() : null);
+  if (quest) setExitOpen(false);
+  else spawnGoals();
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
   player.state.downTime = 0; // back on its feet after a lost run
@@ -147,7 +145,24 @@ function loadZone(id) {
   dying = false;
   player.state.calm = !ZONES[id].timed && !level.boss; // practice room: timid walk; boss room: normal walk
   iso.snapTo(cameraTarget(), level.boss ? BOSS_ZOOM : 1);
-  if (!level.boss && !leaving) hud.showBanner(ZONES[id].name, zoneSubtitle(id)); // boss room: the intro names the boss
+  if (!level.boss && !leaving && !quest) hud.showBanner(ZONES[id].name, zoneSubtitle(id)); // boss room: the intro names the boss
+}
+
+/** The stage's mini-bosses, its exit (open when there are none) and its quest line. */
+function spawnGoals() {
+  const hasGoals = !!level.map && !level.boss && ZONES[zoneId].timed;
+  for (const kind of (hasGoals && MINIBOSS.kinds[zoneId]) || []) {
+    const m = createMiniboss({ level, enemies, player, events, vfx, zone: zoneId, kind, others: minibosses });
+    if (m) minibosses.push(m);
+  }
+  setExitOpen(!minibosses.length);
+  minimap.setQuest(minibosses.length ? questText() : null);
+}
+
+/** New game / restart mid-quest: the starting quest, fenced in at the stage spawn. */
+function startQuest() {
+  loadZone(firstZone, { quest: true });
+  tutorial.startQuest(level.spawn);
 }
 
 // Checkpoint = what the kid carried into this stage. "Try again" goes back to it, "Continue" too.
@@ -159,8 +174,10 @@ function restore(snap) {
   levelUp.restore(snap.cards);
 }
 function restartStage() {
+  const again = tutorial.questActive; // mid-quest: the quest starts over
   restore(checkpoint);
-  loadZone(zoneId);
+  if (again) startQuest();
+  else loadZone(zoneId);
 }
 
 // Screen-edge darkening (CSS, no GPU cost). Under the HUD: #ui children added later sit on top.
@@ -326,9 +343,19 @@ const enemyBars = createEnemyBars(document.getElementById('ui'));
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const heartGain = createHeartGain(document.getElementById('ui'), events, { camera: iso.camera, player }); // muffler/rammer kill: light flies to a HUD heart
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
-// First-time hints (beat keys, quest, minimap, exit, cards, first skill): world/tutorial.js
-const tutorial = createTutorial({ root: document.getElementById('ui'), events, skills: combat.skills, getQuest: () => (minibosses.length ? questText() : null),
-  blocked: () => screens.isOpen || levelUp.isOpen || cutscene.active, player, camera: iso.camera });
+// Starting quest (fenced, New game) + first-time hints (stage goal, minimap, exit): world/tutorial.js
+const tutorial = createTutorial({
+  root: document.getElementById('ui'), events, scene, enemies, levelUp, combat,
+  getQuest: () => (minibosses.length ? questText() : null),
+  setQuestLine: (text) => minimap.setQuest(text),
+  onQuestDone: () => {
+    player.state.hearts = PLAYER.maxHearts; // the stage really starts now: hearts refill as at every stage start
+    spawnGoals();
+    hud.showBanner(ZONES[zoneId].name, zoneSubtitle(zoneId));
+    tutorial.begin();
+  },
+  blocked: () => screens.isOpen || levelUp.isOpen || cutscene.active, player, camera: iso.camera,
+});
 const dmgNums = createDamageNumbers(document.getElementById('ui'), events);
 const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
 // ?sfx: dev sound panel (every sound, simulated events, zone reverbs, Muffler dome)
@@ -455,10 +482,11 @@ const screens = createScreens(
     },
     start: () => {
       clearSave();
+      tutorial.reset();
       restore(freshStart);
       checkpoint = freshStart;
-      if (zoneId !== firstZone) loadZone(firstZone);
-      cutscene.play('intro').then(() => { setPaused(false); tutorial.begin(); });
+      startQuest();
+      cutscene.play('intro').then(() => setPaused(false));
     },
     resume: () => setPaused(false),
     restart: () => { restartStage(); setPaused(false); },
@@ -517,7 +545,7 @@ events.on('bossDefeated', () => { // boss.js already played the burst-to-dark tr
 freshStart = snapshot();
 checkpoint = freshStart;
 loadZone(zoneId);
-if (!params.has('zone')) { setPaused(true); screens.open('title'); } else tutorial.begin();
+if (!params.has('zone')) { setPaused(true); screens.open('title'); } else if (params.has('tut')) startQuest(); else tutorial.begin();
 
 let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
 // Boss room: frame the kid and the boss together (the live boss position: it walks).
@@ -544,7 +572,9 @@ function step(dt) {
   if (dashing) vfx.dashStep(player.position, player.state.dashDir);
   else if (dashWas) vfx.dashEnd(player.position, player.state.dashDir);
   dashWas = dashing;
-  if (ZONES[zoneId].timed && !cages?.locked) {
+  tutorial.stepQuest(dt); // starting quest: held inside its fence
+  player.state.minHearts = tutorial.questActive ? 1 : 0; // the starting quest can't be lost
+  if (ZONES[zoneId].timed && !cages?.locked && !tutorial.questActive) {
     spawner.update(dt, player.position, level.colliders, level.bounds);
   }
   enemies.update(dt, player, level.colliders);
@@ -572,8 +602,8 @@ function frame(now) {
   } else if (!paused && hitStop > 0) {
     hitStop -= frameDt; // freeze sim and VFX on the cast flash frame
   } else if (!paused) {
-    tutorial.update(frameDt); // real time: hints time out even while the world is slowed
-    const worldDt = frameDt * tutorial.timeScale;
+    tutorial.update(frameDt);
+    const worldDt = frameDt;
     acc += worldDt;
     while (acc >= SIM.fixedDt) {
       step(SIM.fixedDt);

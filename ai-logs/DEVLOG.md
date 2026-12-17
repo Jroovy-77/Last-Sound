@@ -111,3 +111,11 @@ None yet.
 - รอบแรกทำเป็นของดรอปบนพื้น ผู้ใช้เปลี่ยนเป็น UI บนจออย่างเดียว: `src/ui/heartGain.js` ลูกแสงลอยจากจุดที่ตายไปหัวใจบน HUD + เสียง arpeggio ใน audio.js
 - ตั้งชื่อ mini boss ใหม่ไม่ให้ซ้ำตัวธรรมดา: The Hush (muffler), Iron Bellow (rammer) ใน `MINIBOSS.names`
 - merge กับ origin (ด่าน 3 มี mini boss 2 ตัว) และใส่ stash เรื่องคำใบ้ tutorial กลับ
+
+## 2026-12-17 — Tutorial เป็นเควสเริ่มต้น (Claude Code)
+- ผู้ใช้สั่งเปลี่ยน tutorial เป็นเควสบังคับในพื้นที่จำกัด ไม่ slow: brainstorming → เลือก "รั้วกลาง Gridlock" → spec → plan → ลงมือเอง (branch `tutorial-quest`)
+- ใหม่: `src/world/tutorialQuest.js` ตัวคุมขั้น (มี test 8 ข้อ), `src/fx/tutorialFence.js` ผนังแสงรัศมี 7 m + clamp (test 3 ข้อ)
+- levelUp: `cards(kind)` / `grant()` เลเวลอัพไม่ต้องใช้ Sound / `hold()` พักแถบ Sound; player: `minHearts` กันแพ้ระหว่างเควส
+- main: มินิบอส/ทางออก/spawner รอจนเควสจบ; Restart กลางเควสเริ่มใหม่; `?zone=stage1&tut` เริ่มเควสสำหรับทดสอบ
+- ตัดสินเองระหว่างทาง: จบเควสแล้วเติมหัวใจเต็ม (ทดสอบแล้วเด็กเหลือ 1 ดวงตายทันที), คำใบ้ทุกอันไม่ทำจอมืดแล้วเพราะไม่มี slow-mo
+- ตรวจ: vitest 152/152, vite build ผ่าน, เล่นครบทุกขั้นในเบราว์เซอร์ ไม่มี console error

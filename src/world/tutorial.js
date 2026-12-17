@@ -1,16 +1,20 @@
-// In-game hints, shown the first time each thing happens (not a separate room):
-// after the intro cutscene: beat keys → dash → the stage's quest → what the minimap marks mean;
-// later, on first sight: the open exit, the first upgrade cards, the first skill.
-// Each hint is shown once per player (localStorage). ?tutreset shows them all again.
-import { SKILLS } from '../config.js';
+// Starting quest + a few first-time hints.
+// New game: the starting quest (world/tutorialQuest.js) runs inside a fence of light at the stage
+// spawn: move → dash → beat 2 monsters → skill card → cast it on 3 more → instrument card → switch.
+// The hint box shows each step (no dim, no slow-motion); the quest line under the minimap counts it.
+// After the quest, and on a ?zone= dev start: the stage goal and the minimap, then the open exit.
+// Those hints show once per player (localStorage). ?tutreset shows them all again.
+import { COMBOS, SKILLS } from '../config.js';
+import { createTutorialQuest } from './tutorialQuest.js';
+import { clampToRing, createTutorialFence } from '../fx/tutorialFence.js';
 
 const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const STORE = 'lastSound.tutSeen';
 const SHOW_FOR = 6; // seconds, for hints that only explain (no action to wait for)
-const SLOW = 0.3; // world speed while a hint is up (cards pause the game anyway)
-const EASE = 4; // per second: how fast the world eases into and out of the slow
 const PAD = 10; // px of light around the highlighted HUD part
 const GAP = 14; // px between the ring and its hint (and the screen edge)
+const FENCE_RADIUS = 7; // m, around the stage spawn
+const SPAWN_RING = 4.5; // m from the fence centre: where the quest's monsters appear
 
 function loadSeen() {
   try {
@@ -20,15 +24,20 @@ function loadSeen() {
 }
 
 /**
- * root: #ui · getQuest(): the stage's quest text or null · skills: combat.skills
+ * root: #ui · getQuest(): the stage's quest text or null · setQuestLine(text): the minimap's quest line ·
+ * onQuestDone(): the starting quest just ended (the stage takes over)
  */
-export function createTutorial({ root, events, skills, getQuest, blocked = () => false, player = null, camera = null }) {
+export function createTutorial({
+  root, events, scene, enemies, levelUp, combat, getQuest, setQuestLine, onQuestDone,
+  blocked = () => false, player = null, camera = null,
+}) {
+  const { skills } = combat;
   const el = document.createElement('div');
   el.id = 'tut-hint';
   el.setAttribute('aria-live', 'polite');
   el.innerHTML = '<div class="tut-keys"></div><div class="tut-text"></div><div class="tut-sub"></div>' +
     '<div class="tut-next"><kbd>Enter</kbd> continue</div>';
-  // Dims the screen, with a lit ring around the HUD part the hint is about (huge box-shadow hole).
+  // A lit ring around the HUD part (or the kid) the hint is about.
   const spot = document.createElement('div');
   spot.id = 'tut-spot';
   root.append(spot, el);
@@ -40,21 +49,23 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
   const seen = loadSeen();
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify([...seen])); } catch { /* private mode */ } };
 
-  const queue = []; // hints waiting: { id, keys, text, sub, time?, top?, map?, skill? }
+  const queue = []; // hints waiting: { id, keys, text, sub, time?, top?, map?, target? }
   let cur = null;
   let timeLeft = 0;
   let started = false;
-  let skillsHad = skills.unlockedIds().length;
-  let scale = 1; // eased world speed
+  let fence = null;
+  let center = null;
+  let questStep = null; // step the hint box last drew
 
   function render(h) {
     keysEl.innerHTML = (h.keys || []).map((k) => `<kbd class="${k.length > 1 ? 'wide' : ''}">${k}</kbd>`).join('');
     textEl.textContent = h.text;
     subEl.textContent = h.sub || '';
     el.classList.toggle('top', !!h.top);
-    el.querySelector('.tut-next').hidden = !!h.top; // cards: Enter takes the card
+    el.querySelector('.tut-next').hidden = !!h.top || !!h.quest; // cards: Enter takes the card; quest: do it to go on
     minimapEl()?.classList.toggle('tut-focus', !!h.map);
-    spot.classList.toggle('show', !h.top);
+    spot.classList.toggle('show', !h.top && !!h.target);
+    spot.classList.add('nodim'); // no slow-motion any more: the world runs, so it stays bright (ring only)
     spot.classList.toggle('ring', !!h.target);
     spot.classList.toggle('kid', h.target === 'kid');
     place();
@@ -80,6 +91,7 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
     if (seen.has(h.id) || cur?.id === h.id || queue.some((q) => q.id === h.id)) return;
     seen.add(h.id);
     save();
+    if (quest.active) { queue.push(h); return; } // the quest's own hint stays up; these wait for it
     if (urgent) {
       if (cur) queue.unshift(cur);
       queue.unshift(h);
@@ -89,8 +101,6 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
       if (!cur) showNext();
     }
   }
-
-  const done = (id) => { if (cur?.id === id) showNext(); };
 
   /** Keep the lit ring on its HUD part (layouts move with the window size). */
   function place() {
@@ -128,9 +138,71 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
     return { left: x - s / 2, top: y - s / 2, width: s, height: s };
   }
 
+  // ---- starting quest ----
+  const comboKeys = () => {
+    const id = skills.unlockedIds().find((k) => COMBOS[k]);
+    return id ? SKILLS[id].keys.map((k) => ARROW[k]) : [];
+  };
+  const comboName = () => SKILLS[skills.unlockedIds().find((k) => COMBOS[k])]?.name ?? 'your skill';
+
+  /** The hint box for a quest step. */
+  function questHint(step) {
+    switch (step) {
+      case 'move': return { keys: ['W', 'A', 'S', 'D'], target: 'kid', text: 'Move with W A S D' };
+      case 'dash': return { keys: ['Shift'], target: 'kid', text: 'Press Shift to dash', sub: 'Nothing can hit you mid-dash: use it to slip past attacks' };
+      case 'fight': return { keys: ['↑', '→', '↓', '←'], target: '#hud-beats', text: 'Press the arrow keys to play beats at monsters' };
+      case 'skillCard': return { top: true, keys: ['←', '→', 'Enter'], text: 'Level up! Choose a skill', sub: 'Pick with ← →, take it with Enter' };
+      case 'combo': return { keys: comboKeys(), target: '#hud-combos', text: `Play these beats in a row to cast ${comboName()}` };
+      case 'instCard': return { top: true, keys: ['←', '→', 'Enter'], text: 'Level up! Choose a new instrument', sub: 'Pick with ← →, take it with Enter' };
+      case 'switch': return { keys: ['Q', 'E'], target: '#hud-instruments', text: 'Press Q or E to switch instrument', sub: 'Each instrument plays its own version of every skill' };
+      default: return null;
+    }
+  }
+
+  function spawnInRing(n) {
+    const a0 = Math.random() * Math.PI * 2;
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i / n) * Math.PI * 2;
+      out.push(enemies.spawn('stalker', center.x + Math.sin(a) * SPAWN_RING, center.z + Math.cos(a) * SPAWN_RING));
+    }
+    return out;
+  }
+
+  const quest = createTutorialQuest({
+    events,
+    hooks: {
+      spawn: spawnInRing,
+      offerSkills: () => levelUp.grant(levelUp.cards('unlock').slice(0, 3), 'Level up · choose a skill'),
+      offerInstruments: () => levelUp.grant(levelUp.cards('inst'), 'Level up · choose an instrument'),
+      comboKeys,
+      onChange() {
+        setQuestLine(quest.text);
+        if (quest.step === questStep) return;
+        questStep = quest.step;
+        cur = { id: `quest-${questStep}`, quest: true, ...questHint(questStep) };
+        render(cur);
+      },
+      onFinish() {
+        fence?.release();
+        levelUp.hold(false);
+        endQuestHint();
+        onQuestDone?.();
+      },
+    },
+  });
+
+  function endQuestHint() {
+    questStep = null;
+    if (cur?.quest) cur = null;
+    showNext();
+  }
+
   // Enter: next hint (skips what it was waiting for). Capture: before the pause / title screens act.
+  // W A S D: the quest's first step counts them.
   function onKey(e) {
-    if (!cur || cur.top || blocked()) return;
+    if (quest.active && !e.repeat && !blocked()) quest.press(e.code);
+    if (!cur || cur.top || cur.quest || blocked()) return;
     if (e.code !== 'Enter' && e.code !== 'NumpadEnter') return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -138,23 +210,20 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
   }
   window.addEventListener('keydown', onKey, true);
 
-  const offs = [
-    events.on('hit', () => done('beat')),
-    events.on('cardsOpen', () => push({
-      id: 'cards', top: true, keys: ['←', '→', 'Enter'],
-      text: 'Choose a card', sub: 'Pick with ← →, take it with Enter',
-    }, true)),
-    events.on('cardPick', () => done('cards')),
-    events.on('cast', ({ id }) => { if (cur?.skill === id) showNext(); }),
-  ];
-
   return {
-    /** After the intro cutscene: the opening hints. */
+    /** New game from the title screen: forget every seen hint so they show again. */
+    reset() {
+      seen.clear();
+      try { localStorage.removeItem(STORE); } catch { /* private mode */ }
+      queue.length = 0;
+      cur = null;
+      showNext(); // queue is empty: hides the hint and the dim
+      started = false;
+    },
+    /** The stage goal and the minimap (after the starting quest, or on a dev start). */
     begin() {
       if (started) return;
       started = true;
-      push({ id: 'beat', keys: ['↑', '→', '↓', '←'], target: '#hud-beats', text: 'Press the arrow keys to play beats at monsters', sub: 'Move with W A S D', time: 15 });
-      push({ id: 'dash', target: 'kid', keys: ['Shift'], text: 'Press Shift to dash', sub: 'Nothing can hit you mid-dash: use it to slip past attacks', time: 15 });
       const q = getQuest?.();
       if (q) push({ id: 'quest', target: '#hud-minimap', text: `Stage goal: ${q}`, sub: 'Complete it to open the way to the next stage', time: SHOW_FOR });
       push({
@@ -166,26 +235,38 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
     exitOpened() {
       push({ id: 'door', map: true, target: '#hud-minimap', time: SHOW_FOR, text: 'The way out is open!', sub: 'The orange diamond on the minimap leads to the next stage' }, true);
     },
+    /** New game: fence up around this point, then the quest's first step. */
+    startQuest(at) {
+      this.stopQuest();
+      center = { x: at.x, z: at.z };
+      fence = createTutorialFence(scene, center, FENCE_RADIUS);
+      levelUp.hold(true);
+      quest.start();
+    },
+    /** Quit / restart / another zone: drop the quest, the fence and its hint (no reward). */
+    stopQuest() {
+      fence?.dispose();
+      fence = null;
+      if (!quest.active) return;
+      quest.stop();
+      levelUp.hold(false);
+      endQuestHint();
+    },
+    /** Fixed step, after the kid moved: hold it inside the fence, feed the quest. */
+    stepQuest(dt) {
+      if (!quest.active) return;
+      clampToRing(player.position, center, FENCE_RADIUS);
+      quest.update(dt, { dashing: player.state.dashTime > 0 });
+    },
+    get questActive() { return quest.active; },
     update(dt) {
-      // first skill: whichever way it came (level-up card or a page of music)
-      const n = skills.unlockedIds().length;
-      if (n > skillsHad && skillsHad === 0) {
-        const id = skills.unlockedIds()[0];
-        const s = SKILLS[id];
-        push({ id: 'skill', skill: id, target: '#hud-combos', keys: s.keys.map((k) => ARROW[k]), text: `New skill: ${s.name}`, sub: 'Play these beats in a row to cast it' });
-      }
-      skillsHad = n;
-      if (cur?.id === 'dash' && player?.state.dashTime > 0) showNext();
+      fence?.update(dt); // a released fence fades out, then disposes itself
       if (cur?.time && (timeLeft -= dt) <= 0) showNext();
       if (cur?.target) place();
-      const want = cur && !cur.top ? SLOW : 1;
-      scale += (want - scale) * (1 - Math.exp(-EASE * dt)); // smooth, frame-rate independent
     },
-    /** World speed: slow while a hint is up. */
-    get timeScale() { return scale; },
     dispose() {
-      offs.forEach((off) => off());
       window.removeEventListener('keydown', onKey, true);
+      this.stopQuest();
       spot.remove();
       minimapEl()?.classList.remove('tut-focus');
       el.remove();

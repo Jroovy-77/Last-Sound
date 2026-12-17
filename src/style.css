@@ -1268,6 +1268,10 @@ body {
 #tut-hint .tut-next { font-size: 0.75em; opacity: 0.65; }
 #tut-hint .tut-next kbd { font-size: 1em; min-width: 0; padding: 0.05em 0.4em; }
 @media (prefers-reduced-motion: reduce) { #tut-spot.ring { animation: none; } }
+/* starting quest: the ring only, the world stays bright (no 200vmax dim) */
+#tut-spot.nodim { background: none; }
+#tut-spot.ring.nodim { box-shadow: 0 0 1.4em rgba(217, 163, 91, 0.7), inset 0 0 1em rgba(217, 163, 91, 0.35); animation-name: tut-ring-lit; }
+@keyframes tut-ring-lit { to { border-color: rgba(255, 220, 160, 1); box-shadow: 0 0 2.2em rgba(217, 163, 91, 0.95), inset 0 0 1.4em rgba(217, 163, 91, 0.5); } }
 #tut-spot.ring.kid { border-radius: 50%; transition: opacity 0.35s; } /* follows the kid every frame: no lag */
 /* next to its ring (world/tutorial.js place()): placed in px, no centring transform */
 #tut-hint.anchored { position: fixed; bottom: auto; transform: translateY(0.4em); }
