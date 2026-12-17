@@ -19,6 +19,7 @@ import { createVfx } from './fx/vfx.js';
 import { createOutline } from './fx/outline.js';
 import { createSwirl } from './fx/swirl.js';
 import { createHud } from './ui/hud.js';
+import { createHeartGain } from './ui/heartGain.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
 import { createScreens } from './ui/screens.js';
@@ -78,8 +79,8 @@ let minibosses = []; // stage goals (stages 1-3): kill them all to open the exit
 let cages = null;
 let exitOpen = false;
 const questText = () => {
-  const name = minibosses.length > 1 ? 'bosses' : minibosses[0]?.kind === 'rammer' ? 'Rammer' : 'Muffler';
-  return `Defeat the ${name} ${minibosses.filter((m) => m.dead).length}/${minibosses.length}`;
+  const names = minibosses.map((m) => MINIBOSS.names[m.kind] ?? MINIBOSS.names.muffler).join(' & ');
+  return `Defeat ${names} ${minibosses.filter((m) => m.dead).length}/${minibosses.length}`;
 };
 const camTarget = new THREE.Vector3();
 const BOSS_ZOOM = BOSS.zoom; // boss room: camera farther so the 7 m boss and the arena fit
@@ -100,6 +101,7 @@ function loadZone(id) {
     enemies.clear();
     enemyBars.clear();
     drops.clear();
+    heartGain.clear();
     dmgNums.clear();
     combat.clearProjectiles();
   }
@@ -285,6 +287,7 @@ const hud = createHud(document.getElementById('ui'), events);
 const minimap = createMinimap(document.getElementById('ui'));
 const enemyBars = createEnemyBars(document.getElementById('ui'));
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
+const heartGain = createHeartGain(document.getElementById('ui'), events, { camera: iso.camera, player }); // muffler/rammer kill: light flies to a HUD heart
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
 // First-time hints (beat keys, quest, minimap, exit, cards, first skill): world/tutorial.js
 const tutorial = createTutorial({ root: document.getElementById('ui'), events, skills: combat.skills, getQuest: () => (minibosses.length ? questText() : null),

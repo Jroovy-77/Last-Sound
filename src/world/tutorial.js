@@ -10,6 +10,7 @@ const SHOW_FOR = 6; // seconds, for hints that only explain (no action to wait f
 const SLOW = 0.3; // world speed while a hint is up (cards pause the game anyway)
 const EASE = 4; // per second: how fast the world eases into and out of the slow
 const PAD = 10; // px of light around the highlighted HUD part
+const GAP = 14; // px between the ring and its hint (and the screen edge)
 
 function loadSeen() {
   try {
@@ -94,10 +95,25 @@ export function createTutorial({ root, events, skills, getQuest, blocked = () =>
   /** Keep the lit ring on its HUD part (layouts move with the window size). */
   function place() {
     const r = cur?.target === 'kid' ? kidRect() : cur?.target && root.querySelector(cur.target)?.getBoundingClientRect();
-    if (!r) { spot.style.cssText = ''; return; }
+    if (!r) {
+      spot.style.cssText = '';
+      el.classList.remove('anchored');
+      el.style.left = el.style.top = '';
+      return;
+    }
     Object.assign(spot.style, {
       left: `${r.left - PAD}px`, top: `${r.top - PAD}px`, width: `${r.width + PAD * 2}px`, height: `${r.height + PAD * 2}px`,
     });
+    // The hint sits right beside the ring: under it when the ring is in the top half, else above.
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const cx = r.left + r.width / 2;
+    const below = r.top + r.height / 2 < innerHeight / 2;
+    const x = Math.min(Math.max(cx - w / 2, GAP), innerWidth - w - GAP);
+    const y = below ? r.top + r.height + PAD + GAP : r.top - PAD - GAP - h;
+    el.classList.add('anchored');
+    el.style.left = `${x}px`;
+    el.style.top = `${Math.min(Math.max(y, GAP), innerHeight - h - GAP)}px`;
   }
 
   /** Screen box around the kid (world → screen through the game camera). */

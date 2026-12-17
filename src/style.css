@@ -1282,3 +1282,21 @@ body {
 #tut-hint .tut-next kbd { font-size: 1em; min-width: 0; padding: 0.05em 0.4em; }
 @media (prefers-reduced-motion: reduce) { #tut-spot.ring { animation: none; } }
 #tut-spot.ring.kid { border-radius: 50%; transition: opacity 0.35s; } /* follows the kid every frame: no lag */
+/* next to its ring (world/tutorial.js place()): placed in px, no centring transform */
+#tut-hint.anchored { position: fixed; bottom: auto; transform: translateY(0.4em); }
+#tut-hint.anchored.show { transform: none; }
+
+/* ---- heart gain: a warm light flies from the kill to the next HUD heart (ui/heartGain.js) ---- */
+.heart-gain-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.heart-gain, .heart-gain-burst { position: absolute; left: 0; top: 0; pointer-events: none; }
+.heart-gain {
+  width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6e6 0 25%, #ffb36b 45%, rgba(255, 122, 60, 0) 72%);
+  box-shadow: 0 0 18px 6px rgba(255, 122, 60, 0.55);
+}
+.heart-gain-burst::before {
+  content: ''; position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%;
+  border: 3px solid #ffc48a; box-shadow: 0 0 16px 4px rgba(255, 122, 60, 0.6);
+  animation: heart-gain-burst 0.45s ease-out forwards;
+}
+@keyframes heart-gain-burst { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }

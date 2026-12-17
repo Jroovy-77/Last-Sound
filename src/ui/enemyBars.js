@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ENEMIES } from '../config.js';
+import { ENEMIES, MINIBOSS } from '../config.js';
 
 // Enemy health bars: DOM overlay, one pooled bar per damaged enemy, pinned above its head.
 // Hidden until the enemy takes damage (hp < maxHp); fades out when it dies.
@@ -7,6 +7,7 @@ import { ENEMIES } from '../config.js';
 // Big enemies (Muffler) get a name plate and one tick per hit point.
 
 const NAMES = { muffler: 'Muffler' };
+const nameOf = (e) => (e.boss && MINIBOSS.names[e.kind]) || NAMES[e.kind];
 const HEAD = 0.35; // m above the model's top
 const FADE_MS = 350;
 const v = new THREE.Vector3();
@@ -26,9 +27,9 @@ export function createEnemyBars(root) {
 
   function make(e) {
     const el = free.pop() || document.createElement('div');
-    const big = e.kind in NAMES;
+    const big = !!nameOf(e);
     el.className = big ? 'ebar big' : 'ebar';
-    el.innerHTML = (big ? `<div class="ebar-name">${NAMES[e.kind]}</div>` : '') +
+    el.innerHTML = (big ? `<div class="ebar-name">${nameOf(e)}</div>` : '') +
       '<div class="ebar-track"><i class="chip"></i><i class="fill"></i></div>';
     el.style.setProperty('--n', e.maxHp);
     el.style.visibility = '';

@@ -647,6 +647,28 @@ export function createAudio(events) {
     lastPickup = t;
     play(`song_pickup_${pickupStep}`);
   });
+  // heal: a warm rising major arpeggio (C-E-G-C) with a soft shimmer tail, synthesized here
+  events.on('heartPickup', () => {
+    if (!live()) return;
+    const t = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => {
+      const at = t + k * 0.06;
+      for (const [type, mul, lvl] of [['sine', 1, 0.22], ['triangle', 2, 0.05]]) {
+        const o = ctx.createOscillator();
+        o.type = type;
+        o.frequency.value = f * mul;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(lvl, at + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + 0.7);
+        o.connect(g);
+        g.connect(sfxBus);
+        g.connect(reverbSend);
+        o.start(at);
+        o.stop(at + 0.75);
+      }
+    });
+  });
   events.on('levelUp', () => play('levelup'));
   events.on('cardHover', () => play('card_hover'));
   events.on('cardPick', () => play('card_pick'));

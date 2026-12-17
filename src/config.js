@@ -158,6 +158,9 @@ export const GROOVE = {
  * Sound (entities/soundDrops.js, ui/levelUp.js): killed enemies drop Sound (ENEMIES[kind].song);
  * the kid pulls it in from magnet m. A full bar (need(level) Sound) opens 3 upgrade cards.
  */
+// Heart drops: muffler / rammer leave a heart pickup (+1 heart, capped at maxHearts).
+export const HEART_DROP = { kinds: ['muffler', 'rammer'], normal: 1, miniboss: 2 };
+
 export const SOUND = {
   magnet: 3.5,
   pickup: 0.7,
@@ -284,6 +287,8 @@ export const MINIBOSS = {
   summon: { count: 4 }, // once, at half hp; kind = the stage's common monster (STAGE_ROSTER[0])
   // body per stage; the exhaust-pipe brute (rammer) rams instead of slamming
   kinds: { stage1: ['muffler'], stage2: ['rammer'], stage3: ['muffler', 'rammer'] },
+  // display names, distinct from the common kinds (quest text + name over the HP bar)
+  names: { muffler: 'The Hush', rammer: 'Iron Bellow' },
   minSpawnDist: 28,
   minGap: 30, // metres between two mini-bosses at spawn, so they are met one at a time
 };
