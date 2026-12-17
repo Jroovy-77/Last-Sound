@@ -233,9 +233,15 @@ export const SPECIAL_CASTS = {
     let last = xz(c.player.position);
     let walked = 0;
     let steps = 0;
-    c.addEffect(lasting(spec.duration, () => {
+    let wind = 0;
+    c.addEffect(lasting(spec.duration, (dt) => {
       const at = xz(c.player.position);
-      walked += dist(at, last);
+      const moved = dist(at, last);
+      if (moved > 1e-4 && (wind -= dt) <= 0) {
+        wind = 0.05;
+        c.dfx.marchWind(at, { x: (at.x - last.x) / moved, z: (at.z - last.z) / moved }, c.k);
+      }
+      walked += moved;
       last = at;
       if (walked < spec.stepLength) return;
       walked = 0;
