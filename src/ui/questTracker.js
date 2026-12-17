@@ -28,7 +28,7 @@ export function createQuestTracker(parent) {
     <section class="qt-event" hidden>
       <h4 class="qt-title"><span class="qt-ev-name">Locked Chest</span><i class="qt-ico"></i></h4>
       <div class="qt-timer"><i class="qt-glass">⧗</i><div class="qt-bar"><i></i></div><b class="qt-clock"></b></div>
-      <ul class="qt-rows"><li>Clear the monsters in the ring</li><li class="qt-left"></li></ul>
+      <ul class="qt-rows"><li class="qt-goal"></li><li class="qt-left"></li></ul>
     </section>`;
   parent.appendChild(el);
   const main = el.querySelector('.qt-main');
@@ -39,6 +39,8 @@ export function createQuestTracker(parent) {
   const bar = ev.querySelector('.qt-bar i');
   const clock = ev.querySelector('.qt-clock');
   const left = ev.querySelector('.qt-left');
+  const goal = ev.querySelector('.qt-goal');
+  const timer = ev.querySelector('.qt-timer');
   let resultT = 0;
   let lastBottom = -1;
 
@@ -64,12 +66,24 @@ export function createQuestTracker(parent) {
     /** Per frame: the chest ring (cages.active) or null; dt counts down a result flash. */
     update(active, dt) {
       if (resultT > 0 && (resultT -= dt) <= 0) { ev.hidden = true; ev.className = 'qt-event'; }
-      if (active) {
+      if (active?.phase === 'break') { // ring cleared: the next step is the chest itself
+        if (resultT <= 0) {
+          ev.hidden = false;
+          ev.className = 'qt-event open';
+          evName.textContent = 'Chest unlocked';
+          timer.hidden = true;
+          goal.textContent = 'Break the chest';
+          left.hidden = true;
+        }
+      } else if (active) {
         const v = eventView(active);
         resultT = 0;
         ev.hidden = false;
         ev.className = 'qt-event';
         evName.textContent = 'Locked Chest';
+        timer.hidden = false;
+        goal.textContent = 'Clear the monsters in the ring';
+        left.hidden = false;
         bar.style.transform = `scaleX(${v.fill.toFixed(3)})`;
         clock.textContent = v.clock;
         ev.classList.toggle('warn', v.warn);
@@ -80,11 +94,11 @@ export function createQuestTracker(parent) {
       const bottom = el.hidden ? 0 : Math.round(el.getBoundingClientRect().bottom);
       if (bottom !== lastBottom) { lastBottom = bottom; document.documentElement.style.setProperty('--qt-bottom', `${bottom}px`); }
     },
-    /** The ring ended: 'clear' (gold) or 'fail' (red), shown for a moment. */
+    /** The ring ended: 'clear' (gold, chest broken) or 'fail' (red), shown for a moment. */
     result(kind) {
       ev.hidden = false;
       ev.className = `qt-event ${kind}`;
-      evName.textContent = kind === 'clear' ? 'Chest unlocked' : 'Out of time · come back to retry';
+      evName.textContent = kind === 'clear' ? 'Page of music found' : 'Out of time · come back to retry';
       resultT = 2.5;
     },
   };

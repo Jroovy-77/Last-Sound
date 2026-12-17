@@ -1207,7 +1207,9 @@ body {
 .qt-event.warn .qt-clock { color: #e5786a; animation: qt-blink 0.5s steps(2) infinite; }
 @keyframes qt-blink { 50% { opacity: 0.35; } }
 .qt-event.clear .qt-title, .qt-event.fail .qt-title { animation: qt-pop 0.35s ease-out; }
-.qt-event.clear .qt-title { color: var(--lamp); }
+.qt-event.clear .qt-title, .qt-event.open .qt-title { color: var(--lamp); }
+.qt-timer[hidden], .qt-rows li[hidden] { display: none; }
+.qt-event.open .qt-title { animation: qt-pop 0.35s ease-out; }
 .qt-event.fail .qt-title { color: #e5786a; }
 .qt-event.clear .qt-timer, .qt-event.fail .qt-timer, .qt-event.clear .qt-rows, .qt-event.fail .qt-rows { display: none; }
 @keyframes qt-pop { from { transform: scale(1.12); } }

@@ -361,3 +361,4 @@ None yet.
 - `cages.js`: `CAGES.clearTime` 60 วิ; หมดเวลา → วงแหวนหาย มอนเฝ้าหดหายไม่ดรอป, ต้องเดินออก (`CAGES.rearm` 5 ม. เลยระยะเปิด) แล้วกลับมา ได้มอนชุดใหม่ เวลาใหม่; event `cageStart/cageClear/cageFail`; getter `active` {time, total, left}
 - ตัวนับ HITS ด้านขวาเลื่อนลงใต้ช่องเควสต์อัตโนมัติ (`--qt-bottom`) ไม่ทับกัน
 - ตรวจ: vitest 267 ผ่าน (+3 test `eventView`), build ผ่าน; ในเกมด่าน 3: เข้าโซนกล่อง → 1:00, มอนเหลือ 9; ตั้งเวลา 2 วิ → warn แล้ว fail วงแหวนหาย มอนหาย ยืนอยู่ไม่ปิดซ้ำ เดินออกกลับมา → 1:00 ใหม่; ฆ่าหมด → "Chest unlocked"; จอ 640 px ช่องเควสต์อยู่ในจอ
+- ผู้ใช้: เคลียร์หมดแล้วให้บอกเควสต์ต่อว่าให้ตีกล่อง → `cages.active` คืน {phase:'break'} หลังเคลียร์จนกล่องแตก; ช่องเควสต์ขึ้น 'Chest unlocked' (ทอง) + 'Break the chest' ไม่มีแถบเวลา; กล่องแตก (event `cageBroken`) → 'Page of music found' 2.5 วิแล้วหาย; ตรวจในเกม: ลำดับ Locked Chest 1:00 → Chest unlocked | Break the chest → Page of music found → ซ่อน, vitest 267 ผ่าน

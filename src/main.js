@@ -476,7 +476,7 @@ events.on('clearAir', ({ at, radius }) => minimap.reveal(at, radius));
 
 const stats = { kills: 0 };
 events.on('kill', () => stats.kills++);
-events.on('cageClear', () => minimap.tracker.result('clear')); // chest ring beaten in time
+events.on('cageBroken', () => minimap.tracker.result('clear')); // the chest broke open: the page is out
 events.on('cageFail', () => minimap.tracker.result('fail')); // out of time: the ring dropped, retry
 
 // Hits: every combo skill cast; getting hurt halves the streak.

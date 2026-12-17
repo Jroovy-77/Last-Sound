@@ -207,6 +207,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     const c = enemy.cage;
     if (!c || !list.includes(c) || c.state === 'broken') return;
     c.state = 'broken';
+    if (c.inside) events.emit('cageBroken', { at: c });
     c.inside = false;
     c.wall.visible = false;
     scene.remove(c.root); // the chest bursts apart
@@ -223,8 +224,9 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     get locked() { return list.some((c) => c.inside); },
     /** The ring being fought (quest tracker): s left of CAGES.clearTime and monsters still in it; null when none. */
     get active() {
-      const c = list.find((o) => o.inside && o.state === 'locked' && o.guards);
+      const c = list.find((o) => o.inside && o.state !== 'broken' && o.guards);
       if (!c) return null;
+      if (c.state === 'open') return { phase: 'break' }; // cleared: now break the chest
       const left = enemies.list.filter((e) => e.alive && !e.static
         && Math.hypot(e.position.x - c.x, e.position.z - c.z) <= CAGES.arena).length;
       return { time: Math.max(0, c.timer), total: CAGES.clearTime, left };
