@@ -11,6 +11,7 @@ const emitters = [];
 const sprites = {};
 let rectAge = 1e9;
 let last = 0;
+let wipe = false; // an emitter box moved or shrank: clear the whole canvas once so nothing is left behind
 
 let seed = 1;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -67,7 +68,10 @@ function measure() {
     e.visible = r.width > 0 && r.height > 0;
     e.inMenu = !!e.el.closest('#screen');
     const p = e.pad;
-    e.box = { x: r.left - p, y: r.top - p, w: r.width + p * 2, h: r.height + p * 2 };
+    const b = { x: r.left - p, y: r.top - p, w: r.width + p * 2, h: r.height + p * 2 };
+    const o = e.box;
+    if (b.x !== o.x || b.y !== o.y || b.w !== o.w || b.h !== o.h) wipe = true;
+    e.box = b;
   }
 }
 
@@ -79,6 +83,7 @@ function frame(now) {
   if (rectAge > 0.5) { measure(); rectAge = 0; } // layout rarely moves; no per-frame reflow
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (wipe) { ctx.clearRect(0, 0, canvas.width, canvas.height); wipe = false; }
   // clear last frame's boxes only (plus drift margin)
   for (const e of emitters) {
     if (e.drawn) ctx.clearRect(e.drawn.x - 8, e.drawn.y - 8, e.drawn.w + 16, e.drawn.h + 16);
@@ -91,7 +96,7 @@ function frame(now) {
     const img = e.warm ? sprites.warm : sprites.pale;
     for (const m of e.motes) {
       m.t += dt;
-      if (m.t >= m.life) spawn(m, e, false);
+      if (m.t >= m.life || m.y > h + 4) spawn(m, e, false); // below the box: it shrank (quest list got shorter)
       m.x += m.vx * dt;
       m.y += m.vy * dt;
       const k = m.t / m.life;
