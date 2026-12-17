@@ -5,7 +5,7 @@ import { COMBOS, SPECIALS, SKILLS, SKILL_LEVELS as L } from '../src/config.js';
 describe('cardStats: real before → after numbers', () => {
   it('Lv1 → Lv2 raises damage only', () => {
     const rows = cardStats('wave', 1, 'guitar');
-    expect(rows).toEqual([{ key: 'damage', label: 'Damage', from: '2', to: String(Math.round(2 * L.damageMult * 10) / 10) }]);
+    expect(rows).toEqual([{ key: 'damage', label: 'Damage', from: '20', to: String(Math.round(20 * L.damageMult * 10) / 10) }]);
   });
 
   it('Lv2 → Lv3 cuts the cooldown', () => {

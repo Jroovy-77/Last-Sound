@@ -299,3 +299,13 @@ None yet.
 - ยังไม่ทำ: สำรวจพื้นที่ว่างในแมพ (ส่วน 3)
 - ตรวจ: vitest 259 ผ่าน, build ผ่าน, ไม่มี console error ใหม่
 - อัปเดต `docs/voiceover-ingame.md` ให้ตรงลำดับกล้องใหม่ (ผู้ใช้: "พอก่อนเขียน prompt ทำเสียงพากมาก่อนจะเพิ่มเสียง") — หยุดงานสำรวจพื้นที่ว่างไว้
+
+## 2026-12-18 — ต่อเสียงพากย์ + รวมงานเพื่อน (Claude Code)
+- ผู้ใช้ส่งไฟล์ ElevenLabs 10 ไฟล์ → `public/vo/game/vo_*.mp3`; ความยาววัดด้วย ffmpeg เก็บใน `world/story.js` VOICE
+- `audio.js` voice(): โหลด/ถอดรหัสครั้งเดียว เล่นตรงเข้า master ลดเสียงอื่นลงระหว่างพูด; ถ้าเสียงยังไม่พร้อม รอได้ 1.5 วิแล้วเล่นต่อจากจุดที่ควรถึง
+- ช็อตเข้าด่าน: เล่นบรรทัดด่าน + epithet มินิบอสต่อกัน ค้างกล้องจนพูดจบ, ซับบรรทัดด่านขึ้นเท่าความยาวเสียง (`sayFor`), กด Space ข้ามแล้วเสียงหยุด; บอส intro และกล่องเครื่องดนตรีใหม่พูดด้วย
+- commit งานทั้งหมด (รวมงาน session element ที่อยู่ใน working tree เดียวกัน) แล้ว merge `origin/main` (Tutorial + DamageScale ของเพื่อน)
+- conflict 6 ไฟล์: main.js (import, กล้อง cine + focusCam + veil, edge markers รวมพารามิเตอร์), edgeMarkers.js, style.css, DEVLOG (เก็บทั้งสอง), combat.js (spark ของ element + combo/band ของ damage numbers), config.js (CHARGE + TUTORIAL_OPENING; โล่ขลุ่ยใช้คลื่นเย็นตามที่ผู้ใช้สั่งใน session element)
+- เพื่อนคูณดาเมจ/HP ×10 ทั้งเกม → คูณค่าที่ฝั่งเราเพิ่มใหม่ ×10 ด้วย (element zap/retaliate/coldWave/feedback/ripple, CHARGE), แก้ test การ์ด
+- บั๊กหลัง merge: tutorial ของเพื่อนหยุดโลก (slowmo 0 รอ Enter) ทำให้ช็อตกล้องค้าง → ช็อตเดินด้วยเวลาจริงใน frame() และ tutorial รอจนช็อตจบ
+- ตรวจ: vitest 264 ผ่าน, build ผ่าน; ด่าน 3 ลำดับ The Hush → Iron Bellow → The Theater (~30 วิ ตามความยาวเสียง) แล้วคำใบ้ tutorial ขึ้นต่อ, ไม่มี console error
