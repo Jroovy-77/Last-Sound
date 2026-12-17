@@ -6,6 +6,7 @@ import { BOSS } from '../config.js';
 
 const STEPS = ['panTo', 'crouch', 'jump', 'hold', 'panBack'];
 const smooth = (u) => u * u * (3 - 2 * u);
+const soft = (u) => u * u * u * (u * (u * 6 - 15) + 10); // smootherstep for the camera moves (no jolt)
 
 /**
  * Pose at time t. cam: 0 = fight framing, 1 = aimed at the boss. squash: body height scale.
@@ -24,7 +25,7 @@ export function introPose(t, { stage, land, cfg = BOSS.intro }) {
 function at(step, u, stage, land, cfg) {
   const onStage = { x: stage.x, y: stage.y, z: stage.z };
   const onFloor = { x: land.x, y: 0, z: land.z };
-  if (step === 'panTo') return { step, boss: onStage, squash: 1, cam: smooth(u) };
+  if (step === 'panTo') return { step, boss: onStage, squash: 1, cam: soft(u) };
   if (step === 'crouch') return { step, boss: onStage, squash: 1 - 0.28 * smooth(Math.min(1, u * 1.4)), cam: 1 };
   if (step === 'jump') {
     // parabola from the deck to the floor; mid-flight is jumpPeak m over the deck
@@ -44,7 +45,7 @@ function at(step, u, stage, land, cfg) {
     const k = Math.min(1, (u * cfg.hold) / 0.35); // landing squash springs back in 0.35 s
     return { step, boss: onFloor, squash: 1 - 0.3 * (1 - k) * (1 - k), cam: 1 };
   }
-  return { step, boss: onFloor, squash: 1, cam: 1 - smooth(u) }; // panBack
+  return { step, boss: onFloor, squash: 1, cam: 1 - soft(u) }; // panBack
 }
 
 /** Runs the intro: update(dt, input) -> true once finished (Space skips). onLand fires exactly once. */

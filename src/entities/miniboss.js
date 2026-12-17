@@ -29,11 +29,13 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
   const charge = kind === 'rammer' ? { ...ENEMIES.rammer.attack, ...MINIBOSS.charge } : null;
   const farFromSpawn = (x, z) => Math.hypot(x - level.spawn.x, z - level.spawn.z) >= MINIBOSS.minSpawnDist;
   const seen = (x, z) => inView(x, z, level.colliders); // no building between it and the camera (stage-entry shot)
-  const spot = randomSpot(level, MINIBOSS.radius, (x, z) => farFromSpawn(x, z) && seen(x, z)
+  const pad = MINIBOSS.radius + 1;
+  const allowed = (x, z) => !(MINIBOSS.avoid?.[zone] ?? []).some(([x0, x1, z0, z1]) => x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad);
+  const spot = randomSpot(level, MINIBOSS.radius, (x, z) => allowed(x, z) && farFromSpawn(x, z) && seen(x, z)
     && others.every((o) => Math.hypot(x - o.enemy.position.x, z - o.enemy.position.z) >= MINIBOSS.minGap))
-    ?? randomSpot(level, MINIBOSS.radius, (x, z) => farFromSpawn(x, z) && seen(x, z))
-    ?? randomSpot(level, MINIBOSS.radius, farFromSpawn)
-    ?? randomSpot(level, MINIBOSS.radius);
+    ?? randomSpot(level, MINIBOSS.radius, (x, z) => allowed(x, z) && farFromSpawn(x, z) && seen(x, z))
+    ?? randomSpot(level, MINIBOSS.radius, (x, z) => allowed(x, z) && farFromSpawn(x, z))
+    ?? randomSpot(level, MINIBOSS.radius, allowed);
   if (!spot) return null;
 
   const e = enemies.spawn(kind, spot.x, spot.z);

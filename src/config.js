@@ -334,6 +334,9 @@ export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 /** Mini-boss "ผู้คุมเงียบ" (one per stage, two in stage 3). Kill them all to open the exit (entities/miniboss.js). */
 export const MINIBOSS = {
   viewClear: 9, // m of open ground toward the camera at its spawn spot (entities/miniboss.js inView)
+  // never spawn here, per stage: [minX, maxX, minZ, maxZ]. stage3: the Theater and the 3 courts at its doors
+  // (forecourt, side court, back alley; maps/stage3Plaza.js LAYOUT) belong to the boss
+  avoid: { stage3: [[-21, 13, -51, -5], [7, 27, -39, -21]] },
   charge: { trigger: 14, length: 14, width: 2.6, cooldown: 2.5 },
   // The Hush: wide front sweep (wipes toward dir rotated +90deg)
   sweep: { range: 5.5, angle: 160, tell: 0.9, flash: 0.25, recover: 0.6, cooldown: 4, trigger: 1.2, push: 1.5 },
@@ -471,17 +474,18 @@ export const SPAWN_TABLE = {
 /** In-game camera shots (world/cinematic.js): stage entry visits each mini-boss with a name card. */
 export const CINEMATIC = {
   lead: 0.5, // s on the kid first (the stage title is up)
-  pan: 0.8, // s per move between shots (shortest)
-  panSpeed: 40, // m/s: longer moves take dist / panSpeed s ...
-  panMax: 1.6, // ... up to this
+  pan: 1.0, // s per move between shots (shortest)
+  panSpeed: 22, // m/s: longer moves take dist / panSpeed s ...
+  panMax: 2.6, // ... up to this
+  arcFrom: 15, arcMax: 0.3, // moves longer than arcFrom m pull back up to +arcMax zoom mid-way
   hold: 1.6, // s on each shot (name card)
   roarTime: 1.6, // s a mini-boss shot holds after its name is said (the roar)
   exitDelay: 1.2, // s after the last mini-boss dies before the camera shows the open exit
   exitHold: 1.6, // s on the exit
   exitZoom: 1.1,
-  back: 0.7, // s back to the kid
+  back: 1.0, // s back to the kid
   zoom: 0.9, // distance multiplier on a shot (play framing = 1; mini-bosses are big already)
-  lerp: 14, // camera follow rate while a shot runs (tracks the timeline tightly)
+  lerp: 9, // camera follow rate while a shot runs (a touch of lag rounds off the corners)
 };
 
 /**
@@ -530,7 +534,7 @@ export const BOSS = {
   camBias: 0.15, // fight camera: 0 = on the kid, 0.5 = halfway to the boss (user: come back to the kid)
   // Intro (entities/bossIntro.js), s per step (4.0 total): camera pans to the boss on the stage,
   // it crouches, jumps (peak jumpPeak m over the stage) and lands at (spot.x, landZ), then pans back.
-  intro: { panTo: 1.0, crouch: 0.4, jump: 0.8, hold: 1.0, panBack: 0.8, jumpPeak: 4, landZ: -6 },
+  intro: { panTo: 1.4, crouch: 0.4, jump: 0.8, hold: 1.0, panBack: 1.2, jumpPeak: 4, landZ: -6 },
   // Minions per phase: count at once every `every` s, at most `max` alive (no Stalkers in here).
   summon: [
     [{ kind: 'leaker', count: 3, every: 10, max: 6 }],

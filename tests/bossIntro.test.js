@@ -39,9 +39,9 @@ describe('introPose', () => {
     expect(pose(C.panTo + C.crouch * 0.95).squash).toBeLessThan(1);
   });
 
-  it('done at 4.0', () => {
-    expect(TOTAL).toBeCloseTo(4, 5);
-    const p = pose(4);
+  it('done after panBack', () => {
+    expect(TOTAL).toBeCloseTo(C.panTo + C.crouch + C.jump + C.hold + C.panBack, 5);
+    const p = pose(C.panTo + C.crouch + C.jump + C.hold + C.panBack);
     expect(p.step).toBe('done');
     expect(p.cam).toBe(0);
   });

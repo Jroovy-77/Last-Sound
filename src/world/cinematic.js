@@ -5,7 +5,7 @@ import { CINEMATIC, CAMERA } from '../config.js';
 // leaves the kid, visits each shot (pan, hold with a name card), then comes back. The sim waits
 // while it runs; Space skips. cinePose is a pure timeline (tests/cinematic.test.js).
 
-const smooth = (u) => u * u * (3 - 2 * u);
+const smooth = (u) => u * u * u * (u * (u * 6 - 15) + 10); // smootherstep: gentle start and stop (no jolt)
 const lerp = (a, b, u) => a + (b - a) * u;
 
 /**
@@ -17,11 +17,13 @@ const lerp = (a, b, u) => a + (b - a) * u;
 export function cinePose(t, shots, home, cfg = CINEMATIC) {
   const base = CAMERA.pitchDeg; // play pitch, deg
   const point = (i) => (i < 0 ? { x: home.x, z: home.z, y: 0, zoom: 1, tilt: base } : { x: shots[i].at.x, z: shots[i].at.z, y: shots[i].lift ?? 0, zoom: shots[i].zoom ?? cfg.zoom, tilt: shots[i].tilt ?? base });
-  const pose = (phase, shot, from, to, u) => ({
+  // long moves rise a little mid-way (a fly-over: the eye keeps its bearings, nothing whips past)
+  const arc = (from, to) => Math.min(cfg.arcMax ?? 0, Math.max(0, (Math.hypot(to.x - from.x, to.z - from.z) - (cfg.arcFrom ?? 15)) / 60));
+  const pose = (phase, shot, from, to, u, lift = 0) => ({
     phase,
     shot,
     target: { x: lerp(from.x, to.x, u), y: lerp(from.y, to.y, u), z: lerp(from.z, to.z, u) },
-    zoom: lerp(from.zoom, to.zoom, u),
+    zoom: lerp(from.zoom, to.zoom, u) * (1 + lift * Math.sin(Math.PI * u)),
     tilt: lerp(from.tilt, to.tilt, u),
   });
   let start = 0;
@@ -30,7 +32,7 @@ export function cinePose(t, shots, home, cfg = CINEMATIC) {
   for (let i = 0; i < shots.length; i++) {
     const pan = shots[i].pan ?? cfg.pan;
     const from = i ? { ...point(i - 1), zoom: point(i - 1).zoom * (shots[i - 1].push ?? 1) } : point(-1); // after its push
-    if (t < start + pan) return pose('pan', i, from, point(i), smooth((t - start) / pan));
+    if (t < start + pan) return pose('pan', i, from, point(i), smooth((t - start) / pan), arc(from, point(i)));
     start += pan;
     const hold = shots[i].hold ?? cfg.hold;
     if (t < start + hold) { // push (optional): the camera creeps in to zoom × push over the hold
@@ -42,7 +44,7 @@ export function cinePose(t, shots, home, cfg = CINEMATIC) {
   const last = shots.length - 1;
   const end = { ...point(last), zoom: point(last).zoom * (shots[last]?.push ?? 1) };
   const back = shots[last]?.back ?? cfg.back;
-  if (t < start + back) return pose('back', last, end, point(-1), smooth((t - start) / back));
+  if (t < start + back) return pose('back', last, end, point(-1), smooth((t - start) / back), arc(end, point(-1)));
   return pose('done', -1, point(-1), point(-1), 0);
 }
 
