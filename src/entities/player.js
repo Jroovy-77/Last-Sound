@@ -68,6 +68,7 @@ export function createPlayer(scene, spawn) {
 
   const state = {
     hearts: PLAYER.maxHearts,
+    minHearts: 0, // hits stop here (starting quest: 1, so it can't be lost)
     facing: 0, // yaw (rad), 0 = +Z
     moving: false,
     dashTime: 0, // > 0 while dashing
@@ -157,7 +158,7 @@ export function createPlayer(scene, spawn) {
    *   null (invulnerable), { blocked:true, stunAttacker } (shield ate it), { hit:true } (lost a heart).
    */
   function takeHit() {
-    if (isInvulnerable() || state.hearts <= 0) return null;
+    if (isInvulnerable() || state.hearts <= state.minHearts) return null;
     if (state.shield && state.shield.blocks > 0) {
       state.shield.blocks -= 1;
       state.hitInvuln = 0.5; // short grace so a pack can't pop shield + heart in one frame
