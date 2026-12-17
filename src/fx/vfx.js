@@ -1039,27 +1039,27 @@ export function createVfx(scene) {
         glow.emit({ p, life: 0.05, w: o.r * 5, shape: SHAPE.DOT, color: o.color, alpha: 0.55 });
         glow.emit({ p, life: 0.04, w: o.r * 2.4, shape: SHAPE.DOT, color: 0xffffff, alpha: 0.5 });
         // comet tail: brush shards (with ink twins) flung backwards from the orb's motion
-        if (dt > 0 && o.color !== AIR && Number.isFinite(o.px)) {
+        if (dt > 0 && o.color !== AIR && Number.isFinite(o.px) && Math.random() < 0.45) { // sparse: user found it too much
           const vx = (p.x - o.px) / dt;
           const vz = (p.z - o.pz) / dt;
           const a = rnd(-0.12, 0.12); // one tight streak per frame: reads as a comet, not confetti
           shard(o.color, { x: p.x, y: p.y, z: p.z },
             { x: -vx * 0.12 - vz * a, y: 0, z: -vz * 0.12 + vx * a },
-            { life: rnd(0.18, 0.24), drag: 4, w: o.r * 0.7, len: o.r * 3, stretch: 0.02 });
+            { life: rnd(0.14, 0.2), drag: 4, w: o.r * 0.32, len: o.r * 2.2, stretch: 0.015 });
         }
         o.px = p.x;
         o.pz = p.z;
         glow.emit({
           p: { x: p.x + rnd(-0.08, 0.08), y: p.y + rnd(-0.08, 0.08), z: p.z + rnd(-0.08, 0.08) },
-          life: 0.28, w: o.r * 1.5, shape: SHAPE.DOT, color: o.color, alpha: 0.55,
+          life: 0.2, w: o.r * 1.0, shape: SHAPE.DOT, color: o.color, alpha: 0.3,
         });
-        if (Math.random() < 0.6) {
+        if (Math.random() < 0.2) {
           ink.emit({
             p, v: { x: rnd(-0.4, 0.4), y: rnd(0.2, 0.8), z: rnd(-0.4, 0.4) }, life: 0.4, drag: 2,
             w: o.r * 2.2, shape: SHAPE.DOT, color: SMOKE, alpha: 0.35, delay: 0.03,
           });
         }
-        if (Math.random() < 0.35) embers(p, o.color, 1, 0.5);
+        if (Math.random() < 0.15) embers(p, o.color, 1, 0.5);
       }
 
       for (let i = active.length - 1; i >= 0; i--) {
