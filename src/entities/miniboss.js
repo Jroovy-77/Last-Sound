@@ -1,4 +1,4 @@
-import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER } from '../config.js';
+import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER, CAMERA } from '../config.js';
 import { resolveCircleVsBoxes, pointBlocked } from '../world/level.js';
 import { randomSpot } from '../world/spots.js';
 import { createSweep, createStorm } from './minibossSkills.js';
@@ -9,12 +9,29 @@ import { createSweep, createStorm } from './minibossSkills.js';
 // The Hush (muffler) also sweeps a wide sector in front; Iron Bellow (rammer) also rolls a storm ring
 // round the kid and dashes (runners in minibossSkills.js, white-air VFX in vfx.miniboss).
 
+/** True when nothing solid stands on the ground line from (x, z) toward the camera for MINIBOSS.viewClear m
+ * (the fixed camera looks from +sin(yaw), +cos(yaw)): a wall there would hide the mini-boss in its shot. */
+export function inView(x, z, colliders, clear = MINIBOSS.viewClear) {
+  const yaw = (CAMERA.yawDeg * Math.PI) / 180;
+  const dx = Math.sin(yaw);
+  const dz = Math.cos(yaw);
+  const list = Array.isArray(colliders) ? colliders : [...colliders];
+  for (let t = 1; t <= clear; t += 0.5) {
+    const px = x + dx * t;
+    const pz = z + dz * t;
+    if (list.some((c) => px > c.minX && px < c.maxX && pz > c.minZ && pz < c.maxZ)) return false;
+  }
+  return true;
+}
+
 export function createMiniboss({ level, enemies, player, events, vfx, zone, kind = 'muffler', others = [] }) {
   const minion = STAGE_ROSTER[zone]?.[0] ?? 'stalker';
   const charge = kind === 'rammer' ? { ...ENEMIES.rammer.attack, ...MINIBOSS.charge } : null;
   const farFromSpawn = (x, z) => Math.hypot(x - level.spawn.x, z - level.spawn.z) >= MINIBOSS.minSpawnDist;
-  const spot = randomSpot(level, MINIBOSS.radius, (x, z) => farFromSpawn(x, z)
+  const seen = (x, z) => inView(x, z, level.colliders); // no building between it and the camera (stage-entry shot)
+  const spot = randomSpot(level, MINIBOSS.radius, (x, z) => farFromSpawn(x, z) && seen(x, z)
     && others.every((o) => Math.hypot(x - o.enemy.position.x, z - o.enemy.position.z) >= MINIBOSS.minGap))
+    ?? randomSpot(level, MINIBOSS.radius, (x, z) => farFromSpawn(x, z) && seen(x, z))
     ?? randomSpot(level, MINIBOSS.radius, farFromSpawn)
     ?? randomSpot(level, MINIBOSS.radius);
   if (!spot) return null;

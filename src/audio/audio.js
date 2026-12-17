@@ -618,10 +618,15 @@ export function createAudio(events) {
   }
   let voWait = []; // lines asked for before the audio was up or decoded: { id, due } (performance s)
   const nowS = () => performance.now() / 1000;
-  function stopVoice() {
+  /** Stop the narrator; fade: s to fade out over (0 = cut). */
+  function stopVoice(fade = 0) {
     voWait = [];
     const t = ctx?.currentTime ?? 0;
-    for (const s of voNow) { try { s.stop(); } catch { /* not started */ } }
+    for (const s of voNow) {
+      try {
+        if (fade > 0) { s.g.gain.setTargetAtTime(0, t, fade / 4); s.stop(t + fade); } else s.stop();
+      } catch { /* not started */ }
+    }
     voNow = [];
     duck?.gain.setTargetAtTime(1, t, 0.25);
   }
@@ -629,10 +634,10 @@ export function createAudio(events) {
    * Plays a narrator line `when` s from now (several queue up). Not ready yet (no key pressed, still
    * decoding): it waits and starts late, skipping what it missed, while under 1.5 s late.
    */
-  function voice(id, when = 0, offset = 0) {
+  function voice(id, when = 0, offset = 0, maxLen = 0) {
     loadVoice();
     const buf = voBuf.get(id);
-    if (!live() || !buf) { voWait.push({ id, due: nowS() + when }); return false; }
+    if (!live() || !buf) { voWait.push({ id, due: nowS() + when, maxLen }); return false; }
     const t = ctx.currentTime + when;
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -640,6 +645,13 @@ export function createAudio(events) {
     g.gain.value = 1.15;
     src.connect(g).connect(master);
     src.start(t, offset);
+    src.g = g;
+    if (maxLen > 0 && maxLen < buf.duration - offset) { // just the start of the line (the card has the rest): fade out
+      const end = t + Math.max(0.3, maxLen - offset);
+      g.gain.setValueAtTime(1.15, end - 0.35);
+      g.gain.linearRampToValueAtTime(0, end);
+      src.stop(end + 0.05);
+    }
     duck.gain.setTargetAtTime(0.5, t, 0.15); // music and effects step back under the voice
     src.onended = () => {
       voNow = voNow.filter((s) => s !== src);
@@ -647,6 +659,66 @@ export function createAudio(events) {
     };
     voNow.push(src);
     return true;
+  }
+
+  // ---- a mini-boss roars when the stage-entry camera reaches it (main.js introMinibosses): close and
+  // loud, panned to its place on screen. muffler: a choked felt moan; rammer: a brassy bellow ----
+  function roar(kind = 'muffler', at = null) {
+    if (!live()) return;
+    if (!noise) {
+      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const brass = kind === 'rammer';
+    let pan = 0;
+    if (view.camera && at) pan = Math.max(-0.6, Math.min(0.6, new Vector3(at.x, 0, at.z).project(view.camera).x * 0.5));
+    const t = ctx.currentTime;
+    const out = ctx.createStereoPanner();
+    out.pan.value = pan;
+    out.connect(sfxBus);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = brass ? 6 : 1;
+    lp.frequency.setValueAtTime(brass ? 400 : 220, t);
+    lp.frequency.linearRampToValueAtTime(brass ? 1500 : 600, t + 0.25);
+    lp.frequency.exponentialRampToValueAtTime(brass ? 300 : 160, t + 1.6);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(brass ? 0.32 : 0.36, t + 0.12);
+    g.gain.setTargetAtTime(0, t + 0.9, 0.3);
+    lp.connect(g).connect(out);
+    const base = brass ? 82 : 62;
+    for (const f of [base, base * 1.012, base * 1.5]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * 1.25, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.2);
+      o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 1.8);
+      const vib = ctx.createOscillator(); // throat shake
+      vib.frequency.value = brass ? 7 : 11;
+      const vg = ctx.createGain();
+      vg.gain.value = f * 0.04;
+      vib.connect(vg).connect(o.frequency);
+      o.connect(lp);
+      o.start(t); vib.start(t);
+      o.stop(t + 2.2); vib.stop(t + 2.2);
+    }
+    // breath: noise through a band-pass, the rasp on top
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(brass ? 1400 : 700, t);
+    bp.frequency.exponentialRampToValueAtTime(brass ? 500 : 250, t + 1.5);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0, t);
+    ng.gain.linearRampToValueAtTime(brass ? 0.14 : 0.2, t + 0.08);
+    ng.gain.setTargetAtTime(0, t + 0.7, 0.3);
+    src.connect(bp).connect(ng).connect(out);
+    src.start(t);
+    src.stop(t + 2);
   }
 
   // ---- the boss draws a breath far away (main.js, LANDMARK.pull): a low growl and a long inhale
@@ -897,7 +969,7 @@ export function createAudio(events) {
       voWait = voWait.filter((w) => {
         if (n - w.due > 1.5) return false;
         if (!voBuf.has(w.id)) return true;
-        voice(w.id, Math.max(0, w.due - n), Math.max(0, n - w.due));
+        voice(w.id, Math.max(0, w.due - n), Math.max(0, n - w.due), w.maxLen);
         return false;
       });
     }
@@ -1036,6 +1108,7 @@ export function createAudio(events) {
     play,
     voice,
     stopVoice,
+    roar,
     loadVoice,
     update,
     setZone(id) {

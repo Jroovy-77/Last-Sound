@@ -159,7 +159,7 @@ function loadZone(id, { quest = false } = {}) {
   const freeSpots = CAGES.freeSpots[id];
   cages = hasGoals || freeSpots
     ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, freeSpots }) : null;
-  if (quest) setExitOpen(false);
+  if (quest) { setExitOpen(false); spawnGoals({ quest: true }); } // New game: the camera meets the mini-boss first, then the quest
   else spawnGoals();
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
@@ -172,14 +172,16 @@ function loadZone(id, { quest = false } = {}) {
 }
 
 /** The stage's mini-bosses, its exit (open when there are none) and its quest line. */
-function spawnGoals() {
+function spawnGoals({ quest = false } = {}) {
   const hasGoals = !!level.map && !level.boss && ZONES[zoneId].timed;
   for (const kind of (hasGoals && MINIBOSS.kinds[zoneId]) || []) {
     const m = createMiniboss({ level, enemies, player, events, vfx, zone: zoneId, kind, others: minibosses });
     if (m) minibosses.push(m);
   }
-  setExitOpen(!minibosses.length);
-  minimap.setQuest(minibosses.length ? questText() : null);
+  if (!quest) {
+    setExitOpen(!minibosses.length);
+    minimap.setQuest(minibosses.length ? questText() : null);
+  }
   introMinibosses();
 }
 
@@ -201,32 +203,48 @@ function introMinibosses() {
     card: { title: MINIBOSS.names[m.kind] ?? MINIBOSS.names.muffler, sub: 'Mini-boss', line: MINIBOSS_LINES[m.kind] },
     hold: MINIBOSS_LINES[m.kind] ? 2.8 : undefined, // time to read the epithet
   })));
-  shots[0].say = STAGE_LINES[zoneId]; // the narrator sets the scene while the camera flies out
-  // narrator voice (world/story.js VOICE): the stage line, then each mini-boss's epithet; a shot holds
-  // until its lines are said
-  minibosses.forEach((m, i) => { shots[i].voice = [...(i ? [] : [VOICE[zoneId]]), VOICE[m.kind]].filter(Boolean); });
-  if (VOICE[zoneId]) shots[0].sayFor = VOICE[zoneId][1];
+  shots[0].say = STAGE_LINES[zoneId]; // the narrator's line is read, not spoken (kept short)
+  // on arrival the mini-boss roars, then the narrator says just the start of its epithet (CINEMATIC.voiceMax s;
+  // the card has the rest)
+  minibosses.forEach((m, i) => { shots[i].roar = m; shots[i].voice = [VOICE[m.kind]].filter(Boolean); });
   if (zoneId === 'stage3' && level.exits[activeExit]) { // last: the Theater doors, the boss behind them
     const door = level.exits[activeExit];
     const aim = { x: door.x, z: door.z - LANDMARK.doorShot.behind }; // pulled back: the boss towers over the roof
     shots.push({ at: aim, zoom: LANDMARK.doorShot.zoom, pan: far(shots[shots.length - 1].at, aim), hold: LANDMARK.doorShot.hold, push: LANDMARK.doorShot.push, tilt: LANDMARK.doorShot.tilt, lift: LANDMARK.doorShot.lift, card: { title: THEATER_SHOT.title, sub: THEATER_SHOT.sub }, say: THEATER_SHOT.say, voice: [VOICE.doors] });
   }
-  for (const s of shots) { // stretch each hold to fit its voice (plus a breath)
-    const said = (s.voice ?? []).reduce((n, [, len]) => n + len, 0);
-    if (said) s.hold = Math.max(s.hold ?? CINEMATIC.hold, said + 0.3 - s.pan);
+  for (const s of shots) { // room for the roar and the voice's opening words
+    if (s.voice?.length) s.hold = Math.max(s.hold ?? CINEMATIC.hold, (s.roar ? CINEMATIC.roarLead : 0) + CINEMATIC.voiceMax + 0.2);
   }
   shots[shots.length - 1].back = far(shots[shots.length - 1].at, player.position);
   cine.play(shots, player.position, {
     onShot: (i) => {
-      let at = 0;
-      for (const [id, len] of shots[i].voice ?? []) { audio.voice(id, at); at += len; }
+      const s = shots[i];
+      // onShot fires as the camera sets off: the roar lands when it arrives, the voice just after
+      if (s.roar) setTimeout(() => cine.active && audio.roar(s.roar.kind, s.roar.enemy.position), s.pan * 1000);
+      const lead = s.pan + (s.roar ? CINEMATIC.roarLead : 0);
+      for (const [id] of s.voice ?? []) audio.voice(id, lead, 0, CINEMATIC.voiceMax);
     },
-    onEnd: () => audio.stopVoice(),
+    onEnd: () => audio.stopVoice(0.3),
   });
+}
+
+/** The last mini-boss fell: the camera shows where the open exit is, then comes back (no narrator). */
+function exitShot() {
+  const door = level.exits[activeExit];
+  if (!door || params.has('nocine')) return;
+  if (dying || leaving || !exitOpen) return;
+  if (paused || levelUp.isOpen || cine.active) { setTimeout(exitShot, 400); return; } // wait for the cards / menu
+  const pan = panTime(Math.hypot(door.x - player.position.x, door.z - player.position.z));
+  cine.play([{
+    at: door, pan, hold: CINEMATIC.exitHold, zoom: CINEMATIC.exitZoom,
+    card: { title: 'The way is open', sub: exitInfoFor(ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1])?.name ?? 'Exit' },
+    back: pan,
+  }], player.position);
 }
 
 /** New game / restart mid-quest: the starting quest, fenced in at the stage spawn. */
 function startQuest() {
+  introSeen.delete(firstZone); // the page-load zone (behind the title) already counted as shown
   loadZone(firstZone, { quest: true });
   tutorial.startQuest(level.spawn);
 }
@@ -260,7 +278,10 @@ function applyStageLook(env) {
 }
 
 function setExitOpen(open) {
-  if (open && !exitOpen && minibosses.length) tutorial?.exitOpened(); // a stage exit opened (first time: hint)
+  if (open && !exitOpen && minibosses.length) { // a stage exit opened: show where (camera), first time: hint
+    tutorial?.exitOpened();
+    setTimeout(exitShot, CINEMATIC.exitDelay * 1000); // after the kill's burst settles
+  }
   exitOpen = open;
   level.setActiveExit?.(open ? activeExit : -1);
   level.exitMarkers?.forEach((m, i) => m.material.color.set(open && i === activeExit ? 0xfff1c8 : 0x6a6a6a));
@@ -410,7 +431,8 @@ const tutorial = createTutorial({
     player.state.hearts = PLAYER.maxHearts; // the stage really starts now: hearts refill as at every stage start
     drops.clear(); // notes left by the quest's monsters: the Sound bar starts the stage empty
     checkpoint = snapshot(); // Try again / Restart stage keep what the quest gave (level, skill, instrument)
-    spawnGoals();
+    setExitOpen(!minibosses.length); // the mini-bosses were already shown (and placed) before the quest
+    minimap.setQuest(minibosses.length ? questText() : null);
     hud.showBanner(ZONES[zoneId].name, zoneSubtitle(zoneId));
     tutorial.begin();
   },

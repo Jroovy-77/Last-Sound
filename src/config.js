@@ -333,6 +333,7 @@ export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 
 /** Mini-boss "ผู้คุมเงียบ" (one per stage, two in stage 3). Kill them all to open the exit (entities/miniboss.js). */
 export const MINIBOSS = {
+  viewClear: 9, // m of open ground toward the camera at its spawn spot (entities/miniboss.js inView)
   charge: { trigger: 14, length: 14, width: 2.6, cooldown: 2.5 },
   // The Hush: wide front sweep (wipes toward dir rotated +90deg)
   sweep: { range: 5.5, angle: 160, tell: 0.9, flash: 0.25, recover: 0.6, cooldown: 4, trigger: 1.2, push: 1.5 },
@@ -474,6 +475,11 @@ export const CINEMATIC = {
   panSpeed: 40, // m/s: longer moves take dist / panSpeed s ...
   panMax: 1.6, // ... up to this
   hold: 1.6, // s on each shot (name card)
+  voiceMax: 2.4, // s of a narrator line in a shot (just the opening words; the card holds the rest)
+  roarLead: 0.9, // s from a mini-boss's roar to the narrator
+  exitDelay: 1.2, // s after the last mini-boss dies before the camera shows the open exit
+  exitHold: 1.6, // s on the exit
+  exitZoom: 1.1,
   back: 0.7, // s back to the kid
   zoom: 0.9, // distance multiplier on a shot (play framing = 1; mini-bosses are big already)
   lerp: 14, // camera follow rate while a shot runs (tracks the timeline tightly)
