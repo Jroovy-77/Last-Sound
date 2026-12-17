@@ -806,7 +806,7 @@ function frame(now) {
   if (iso.camera.far !== wantFar) { iso.camera.far = wantFar; iso.camera.updateProjectionMatrix(); }
   outline.render(scene, iso.camera);
   swirl.render(boss?.swirl ?? 0);
-  enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
+  enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt, cine.active ? null : player.position); // quiet bars near the kid
   dmgNums.update(iso.camera, paused ? 0 : frameDt);
   audio.setMusicHits(groove.hits); // music: faint beat from 1 Hit, a new layer every 3
   hitsUi.update(groove, combat.now());

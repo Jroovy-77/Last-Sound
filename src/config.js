@@ -332,6 +332,10 @@ export const SKILLS = { ...COMBOS, ...SPECIALS };
 export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 
 /** Mini-boss "ผู้คุมเงียบ" (one per stage, two in stage 3). Kill them all to open the exit (entities/miniboss.js). */
+// Enemy health bars (ui/enemyBars.js): the `max` nearest unhurt small enemies within `near` m of the kid
+// show a quiet bar (keep: m more before it goes, no flicker); a hit shows the full bar.
+export const HP_BARS = { near: 4, keep: 1, max: 3 };
+
 export const MINIBOSS = {
   viewClear: 9, // m of open ground toward the camera at its spawn spot (entities/miniboss.js inView)
   // never spawn here, per stage: [minX, maxX, minZ, maxZ]. stage3: the Theater and the 3 courts at its doors

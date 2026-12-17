@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { ENEMIES, MINIBOSS } from '../config.js';
+import { ENEMIES, MINIBOSS, HP_BARS } from '../config.js';
 
 // Enemy health bars: DOM overlay, one pooled bar per damaged enemy, pinned above its head.
-// Hidden until the enemy takes damage (hp < maxHp); fades out when it dies.
+// Hidden until the enemy takes damage (hp < maxHp); fades out when it dies. Two tiers: the HP_BARS.max
+// nearest unhurt small enemies within HP_BARS.near m of the kid get a quiet bar (thin, short, faint: just
+// "this one is close"); the first hit turns it into the full bar. Big enemies keep the full bar only.
 // Red fill drops at once, a pale "chip" trails behind it so the size of each hit reads.
 // Big enemies (Muffler) get a name plate and one tick per hit point.
 
@@ -55,19 +57,42 @@ export function createEnemyBars(root) {
     bars.delete(e);
   }
 
-  /** Call once per rendered frame, after the camera moved. */
-  function update(enemies, camera, dt) {
+  /** The HP_BARS.max nearest unhurt small enemies close to the kid (a quiet bar already up holds to near + keep). */
+  function quietSet(enemies, kid) {
+    if (!kid) return new Set();
+    const near = [];
+    for (const e of enemies.list) {
+      if (e.noBar || !e.alive || e.spawning > 0 || e.static || nameOf(e) || e.hp < e.maxHp) continue;
+      const d = Math.hypot(e.position.x - kid.x, e.position.z - kid.z);
+      if (d <= HP_BARS.near + (bars.get(e)?.quiet ? HP_BARS.keep : 0)) near.push([d, e]);
+    }
+    return new Set(near.sort((a, b) => a[0] - b[0]).slice(0, HP_BARS.max).map(([, e]) => e));
+  }
+
+  /** Call once per rendered frame, after the camera moved. kid: the kid's position for the quiet bars
+   * (null: none, e.g. during a camera shot). */
+  function update(enemies, camera, dt, kid = null) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const now = performance.now();
+    const quiet = quietSet(enemies, kid);
     for (const e of enemies.list) {
       let bar = bars.get(e);
       if (!bar) {
-        if (e.noBar || !(e.alive && e.hp < e.maxHp)) continue; // never hit: no bar (boss heart has its own HUD)
+        if (e.noBar || !e.alive) continue; // boss heart has its own HUD
+        if (!(e.hp < e.maxHp) && !quiet.has(e)) continue; // never hit and not close: no bar
         bar = make(e);
       }
-      // Pooled enemy respawned at full hp: drop the old bar.
-      if (e.alive && e.hp >= e.maxHp && !bar.dead) { release(e, bar); continue; }
+      const hurt = e.alive && e.hp < e.maxHp;
+      if (bar.quiet !== (!hurt && quiet.has(e))) { // tier change: quiet <-> full
+        bar.quiet = !hurt && quiet.has(e);
+        bar.el.classList.toggle('quiet', bar.quiet);
+      }
+      // unhurt and no longer one of the close ones (or a pooled enemy back at full hp): fade the bar out
+      if (e.alive && !hurt && !bar.quiet && !bar.dead) {
+        bar.dead = now;
+        bar.el.classList.add('out');
+      }
       if (!e.alive && !bar.dead) {
         bar.dead = now;
         bar.el.classList.add('out');
