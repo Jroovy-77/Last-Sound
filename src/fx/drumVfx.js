@@ -135,9 +135,9 @@ export function createDrumVfx(kit, scene) {
     },
 
     // ---------------- Heartbeat ----------------
-    /** A red heart glowing at the kid's chest while the block lasts, beating; burst when it ends. */
+    /** A red heart glowing over the kid's head while the block lasts, beating; burst when it ends. */
     heartGlow(k) {
-      const heart = layered(geos.heart, k, RED);
+      const heart = layered(geos.heart, k, RED, (g) => g.scale.setScalar(1.4));
       const prop = propGroup(scene, [heart]);
       let t = 0;
       return {
@@ -146,7 +146,7 @@ export function createDrumVfx(kit, scene) {
           t += dt;
           const ph = (t % 1.2) / 1.2; // lub-dub every 1.2 s
           const beat = Math.max(Math.exp(-ph * 30), 0.8 * Math.exp(-Math.abs(ph - 0.12) * 30));
-          prop.object.position.set(pos.x, 1.05, pos.z);
+          prop.object.position.set(pos.x, 2.05, pos.z); // above the head: at the chest the kid hid it
           prop.object.scale.setScalar(1 + (kit.calm() ? 0 : beat * 0.6));
         },
         end(pos) {
