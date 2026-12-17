@@ -1,8 +1,6 @@
-import * as THREE from 'three';
 import { TINT } from '../config.js';
 import { hitsLine, hitsRing } from './attacks.js';
-import { levelK, DUST, ASH, RUST } from '../fx/specialVfx.js';
-import { FX_LAYER } from '../fx/outline.js';
+import { levelK, DUST, RUST } from '../fx/specialVfx.js';
 
 // Behaviour of the 21 instrument specials (config.SPECIALS). Each one is (spec, ctx) -> dir the
 // kid points, or null. spec is already level-scaled. Delayed and lasting parts run on combat's
@@ -22,32 +20,6 @@ export function segDist(p, a, b) {
   const dz = b.z - a.z;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t);
-}
-
-const geos = {
-  drum: new THREE.CylinderGeometry(0.55, 0.5, 0.75, 16),
-  skin: new THREE.CircleGeometry(0.52, 20).rotateX(-Math.PI / 2),
-  body: new THREE.SphereGeometry(0.32, 14, 10),
-  neck: new THREE.BoxGeometry(0.09, 0.7, 0.06),
-};
-
-/** See-through prop (ghost guitar, war drum, floating pick): group on the FX layer. */
-function prop(scene, parts) {
-  const g = new THREE.Group();
-  for (const [geo, color, opacity, set] of parts) {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
-    m.layers.set(FX_LAYER);
-    set?.(m);
-    g.add(m);
-  }
-  scene.add(g);
-  return {
-    object: g,
-    remove() {
-      scene.remove(g);
-      for (const m of g.children) m.material.dispose();
-    },
-  };
 }
 
 /** A lasting effect: `step(dt, age)` every step until `duration`, `end()` once (also on clear). */
@@ -267,14 +239,13 @@ export const SPECIAL_CASTS = {
       const a = { x: o.x + (dir.x * spec.range * i) / parts, z: o.z + (dir.z * spec.range * i) / parts };
       const b = { x: o.x + (dir.x * spec.range * (i + 1)) / parts, z: o.z + (dir.z * spec.range * (i + 1)) / parts };
       c.after(i * 0.05, () => {
-        c.fx.bolt(a, b, { color: 0x1c1712, width: 0.1, life: 0.8, opacity: 0.5 + 0.3 * c.k, y: 0.05, jitter: 0.3, parts: 3 });
-        c.fx.debris(b, { n: 5, k: c.k, radius: spec.width / 2 });
-        c.fx.puff(b, { n: 5, k: c.k, radius: spec.width / 2, color: c.tint, alpha: 0.2 });
+        c.dfx.tremorSeg(a, b, dir, spec.width, c.k, i);
         for (const e of c.enemies.list) {
           if (!e.alive || done.has(e) || segDist(e.position, a, b) > spec.width / 2 + e.radius) continue;
           done.add(e);
           if (!e.static && !e.boss) e.hop = 0.4; // launched off its feet
           c.hit(e, spec, a);
+          if (e.alive) c.dfx.tremorHit(e.position, c.k);
         }
       });
     }
@@ -283,12 +254,19 @@ export const SPECIAL_CASTS = {
 
   heartbeat(spec, c) {
     c.player.addShield({ duration: spec.duration, blocks: 1 }, RUST); // no healing
+    const heart = c.dfx.heartGlow(c.k);
+    c.addEffect(lasting(spec.duration, (dt) => {
+      heart.update(dt, c.player.position);
+    }, () => heart.end(xz(c.player.position))));
     for (const t of [0.1, 1.3]) {
       c.after(t, () => {
         const at = xz(c.player.position);
-        c.fx.ring(at, spec.radius, { color: c.tint, life: 0.5, opacity: 0.25 + 0.3 * c.k });
-        c.after(0.14, () => c.fx.ring(at, spec.radius * 0.6, { color: RUST, life: 0.4, opacity: 0.2 + 0.25 * c.k }));
-        for (const e of hitsRing(c.enemies.list, at, spec.radius)) c.hit(e, spec, at);
+        c.dfx.heartLub(at, spec.radius, c.k);
+        c.after(0.14, () => c.dfx.heartDub(xz(c.player.position), spec.radius, c.k));
+        for (const e of hitsRing(c.enemies.list, at, spec.radius)) {
+          c.hit(e, spec, at);
+          if (e.alive) c.dfx.heartHit(e.position, c.k);
+        }
       });
     }
     return null;
@@ -297,34 +275,26 @@ export const SPECIAL_CASTS = {
   totem(spec, c) {
     const f = c.facing();
     const at = { x: c.player.position.x + f.x * 1.2, z: c.player.position.z + f.z * 1.2 };
-    const drum = prop(c.scene, [
-      [geos.drum, c.tint, 0.75, (m) => { m.position.y = 0.4; }],
-      [geos.skin, 0xe8dcc4, 0.85, (m) => { m.position.y = 0.79; }],
-    ]);
-    drum.object.position.set(at.x, 0, at.z);
-    drum.object.scale.setScalar(0.1);
-    c.fx.puff(at, { n: 26, k: c.k, radius: 1.3 });
-    c.fx.debris(at, { n: 8, k: c.k });
+    const drum = c.dfx.totemProp(at, f, c.k); // rises out of the ground
     const beat = ticker(spec.tick);
     c.addEffect(lasting(spec.duration, (dt, age) => {
-      drum.object.scale.setScalar(Math.min(1, 0.1 + age * 5)); // rises out of the ground
+      drum.update(dt, age);
       for (const e of c.enemies.list) {
         if (controllable(e) && dist(e.position, at) <= spec.tauntRadius) e.lure = { x: at.x, z: at.z, t: 0.2 };
       }
       beat(dt, () => {
-        c.fx.ring({ x: at.x, z: at.z }, spec.radius, { color: c.tint, r0: 0.5, life: 0.35, opacity: 0.3 + 0.3 * c.k, y: 0.82 });
-        c.fx.ring(at, spec.radius, { color: DUST, life: 0.35, opacity: 0.3 });
-        for (const e of hitsRing(c.enemies.list, at, spec.radius)) c.hit(e, spec, at);
+        drum.beat(spec.radius, spec.tauntRadius);
+        for (const e of hitsRing(c.enemies.list, at, spec.radius)) {
+          c.hit(e, spec, at);
+          if (e.alive) c.dfx.totemHit(e.position, c.k);
+        }
       });
-    }, () => {
-      c.fx.puff(at, { n: 12, k: c.k, radius: 0.8, color: ASH });
-      drum.remove();
-    }));
+    }, () => drum.shatter()));
     return null;
   },
 
   thunder(spec, c) {
-    const sticks = c.fx.orbit(c.tint, { n: 2, radius: 0.35, y: 1.9 });
+    const sticks = c.dfx.thunderSticks(c.k);
     const strike = ticker(spec.tick);
     c.addEffect(lasting(spec.duration, (dt) => {
       sticks.update(dt, c.player.position);
@@ -332,13 +302,11 @@ export const SPECIAL_CASTS = {
         const t = c.pick('nearest', spec.range);
         if (!t) return;
         const at = xz(t.position);
-        const from = { x: at.x + rnd(-0.6, 0.6), z: at.z - 1.8 };
-        c.fx.bolt(from, at, { color: RUST, width: 0.07, life: 0.14, opacity: 0.4 + 0.45 * c.k, y: 1.2, jitter: 0.4, parts: 4 });
-        c.fx.disc(at, 0.55, { color: 0x14100c, life: 1, opacity: 0.35 });
-        c.fx.spark(at, c.tint, c.k);
+        sticks.hit();
+        c.dfx.thunderStrike(at, c.k);
         c.hit(t, spec, at);
       });
-    }));
+    }, () => sticks.remove()));
     return null;
   },
 
@@ -347,11 +315,11 @@ export const SPECIAL_CASTS = {
     const release = (p) => {
       const at = xz(c.player.position);
       const radius = spec.radius * (1 + 1.2 * p);
-      c.fx.ring(at, radius, { color: c.tint, life: 0.45, opacity: 0.3 + 0.4 * c.k });
-      c.fx.ring(at, radius * 0.7, { color: DUST, life: 0.4, opacity: 0.4 });
-      c.fx.puff(at, { n: 20 + p * 24, k: c.k, radius: radius * 0.6 });
-      c.fx.debris(at, { n: 6 + p * 12, k: c.k, radius: 1.2 });
-      for (const e of hitsRing(c.enemies.list, at, radius)) c.hit(e, { ...spec, damage: spec.damage * (1 + 1.5 * p) }, at);
+      c.dfx.crescendoRelease(at, radius, p, c.k);
+      for (const e of hitsRing(c.enemies.list, at, radius)) {
+        c.hit(e, { ...spec, damage: spec.damage * (1 + 1.5 * p) }, at);
+        if (e.alive) c.dfx.crescendoHit(e.position, c.k);
+      }
       c.events.emit('quake', { at, radius, instrument: 'drum', step: 0 });
       if (p > 0.8) c.kick();
     };
@@ -365,8 +333,7 @@ export const SPECIAL_CASTS = {
         p = Math.min(1, p + dt / spec.charge);
         const at = xz(c.player.position);
         suck(dt, () => {
-          c.fx.ring(at, 0.4, { color: c.tint, r0: spec.radius * (1 + 1.2 * p), life: 0.18, opacity: 0.2 + 0.3 * c.k });
-          c.fx.puff(at, { n: 8, k: c.k, radius: 1.5 + p * 1.5, inward: true });
+          c.dfx.crescendoCharge(at, spec.radius * (1 + 1.2 * p), p, c.k);
         });
         // moving (or full charge) releases it
         if (p < 1 && !(c.player.state.moving && p > 0.15)) return true;

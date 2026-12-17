@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { SPECIALS } from '../src/config.js';
 import { SPECIAL_CASTS } from '../src/combat/specials.js';
 
-// Guitar specials are drawn by fx/guitarVfx.js (c.gfx); drum/flute keep fx/specialVfx.js (c.fx).
+// Guitar specials are drawn by fx/guitarVfx.js (c.gfx), drum by fx/drumVfx.js (c.dfx); flute keeps fx/specialVfx.js (c.fx).
 
 function recorder(calls) {
-  const stub = { object: new THREE.Group(), update() {}, remove() {}, shatter() {} };
+  const stub = { object: new THREE.Group(), update() {}, remove() {}, shatter() {}, end() {}, beat() {}, hit() {} };
   return new Proxy({}, {
     get(_, name) {
       if (name === 'calm') return false;
@@ -26,7 +26,7 @@ function fakeContext() {
       { alive: true, radius: 0.4, hp: 99, position: pos(2.5, 0.5) },
     ],
   };
-  const player = { position: pos(0, 0), state: { moving: false, facing: 0 }, boost() {} };
+  const player = { position: pos(0, 0), state: { moving: false, facing: 0 }, boost() {}, addShield() {} };
   const effects = [];
   const c = {
     player, enemies, scene: new THREE.Scene(), events: { emit() {} },
@@ -64,14 +64,20 @@ describe('guitar specials VFX', () => {
     });
   }
 
-  it('Ground Pound draws only through dfx', () => {
-    const { c, run, fxCalls, gfxCalls, dfxCalls } = fakeContext();
-    SPECIAL_CASTS.pound({ ...SPECIALS.pound.drum, level: 1 }, c);
-    run();
-    expect(fxCalls).toEqual([]);
-    expect(gfxCalls).toEqual([]);
-    expect(dfxCalls).toContain('pound');
+  const DRUM = Object.keys(SPECIALS).filter((id) => SPECIALS[id].instrument === 'drum');
+  it('covers the 7 drum specials', () => {
+    expect(DRUM.sort()).toEqual(['crescendo', 'heartbeat', 'march', 'pound', 'thunder', 'totem', 'tremor']);
   });
+  for (const id of DRUM.filter((d) => d !== 'march')) {
+    it(`${id} draws only through dfx`, () => {
+      const { c, run, fxCalls, gfxCalls, dfxCalls } = fakeContext();
+      SPECIAL_CASTS[id]({ ...SPECIALS[id].drum, level: 1 }, c);
+      run();
+      expect(fxCalls).toEqual([]);
+      expect(gfxCalls).toEqual([]);
+      expect(dfxCalls.length).toBeGreaterThan(0);
+    });
+  }
 
   it('Marching Beat draws only through dfx', () => {
     const { c, fxCalls, dfxCalls } = fakeContext();

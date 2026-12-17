@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { INSTRUMENT_INFO } from '../config.js';
-import { FX_LAYER } from './outline.js';
+import { layered as layeredProp, propGroup } from './props.js';
 
 // Guitar specials VFX (docs/superpowers/specs/2026-12-17-guitar-specials-vfx-design.md).
 // Built only from the normal-attack prototype kit (vfx.kit): brush shards with ink twins, flash then
@@ -21,36 +21,7 @@ const geos = {
   string: new THREE.BoxGeometry(1, 0.075, 0.075), // thick enough to read on the asphalt
 };
 
-/** One prop part as three nested meshes: ink shell (back faces), orange body, white core. */
-function layered(geo, k, set) {
-  const g = new THREE.Group();
-  const parts = [
-    [INK, 0.55, 1.22, THREE.BackSide, THREE.NormalBlending],
-    [ORANGE, 0.55 + 0.35 * k, 1, THREE.FrontSide, THREE.AdditiveBlending],
-    [WHITE, 0.45 + 0.35 * k, 0.55, THREE.FrontSide, THREE.AdditiveBlending],
-  ];
-  for (const [color, opacity, scale, side, blending] of parts) {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side, blending }));
-    m.scale.setScalar(scale);
-    m.layers.set(FX_LAYER);
-    g.add(m);
-  }
-  set?.(g);
-  return g;
-}
-
-function propGroup(scene, children) {
-  const g = new THREE.Group();
-  for (const c of children) g.add(c);
-  scene.add(g);
-  return {
-    object: g,
-    remove() {
-      scene.remove(g);
-      g.traverse((m) => m.material?.dispose());
-    },
-  };
-}
+const layered = (geo, k, set) => layeredProp(geo, k, ORANGE, set);
 
 export function createGuitarVfx(kit, scene) {
   const { shard, volley, impact, debris, embers, ringBurst, soundWaves, soundArcs, scars, glow } = kit;

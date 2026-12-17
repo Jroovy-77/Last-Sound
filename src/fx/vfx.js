@@ -1092,6 +1092,6 @@ export function createVfx(scene) {
     calm: () => calm,
   };
   api.guitar = createGuitarVfx(api.kit, scene); // guitar specials in the prototype style
-  api.drum = createDrumVfx(api.kit); // drum specials, moved over one at a time
+  api.drum = createDrumVfx(api.kit, scene); // drum specials, moved over one at a time
   return api;
 }
