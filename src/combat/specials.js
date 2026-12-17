@@ -365,7 +365,7 @@ export const SPECIAL_CASTS = {
         c.ffx.galeHit(e.position, dir, c.k);
       }
       last = at;
-    }, () => c.ffx.galeEnd(xz(c.player.position), dir, c.k)));
+    }, () => c.ffx.galeEnd(o, xz(c.player.position), dir, c.k)));
     return dir;
   },
 
