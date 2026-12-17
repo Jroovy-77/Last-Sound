@@ -142,7 +142,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
   function pauseInfo() {
     const d = info?.();
     if (!d) return '';
-    const hearts = Array.from({ length: d.maxHearts }, (_, i) => `<i class="${i < d.hearts ? 'on' : ''}"></i>`).join('');
+    const hearts = Array.from({ length: d.maxHearts }, (_, i) => `<i class="${i + 1 <= d.hearts ? 'on' : i < d.hearts ? 'half' : ''}"></i>`).join('');
     return `<div class="scr-info"><div class="scr-hearts" aria-label="Hearts ${d.hearts} of ${d.maxHearts}">${hearts}</div></div>`;
   }
 

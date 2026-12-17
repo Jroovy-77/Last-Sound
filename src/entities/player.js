@@ -164,7 +164,7 @@ export function createPlayer(scene, spawn) {
       state.hitInvuln = 0.5; // short grace so a pack can't pop shield + heart in one frame
       return { blocked: true, stunAttacker: state.shield.stunAttacker || 0 };
     }
-    state.hearts -= 1;
+    state.hearts = Math.max(0, state.hearts - PLAYER.hitDamage);
     state.hitInvuln = PLAYER.hitInvuln;
     if (state.hearts <= 0 && anim?.has('fall')) {
       // Out of hearts: collapse and lie there (handoff: Fall 1.2 s, hold the last frame).

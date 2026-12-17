@@ -145,6 +145,8 @@ body {
 }
 /* lost = cold ash: the glow is gone, a gray smoke ring is left (shape cue, not just colour) */
 .heart.empty { background-image: var(--ash); }
+/* half heart (PLAYER.hitDamage 0.5): a smaller, dimmer ember (`scale`, so the transform keyframes keep it) */
+.heart.half { scale: 0.62; opacity: 0.55; transition: scale 0.3s ease-out, opacity 0.3s ease-out; }
 .heart.break { animation: ember-break 0.5s ease-out; }
 .heart.regain { animation: ember-regain 0.5s ease-out; }
 #hud-hearts.low .heart:not(.empty) { animation: heart-beat 0.86s ease-in-out infinite; }
@@ -590,6 +592,7 @@ body {
 .scr-hearts { display: flex; gap: 0.15em; }
 .scr-hearts i { width: 1.8em; height: 1.8em; background: var(--ash) center / contain no-repeat; }
 .scr-hearts i.on { background-image: var(--lit); }
+.scr-hearts i.half { background-image: var(--lit); scale: 0.62; opacity: 0.55; }
 /* skills as a row of small cards; the one under the mouse grows */
 .scr-combos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45em; max-width: 48em; color: var(--smoke); }
 .scr-combos li {
@@ -1176,25 +1179,6 @@ body {
 #lose-fog.on.calm { transition: opacity 0.6s linear; }
 #screen.lose .scr-head { color: var(--rust); }
 
-/* dev shortcut feedback (U I O P) */
-#cheat-toast {
-  position: fixed;
-  left: 50%;
-  top: 14%;
-  transform: translateX(-50%);
-  z-index: 70;
-  padding: 0.35em 1em;
-  border-radius: 4px;
-  background: rgba(7, 6, 10, 0.7);
-  color: var(--smoke);
-  font: 600 14px/1.4 system-ui, sans-serif;
-  letter-spacing: 0.06em;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-#cheat-toast.on { opacity: 1; }
-
 /* ---- first-time hints (world/tutorial.js): one at a time, above the beat staff ---- */
 #tut-hint {
   position: absolute;
@@ -1291,3 +1275,26 @@ body {
   animation: heart-gain-burst 0.45s ease-out forwards;
 }
 @keyframes heart-gain-burst { from { transform: scale(0.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+
+/* ---- off-screen markers (edgeMarkers.js): cage box / mini-boss demon on the screen edge ---- */
+#hud-edgemarks { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.edgemark { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.edgemark[hidden] { display: none; }
+.edgemark-icon {
+  position: absolute; left: -0.875em; top: -0.875em; width: 1.75em; height: 1.75em;
+  display: grid; place-items: center; border-radius: 50%;
+  background: rgba(20, 16, 12, 0.7); border: 1.5px solid rgba(244, 231, 195, 0.85);
+  box-shadow: 0 0 0.35em rgba(244, 231, 195, 0.3);
+}
+.edgemark-icon svg { width: 1.25em; height: 1.25em; display: block; }
+/* triangle rotated around the marker centre (transform-origin 0 0 = centre), pointing at the target */
+.edgemark-arrow {
+  position: absolute; left: 0; top: 0; width: 0; height: 0;
+  transform-origin: 0 0;
+  transform: rotate(var(--a, 0rad)) translate(0.98em, -0.32em);
+  border-top: 0.32em solid transparent; border-bottom: 0.32em solid transparent;
+  border-left: 0.42em solid rgba(244, 231, 195, 0.9);
+}
+.edgemark.boss .edgemark-icon { border-color: #d8462f; box-shadow: 0 0 0.5em rgba(216, 70, 47, 0.6); animation: edgemark-pulse 1.1s ease-in-out infinite; }
+.edgemark.boss .edgemark-arrow { border-left-color: #d8462f; }
+@keyframes edgemark-pulse { 50% { transform: scale(1.08); box-shadow: 0 0 0.8em rgba(216, 70, 47, 0.85); } }

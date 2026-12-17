@@ -18,12 +18,31 @@ const bounds = { minX: -60, maxX: 60, minZ: -60, maxZ: 60 };
 const run = (sp, seconds) => { for (let t = 0; t < seconds; t += 0.1) sp.update(0.1, { x: 0, z: 0 }, [], bounds); };
 
 describe('spawn table', () => {
-  it('bandAt picks the latest band that has started', () => {
+  it('bandAt eases between points, flat past the last, and steps out of a 0 (off) segment', () => {
     const b = [[0, 1.5], [60, 1], [120, 0.6]];
     expect(bandAt(b, 0)).toBe(1.5);
-    expect(bandAt(b, 59)).toBe(1.5);
+    expect(bandAt(b, 30)).toBeCloseTo(1.25);
     expect(bandAt(b, 60)).toBe(1);
     expect(bandAt(b, 200)).toBe(0.6);
+    const pack = [[0, 0], [90, 45], [180, 36]];
+    expect(bandAt(pack, 89)).toBe(0);
+    expect(bandAt(pack, 90)).toBe(45);
+    expect(bandAt(pack, 135)).toBeCloseTo(40.5);
+  });
+
+  it('stage caps grow over time, stay under maxOnScreen, harder stages allow more', () => {
+    const last = (b) => b[b.length - 1][1];
+    for (const st of Object.values(SPAWN_TABLE)) {
+      expect(st.cap[0][1]).toBeLessThan(last(st.cap));
+      expect(last(st.cap)).toBeLessThanOrEqual(32);
+    }
+    expect(last(SPAWN_TABLE.stage1.cap)).toBeLessThan(last(SPAWN_TABLE.stage2.cap));
+    expect(last(SPAWN_TABLE.stage2.cap)).toBeLessThan(last(SPAWN_TABLE.stage3.cap));
+    const en = fakeEnemies();
+    const sp = createSpawner(en);
+    sp.reset('stage1');
+    run(sp, 30);
+    expect(en.aliveCount()).toBeLessThanOrEqual(11);
   });
 
   it('every special kind in the table exists in ENEMIES', () => {

@@ -5,11 +5,20 @@ import { pointBlocked } from '../world/level.js';
 // packs of 5 later on; each stage adds its own special kinds (SPAWN_TABLE). Spawns land 14-18 m
 // from the kid (off screen); stragglers past 30 m are moved back into that ring.
 
-/** Value of a [[fromTime, value], ...] band table at time t. */
+/**
+ * Value of a [[time, value], ...] table at time t, eased linearly between points (flat past the
+ * last one). A segment that starts at 0 means "off until the next point", so it steps instead.
+ */
 export function bandAt(bands, t) {
-  let v = bands[0][1];
-  for (const [from, val] of bands) if (t >= from) v = val;
-  return v;
+  if (t <= bands[0][0]) return bands[0][1];
+  for (let i = 1; i < bands.length; i++) {
+    const [t0, v0] = bands[i - 1];
+    const [t1, v1] = bands[i];
+    if (t >= t1) continue;
+    if (v0 === 0) return 0;
+    return v0 + (v1 - v0) * ((t - t0) / (t1 - t0));
+  }
+  return bands[bands.length - 1][1];
 }
 
 export function createSpawner(enemies, cfg = PROTO_SPAWNER, table = SPAWN_TABLE) {
@@ -55,7 +64,8 @@ export function createSpawner(enemies, cfg = PROTO_SPAWNER, table = SPAWN_TABLE)
         }
       }
       const pinned = () => enemies.list.reduce((n, e) => n + (e.alive && e.pinned ? 1 : 0), 0);
-      const room = () => enemies.aliveCount() - pinned() < cfg.maxOnScreen;
+      const cap = stage.cap ? Math.min(cfg.maxOnScreen, Math.floor(bandAt(stage.cap, t))) : cfg.maxOnScreen;
+      const room = () => enemies.aliveCount() - pinned() < cap;
       const put = (kind) => {
         const p = randomSpot(center, colliders, bounds, 1);
         if (p) enemies.spawn(kind, p.x, p.z);
