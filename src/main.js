@@ -350,6 +350,8 @@ const tutorial = createTutorial({
   setQuestLine: (text) => minimap.setQuest(text),
   onQuestDone: () => {
     player.state.hearts = PLAYER.maxHearts; // the stage really starts now: hearts refill as at every stage start
+    drops.clear(); // notes left by the quest's monsters: the Sound bar starts the stage empty
+    checkpoint = snapshot(); // Try again / Restart stage keep what the quest gave (level, skill, instrument)
     spawnGoals();
     hud.showBanner(ZONES[zoneId].name, zoneSubtitle(zoneId));
     tutorial.begin();
