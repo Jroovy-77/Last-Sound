@@ -21,7 +21,14 @@ export const MINIBOSS_LINES = {
 export const THEATER_SHOT = {
   title: 'The Theater',
   sub: 'Behind these doors',
-  say: 'Behind these doors waits the one who wanted to be the only voice in the world.',
+  say: 'The Theater... where something lies asleep.',
+};
+
+/** Said when the last mini-boss falls and the camera shows the open exit (no word repeats across stages). */
+export const EXIT_LINES = {
+  stage1: { title: 'The way is open', say: 'The way is open.' },
+  stage2: { title: 'A path breaks free', say: 'A path breaks free. Follow it down.' },
+  stage3: { title: 'The doors stand wide', say: "The doors stand wide. It's waiting." },
 };
 
 /** Narrator over the boss intro (camera on the stage). */
@@ -48,8 +55,9 @@ export const INSTRUMENT_LINES = {
  * length in s (measured with ffmpeg), so shots can be timed before the audio is decoded.
  */
 export const VOICE = {
-  stage1: ['vo_stage1', 6.96], stage2: ['vo_stage2', 5.52], stage3: ['vo_stage3', 5.04],
-  muffler: ['vo_hush', 6.48], rammer: ['vo_bellow', 7.92], doors: ['vo_doors', 5.36], boss: ['vo_boss', 8.4],
+  muffler: ['vo_name_hush', 4.01], rammer: ['vo_name_bellow', 3.95], // name + short epithet (trimmed)
+  doors: ['vo_theater', 4.32], boss: ['vo_boss', 8.4],
+  open_stage1: ['vo_open1', 1.6], open_stage2: ['vo_open2', 3.28], open_stage3: ['vo_open3', 4.0], // exit opened
   guitar: ['vo_guitar', 8.8], drum: ['vo_drum', 8.24], flute: ['vo_flute', 7.68],
 };
 

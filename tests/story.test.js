@@ -17,7 +17,7 @@ describe('story beats', () => {
     for (const k of Object.keys(MINIBOSS.names)) expect(MINIBOSS_LINES[k]).toMatch(/^The one /);
     for (const z of ['stage1', 'stage2', 'stage3']) expect(STAGE_LINES[z]).toBeTruthy();
     expect(BOSS_LINE).toBeTruthy();
-    expect(THEATER_SHOT.say).toMatch(/the one who/);
+    expect(THEATER_SHOT.say).toMatch(/asleep/);
   });
 
   it('a short beat still stays up long enough to read', () => {

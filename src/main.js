@@ -13,7 +13,7 @@ import { createMiniboss } from './entities/miniboss.js';
 import { createCages } from './entities/cages.js';
 import { createTutorial } from './world/tutorial.js';
 import { createCinematic, panTime } from './world/cinematic.js';
-import { STAGE_LINES, INSTRUMENT_LINES, MINIBOSS_LINES, THEATER_SHOT, BOSS_LINE, VOICE } from './world/story.js';
+import { STAGE_LINES, INSTRUMENT_LINES, MINIBOSS_LINES, THEATER_SHOT, BOSS_LINE, VOICE, EXIT_LINES } from './world/story.js';
 import { createStoryLine } from './ui/storyLine.js';
 import { createLandmark } from './world/landmark.js';
 import { createChargeMeter } from './ui/chargeMeter.js';
@@ -204,25 +204,25 @@ function introMinibosses() {
     hold: MINIBOSS_LINES[m.kind] ? 2.8 : undefined, // time to read the epithet
   })));
   shots[0].say = STAGE_LINES[zoneId]; // the narrator's line is read, not spoken (kept short)
-  // on arrival the mini-boss roars, then the narrator says just the start of its epithet (CINEMATIC.voiceMax s;
-  // the card has the rest)
+  // on arrival the narrator says the mini-boss's name and a short epithet, then it roars (the card has the rest)
   minibosses.forEach((m, i) => { shots[i].roar = m; shots[i].voice = [VOICE[m.kind]].filter(Boolean); });
   if (zoneId === 'stage3' && level.exits[activeExit]) { // last: the Theater doors, the boss behind them
     const door = level.exits[activeExit];
     const aim = { x: door.x, z: door.z - LANDMARK.doorShot.behind }; // pulled back: the boss towers over the roof
     shots.push({ at: aim, zoom: LANDMARK.doorShot.zoom, pan: far(shots[shots.length - 1].at, aim), hold: LANDMARK.doorShot.hold, push: LANDMARK.doorShot.push, tilt: LANDMARK.doorShot.tilt, lift: LANDMARK.doorShot.lift, card: { title: THEATER_SHOT.title, sub: THEATER_SHOT.sub }, say: THEATER_SHOT.say, voice: [VOICE.doors] });
   }
-  for (const s of shots) { // room for the roar and the voice's opening words
-    if (s.voice?.length) s.hold = Math.max(s.hold ?? CINEMATIC.hold, (s.roar ? CINEMATIC.roarLead : 0) + CINEMATIC.voiceMax + 0.2);
+  for (const s of shots) { // room for the voice, then the roar
+    const said = (s.voice ?? []).reduce((n, [, len]) => n + len, 0);
+    if (said || s.roar) s.hold = Math.max(s.hold ?? CINEMATIC.hold, said + (s.roar ? CINEMATIC.roarTime : 0.3));
   }
   shots[shots.length - 1].back = far(shots[shots.length - 1].at, player.position);
   cine.play(shots, player.position, {
     onShot: (i) => {
       const s = shots[i];
-      // onShot fires as the camera sets off: the roar lands when it arrives, the voice just after
-      if (s.roar) setTimeout(() => cine.active && audio.roar(s.roar.kind, s.roar.enemy.position), s.pan * 1000);
-      const lead = s.pan + (s.roar ? CINEMATIC.roarLead : 0);
-      for (const [id] of s.voice ?? []) audio.voice(id, lead, 0, CINEMATIC.voiceMax);
+      // onShot fires as the camera sets off: the name as it arrives, the roar right after
+      let at = s.pan;
+      for (const [id, len] of s.voice ?? []) { audio.voice(id, at); at += len; }
+      if (s.roar) setTimeout(() => cine.active && audio.roar(s.roar.kind, s.roar.enemy.position), (at - 0.15) * 1000);
     },
     onEnd: () => audio.stopVoice(0.3),
   });
@@ -235,11 +235,16 @@ function exitShot() {
   if (dying || leaving || !exitOpen) return;
   if (paused || levelUp.isOpen || cine.active) { setTimeout(exitShot, 400); return; } // wait for the cards / menu
   const pan = panTime(Math.hypot(door.x - player.position.x, door.z - player.position.z));
+  const line = EXIT_LINES[zoneId] ?? EXIT_LINES.stage1;
+  const vo = VOICE[`open_${zoneId}`];
   cine.play([{
-    at: door, pan, hold: CINEMATIC.exitHold, zoom: CINEMATIC.exitZoom,
-    card: { title: 'The way is open', sub: exitInfoFor(ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1])?.name ?? 'Exit' },
-    back: pan,
-  }], player.position);
+    at: door, pan, hold: Math.max(CINEMATIC.exitHold, (vo?.[1] ?? 0) + 0.3), zoom: CINEMATIC.exitZoom,
+    card: { title: line.title, sub: exitInfoFor(ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1])?.name ?? 'Exit' },
+    say: line.say, back: pan,
+  }], player.position, {
+    onShot: () => vo && audio.voice(vo[0], pan),
+    onEnd: () => audio.stopVoice(0.3),
+  });
 }
 
 /** New game / restart mid-quest: the starting quest, fenced in at the stage spawn. */

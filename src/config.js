@@ -475,8 +475,7 @@ export const CINEMATIC = {
   panSpeed: 40, // m/s: longer moves take dist / panSpeed s ...
   panMax: 1.6, // ... up to this
   hold: 1.6, // s on each shot (name card)
-  voiceMax: 2.4, // s of a narrator line in a shot (just the opening words; the card holds the rest)
-  roarLead: 0.9, // s from a mini-boss's roar to the narrator
+  roarTime: 1.6, // s a mini-boss shot holds after its name is said (the roar)
   exitDelay: 1.2, // s after the last mini-boss dies before the camera shows the open exit
   exitHold: 1.6, // s on the exit
   exitZoom: 1.1,
