@@ -81,10 +81,15 @@ export function createDrumVfx(kit, scene) {
     },
     /** Every 4th step (the downbeat): a stomp ring that hits, shards skimming out low. */
     marchBeat(at, radius, k) {
-      impact(at, RED, 0.9 + 0.3 * k); // white flash under the boot
-      kit.ring(at, radius, RED);
-      soundWaves(at, RED, radius, 2, { gap: 0.06, life: 0.3, opacity: 0.85 + 0.15 * k });
-      ringBurst(at, radius * 0.45, RED);
+      // a big flat stomp ring on the floor (clean silhouette), a short flash, only a few shards
+      kit.glow.emit({ p: { x: at.x, y: 0.3, z: at.z }, life: 0.1, w: 1.4, shape: 1, color: WHITE, alpha: 0.8 });
+      kit.ring(at, radius * 1.1, RED);
+      soundWaves(at, RED, radius * 1.1, 2, { gap: 0.07, life: 0.35, opacity: 1 });
+      for (let i = 0, c = n(6, k); i < c; i++) {
+        const a = (i / c) * TAU + rnd(-0.2, 0.2);
+        shard(RED, { x: at.x + Math.cos(a) * 0.5, y: 0.2, z: at.z + Math.sin(a) * 0.5 }, { x: Math.cos(a) * 9, y: 0.5, z: Math.sin(a) * 9 },
+          { life: 0.24, drag: 7, w: 0.1, len: 0.4, stretch: 0.05 });
+      }
       scars.splat(at, RED, 1);
       dust(at, n(4, k), radius * 0.5);
     },
@@ -100,9 +105,9 @@ export function createDrumVfx(kit, scene) {
         const v = { x: -dir.x * rnd(6, 9), y: 0, z: -dir.z * rnd(6, 9) };
         const o = { life: rnd(0.28, 0.36), drag: 5, len: rnd(1, 1.4), stretch: 0.14 };
         // thin ink rim, wide red body, white core: red owns the fill
-        kit.ink.emit({ p, v, ...o, w: 0.26, color: 0x0b0910, alpha: 0.35, delay: 0.012 });
-        kit.glow.emit({ p, v, ...o, w: 0.2 + 0.04 * k, color: RED, alpha: 1 });
-        kit.glow.emit({ p, v, ...o, life: o.life * 0.8, w: 0.06, color: WHITE, alpha: 1 });
+        kit.ink.emit({ p, v, ...o, w: 0.5, color: 0x0b0910, alpha: 0.35, delay: 0.012 });
+        kit.glow.emit({ p, v, ...o, w: 0.4 + 0.06 * k, color: RED, alpha: 1 });
+        kit.glow.emit({ p, v, ...o, life: o.life * 0.8, w: 0.11, color: WHITE, alpha: 1 });
       }
       if (Math.random() < 0.25) kit.ink.emit({ p: { x: at.x - dir.x * 0.8, y: 0.2, z: at.z - dir.z * 0.8 },
         v: { x: -dir.x * 1.5, y: 0.4, z: -dir.z * 1.5 }, life: 0.5, drag: 3, w: rnd(0.4, 0.7), shape: 1, color: 0x3a3028, alpha: 0.2 });
