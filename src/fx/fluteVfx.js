@@ -181,10 +181,14 @@ export function createFluteVfx(kit) {
       for (let j = 0; j < steps; j++) {
         const t = (j + Math.random() * 0.5) / steps;
         const p = { x: o.x + dir.x * range * t, y: 0.72, z: o.z + dir.z * range * t };
-        shard(WHITE, p, { x: dir.x * 4, y: 0, z: dir.z * 4 }, // shard() lays its ink twin under it: dark rim vs a pale target
-          { life: rnd(0.24, 0.32), drag: 8, w: 0.14 + 0.04 * k, len: (range / steps) * 1.3, stretch: 0.02, delay: t * 0.08 });
-        glow.emit({ p, v: { x: dir.x * 4, y: 0, z: dir.z * 4 }, life: 0.26, drag: 8, w: 0.3, len: (range / steps) * 1.3, stretch: 0.02,
-          color: BLUE, alpha: 0.6, delay: t * 0.08 }); // blue body round the white core
+        const v = { x: dir.x * 4, y: 0, z: dir.z * 4 };
+        const fade = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3 * 0.7; // the far tail thins out
+        const len = (range / steps) * 1.3;
+        const delay = t * 0.08;
+        // thin ink rim only, then a wide blue body, then the white-hot core: blue must own the fill
+        ink.emit({ p, v, life: 0.3, drag: 8, w: 0.36 * fade, len, stretch: 0.02, color: INK, alpha: 0.4, delay: delay + 0.01 });
+        glow.emit({ p, v, life: 0.28, drag: 8, w: 0.3 * fade, len, stretch: 0.02, color: BLUE, alpha: 0.95, delay });
+        glow.emit({ p, v, life: 0.24, drag: 8, w: (0.09 + 0.03 * k) * fade, len, stretch: 0.02, color: WHITE, alpha: 1, delay });
       }
       soundWaves(o, BLUE, 1.4, 2, { gap: 0.06, opacity: 0.95 }); // the note leaves the kid
       const end = { x: o.x + dir.x * range, z: o.z + dir.z * range };
@@ -220,7 +224,7 @@ export function createFluteVfx(kit) {
             const v = { x: -Math.sin(a) * 1.2, y: rnd(0, 0.2), z: Math.cos(a) * 1.2 };
             ink.emit({ p: { x: p.x, y: p.y - 0.05, z: p.z }, v, life: 1, drag: 1, w: rnd(2, 2.6), shape: DOT, color: 0x16242e, alpha: 0.22 });
             glow.emit({ p, v, life: 1, drag: 1, w: rnd(1.7, 2.3), shape: DOT, color: BLUE, alpha: 0.28 + 0.08 * k });
-            glow.emit({ p, v, life: 0.8, drag: 1, w: rnd(0.9, 1.2), shape: DOT, color: PALE, alpha: 0.3 });
+            glow.emit({ p, v, life: 0.8, drag: 1, w: rnd(0.9, 1.2), shape: DOT, color: PALE, alpha: 0.15 }); // dim: never bury the kid
           }
         },
       };
