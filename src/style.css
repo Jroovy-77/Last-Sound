@@ -1147,32 +1147,19 @@ body {
 .combo.cooling .skill-icon { opacity: 0.5; }
 
 /* ---- stage exit iris (main.js leaveZone): dark closes in on a warm light, then opens ---- */
-#zone-iris {
+#zone-veil {
   position: fixed;
   inset: 0;
   z-index: 60;
-  overflow: hidden;
   pointer-events: none;
   visibility: hidden;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #4a3220, #07060a 70%);
+  transition: opacity 0.7s ease-in-out;
 }
-#zone-iris.on { visibility: visible; }
-#zone-iris i {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 170vmax;
-  height: 170vmax;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  box-shadow: 0 0 0 150vmax #07060a;
-  background: radial-gradient(circle, rgba(255, 226, 170, 0.9) 0%, rgba(255, 214, 150, 0.55) 45%, rgba(255, 214, 150, 0) 100%);
-  transition: width 0.4s ease-out, height 0.4s ease-out;
-}
-#zone-iris.shut i { width: 14vmin; height: 14vmin; transition: width 0.45s ease-in, height 0.45s ease-in; }
-/* reduced motion / calm setting: no closing circle, only a fade to dark and back */
-#zone-iris.fade i { display: none; }
-#zone-iris.fade { background: #07060a; opacity: 0; transition: opacity 0.4s linear; }
-#zone-iris.fade.shut { opacity: 1; transition-duration: 0.45s; }
+#zone-veil.on { visibility: visible; }
+#zone-veil.shut { opacity: 1; transition-duration: 0.6s; }
+#zone-veil.calm { transition-timing-function: linear; }
 
 /* Out of hearts: gray fog floods in from the edges over the frozen game (main.js die()) */
 #lose-fog {

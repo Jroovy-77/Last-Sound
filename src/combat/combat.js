@@ -515,6 +515,13 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
     now: () => time,
     update,
     switchInstrument,
+    /** Checkpoint (core/save.js): skill levels + instruments. */
+    snapshot: () => ({ skills: skills.snapshot(), owned: [...instruments.owned], current: instruments.current }),
+    restore(snap) {
+      skills.restore(snap.skills);
+      instruments.owned.splice(0, instruments.owned.length, ...snap.owned);
+      instruments.current = snap.current;
+    },
     /** Dev / tests: fire a skill without the beats or cooldown. */
     debugCast(id, level = 1) {
       const instrument = SPECIALS[id]?.instrument ?? instruments.current;

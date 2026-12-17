@@ -20,6 +20,8 @@ import { createOutline } from './fx/outline.js';
 import { createSwirl } from './fx/swirl.js';
 import { createHud } from './ui/hud.js';
 import { createHeartGain } from './ui/heartGain.js';
+import { createPortal } from './fx/portal.js';
+import { readSave, writeSave, clearSave } from './core/save.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
 import { createScreens } from './ui/screens.js';
@@ -145,7 +147,20 @@ function loadZone(id) {
   dying = false;
   player.state.calm = !ZONES[id].timed && !level.boss; // practice room: timid walk; boss room: normal walk
   iso.snapTo(cameraTarget(), level.boss ? BOSS_ZOOM : 1);
-  if (!level.boss) hud.showBanner(ZONES[id].name, zoneSubtitle(id)); // boss room: the intro names the boss
+  if (!level.boss && !leaving) hud.showBanner(ZONES[id].name, zoneSubtitle(id)); // boss room: the intro names the boss
+}
+
+// Checkpoint = what the kid carried into this stage. "Try again" goes back to it, "Continue" too.
+let checkpoint = null;
+let freshStart = null; // state at boot, for New game
+const snapshot = () => ({ combat: combat.snapshot(), cards: levelUp.snapshot() });
+function restore(snap) {
+  combat.restore(snap.combat);
+  levelUp.restore(snap.cards);
+}
+function restartStage() {
+  restore(checkpoint);
+  loadZone(zoneId);
 }
 
 // Screen-edge darkening (CSS, no GPU cost). Under the HUD: #ui children added later sit on top.
@@ -166,6 +181,10 @@ function setExitOpen(open) {
   exitOpen = open;
   level.setActiveExit?.(open ? activeExit : -1);
   level.exitMarkers?.forEach((m, i) => m.material.color.set(open && i === activeExit ? 0xfff1c8 : 0x6a6a6a));
+  if (portal.set(level.exits[activeExit] ?? null, open) && minibosses.length) {
+    portal.ignite();
+    events.emit('portalOpen', {});
+  }
 }
 const openExit = () => (exitOpen && activeExit >= 0 ? level.exits[activeExit] : null);
 
@@ -177,14 +196,14 @@ function checkExit() {
   if (next) leaveZone(next);
 }
 
-// Stage exit: a dark iris closes on the warm light in the middle of the screen (reduced motion:
-// a plain fade), the next stage loads while it is shut, then it opens again. loadZone is synchronous.
-const IRIS_CLOSE_MS = 450;
-const IRIS_OPEN_MS = 400;
-const irisEl = document.createElement('div');
-irisEl.id = 'zone-iris';
-irisEl.innerHTML = '<i></i>';
-document.body.appendChild(irisEl);
+// Stage exit: the arch flares, the screen washes warm then dark, the next stage loads behind it,
+// and the dark lifts once that stage has drawn a frame; then the usual stage title comes up.
+const COVER_MS = 600;
+const HOLD_MS = 250;
+const REVEAL_MS = 700;
+const veilEl = document.createElement('div');
+veilEl.id = 'zone-veil';
+document.body.appendChild(veilEl);
 
 // Out of hearts (design ui-design.md 7): the kid falls, gray fog floods the screen, then the lose
 // screen (Try again / Quit to title). Boss room: Try again restarts the whole fight.
@@ -250,23 +269,41 @@ function runCheat(code) {
   return true;
 }
 
-let leaving = false; // blocks checkExit while the iris is running
-function leaveZone(next) {
+let leaving = false; // freezes the sim and blocks menus while the exit transition runs
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+
+async function leaveZone(next) {
   if (leaving) return;
   leaving = true;
   const from = zoneId;
-  irisEl.className = 'on' + (calmMotion || !settings.motion ? ' fade' : '');
-  void irisEl.offsetWidth; // apply the open state before the transition starts
-  irisEl.classList.add('shut');
-  setTimeout(() => {
-    if (zoneId === from) loadZone(next); // a restart or quit in the meantime wins
-    irisEl.classList.remove('shut');
-    setTimeout(() => { irisEl.className = ''; leaving = false; }, IRIS_OPEN_MS);
-  }, IRIS_CLOSE_MS);
+  const calm = calmMotion || !settings.motion;
+  events.emit('portalEnter', {});
+  portal.ignite();
+  veilEl.className = 'on' + (calm ? ' calm' : '');
+  void veilEl.offsetWidth; // apply the clear state before the transition starts
+  veilEl.classList.add('shut');
+  await wait(COVER_MS);
+  if (zoneId === from) { // a restart or quit in the meantime wins
+    loadZone(next);
+    checkpoint = snapshot();
+    writeSave({ zone: next, ...checkpoint });
+    await nextFrame();
+    await nextFrame(); // shaders and textures of the new stage are warm
+    await wait(HOLD_MS);
+  }
+  veilEl.classList.remove('shut');
+  leaving = false;
+  last = performance.now();
+  acc = 0;
+  if (zoneId !== from && !level.boss) hud.showBanner(ZONES[zoneId].name, zoneSubtitle(zoneId)); // the usual stage title
+  await wait(REVEAL_MS);
+  if (!leaving) veilEl.className = '';
 }
 
 const input = createInput();
 const vfx = createVfx(scene);
+const portal = createPortal(scene);
 const scars = vfx.kit.scars; // burns left on the floor by hits
 vfx.warmup(); // pre-compile mark / orb shaders so the first big fight does not hitch
 vfx.setFocus(player.position); // effects far from the kid keep only their main layer
@@ -406,10 +443,26 @@ const cutscene = createCutscene(document.getElementById('ui'), { audio: () => au
 const screens = createScreens(
   document.getElementById('ui'),
   {
-    start: () => cutscene.play('intro').then(() => { setPaused(false); tutorial.begin(); }),
+    hasSave: () => !!readSave(),
+    continue: () => {
+      const saved = readSave();
+      if (!saved || !ZONES[saved.zone]) return;
+      restore(saved);
+      loadZone(saved.zone);
+      checkpoint = snapshot();
+      setPaused(false);
+      tutorial.begin();
+    },
+    start: () => {
+      clearSave();
+      restore(freshStart);
+      checkpoint = freshStart;
+      if (zoneId !== firstZone) loadZone(firstZone);
+      cutscene.play('intro').then(() => { setPaused(false); tutorial.begin(); });
+    },
     resume: () => setPaused(false),
-    restart: () => { loadZone(zoneId); setPaused(false); },
-    quit: () => loadZone(firstZone),
+    restart: () => { restartStage(); setPaused(false); },
+    quit: () => { restore(freshStart); checkpoint = freshStart; loadZone(firstZone); },
     sound: (k) => audio.play(...MENU_SOUND[k]),
     changed: () => { applySettings(); saveSettings(settings); },
   },
@@ -442,7 +495,7 @@ window.addEventListener('keydown', (e) => {
     screens.handleKey(e);
     return;
   }
-  if (e.code === 'Escape' && !dying) { setPaused(true); screens.open('pause'); }
+  if (e.code === 'Escape' && !dying && !leaving) { setPaused(true); screens.open('pause'); }
   if (/^Key[UIOP]$/.test(e.code) && runCheat(e.code)) { e.preventDefault(); return; }
   if (e.code === 'F3') {
     e.preventDefault();
@@ -450,7 +503,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 // Auto-pause when the tab loses focus.
-window.addEventListener('blur', () => { if (!screens.isOpen && !cutscene.active) { setPaused(true); screens.open('pause'); } });
+window.addEventListener('blur', () => { if (!screens.isOpen && !cutscene.active && !leaving) { setPaused(true); screens.open('pause'); } });
 
 // Dev readout: hidden by default so it does not cover the HUD; F3 or ?debug shows it.
 const debugEl = document.getElementById('debug');
@@ -458,8 +511,11 @@ debugEl.hidden = !params.has('debug');
 // Boss beaten from inside the belly: a beat of quiet, then the ending, then back to the title.
 events.on('bossDefeated', () => { // boss.js already played the burst-to-dark transition
   setPaused(true);
-  cutscene.play('outro').then(() => { loadZone(firstZone); screens.open('title'); });
+  clearSave(); // the story is over
+  cutscene.play('outro').then(() => { restore(freshStart); checkpoint = freshStart; loadZone(firstZone); screens.open('title'); });
 });
+freshStart = snapshot();
+checkpoint = freshStart;
 loadZone(zoneId);
 if (!params.has('zone')) { setPaused(true); screens.open('title'); } else tutorial.begin();
 
@@ -510,7 +566,10 @@ function frame(now) {
   const frameDt = Math.min((now - last) / 1000, SIM.maxFrameDt);
   last = now;
   fps += (1 / Math.max(frameDt, 1e-3) - fps) * 0.05;
-  if (!paused && hitStop > 0) {
+  portal.update(frameDt, iso.camera);
+  if (leaving) {
+    // the sim holds still while the exit transition runs
+  } else if (!paused && hitStop > 0) {
     hitStop -= frameDt; // freeze sim and VFX on the cast flash frame
   } else if (!paused) {
     tutorial.update(frameDt); // real time: hints time out even while the world is slowed

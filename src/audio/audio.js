@@ -669,6 +669,29 @@ export function createAudio(events) {
       }
     });
   });
+  // exit arch: a soft rising chord when it lights, a long upward sweep when the kid goes in
+  const swell = (freqs, gap, len, glide = 1) => {
+    if (!live()) return;
+    const t = ctx.currentTime;
+    freqs.forEach((f, k) => {
+      const at = t + k * gap;
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, at);
+      o.frequency.exponentialRampToValueAtTime(f * glide, at + len);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(0.14, at + len * 0.3);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      o.connect(g);
+      g.connect(sfxBus);
+      g.connect(reverbSend);
+      o.start(at);
+      o.stop(at + len + 0.05);
+    });
+  };
+  events.on('portalOpen', () => swell([261.63, 392, 523.25, 659.25], 0.12, 1.6));
+  events.on('portalEnter', () => swell([196, 293.66, 392, 587.33], 0.05, 1.2, 2));
   events.on('levelUp', () => play('levelup'));
   events.on('cardHover', () => play('card_hover'));
   events.on('cardPick', () => play('card_pick'));

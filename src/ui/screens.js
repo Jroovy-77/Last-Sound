@@ -62,11 +62,15 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
       cls: 'title',
       body: () =>
         '<h1 class="scr-logo">Last Sound</h1><p class="scr-tag">The city went silent. Play it back.</p>',
-      items: [
-        btn('Start', () => { closeAll(); actions.start(); }),
-        btn('How to play', () => open('howto')),
-        ...(settings ? [btn('Settings', () => open('settings'))] : []),
-      ],
+      get items() {
+        const saved = actions.hasSave?.();
+        return [
+          ...(saved ? [btn('Continue', () => { closeAll(); actions.continue(); })] : []),
+          btn(saved ? 'New game' : 'Start', () => { closeAll(); actions.start(); }),
+          btn('How to play', () => open('howto')),
+          ...(settings ? [btn('Settings', () => open('settings'))] : []),
+        ];
+      },
       foot: () => NAV,
       onEsc: null,
     },

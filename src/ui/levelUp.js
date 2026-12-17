@@ -155,5 +155,15 @@ export function createLevelUp(root, events, combat) {
     get level() { return state.level; },
     pick,
     offer,
+    snapshot: () => ({ ...state }),
+    /** Back to a checkpoint: Sound bar, level, damage; open or waiting cards are dropped. */
+    restore(snap) {
+      Object.assign(state, snap);
+      cards = null;
+      queued = 0;
+      offers.length = 0;
+      panel.hidden = true;
+      renderBar();
+    },
   };
 }
