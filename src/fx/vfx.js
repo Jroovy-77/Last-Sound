@@ -8,6 +8,7 @@ import { worldUniforms } from '../world/worldMaterial.js';
 import { createScars } from './scars.js';
 import { createGuitarVfx } from './guitarVfx.js';
 import { createDrumVfx } from './drumVfx.js';
+import { createFluteVfx } from './fluteVfx.js';
 
 // Combat VFX. Each attack is built from layers (docs/vfx-plan.md §2):
 //   1. ground mark  - flat tapered stroke / crescent / thin rim (pooled shader meshes)
@@ -1092,6 +1093,7 @@ export function createVfx(scene) {
     calm: () => calm,
   };
   api.guitar = createGuitarVfx(api.kit, scene); // guitar specials in the prototype style
+  api.flute = createFluteVfx(api.kit); // flute specials: wind, ice shatter on hit
   api.drum = createDrumVfx(api.kit, scene); // drum specials, moved over one at a time
   return api;
 }

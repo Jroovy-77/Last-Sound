@@ -19,6 +19,7 @@ function fakeContext() {
   const fxCalls = [];
   const gfxCalls = [];
   const dfxCalls = [];
+  const ffxCalls = [];
   const pos = (x, z) => new THREE.Vector3(x, 0, z);
   const enemies = {
     list: [
@@ -26,11 +27,11 @@ function fakeContext() {
       { alive: true, radius: 0.4, hp: 99, position: pos(2.5, 0.5) },
     ],
   };
-  const player = { position: pos(0, 0), state: { moving: false, facing: 0 }, boost() {}, addShield() {} };
+  const player = { position: pos(0, 0), state: { moving: false, facing: 0 }, boost() {}, addShield() {}, gale() {}, setGhost() {} };
   const effects = [];
   const c = {
     player, enemies, scene: new THREE.Scene(), events: { emit() {} },
-    fx: recorder(fxCalls), gfx: recorder(gfxCalls), dfx: recorder(dfxCalls), tint: 0xd9a35b, k: 1,
+    fx: recorder(fxCalls), gfx: recorder(gfxCalls), dfx: recorder(dfxCalls), ffx: recorder(ffxCalls), tint: 0xd9a35b, k: 1,
     after: (_t, fn) => fn(),
     pick: () => enemies.list[0],
     dirTo: () => ({ x: 1, z: 0 }),
@@ -44,7 +45,7 @@ function fakeContext() {
   const run = () => {
     for (const e of effects) for (let i = 0; i < 2000 && e.update(0.016); i++);
   };
-  return { c, run, fxCalls, gfxCalls, dfxCalls };
+  return { c, run, fxCalls, gfxCalls, dfxCalls, ffxCalls };
 }
 
 const GUITAR = Object.keys(SPECIALS).filter((id) => SPECIALS[id].instrument === 'guitar');
@@ -90,4 +91,17 @@ describe('guitar specials VFX', () => {
     expect(dfxCalls).toContain('marchBeat');
   });
 
+  const FLUTE = Object.keys(SPECIALS).filter((id) => SPECIALS[id].instrument === 'flute');
+  it('covers the 7 flute specials', () => {
+    expect(FLUTE.sort()).toEqual(['clear', 'fog', 'frost', 'gale', 'pied', 'trill', 'whirl']);
+  });
+  for (const id of FLUTE) {
+    it(`${id} draws only through ffx`, () => {
+      const { c, run, fxCalls, ffxCalls } = fakeContext();
+      SPECIAL_CASTS[id]({ ...SPECIALS[id].flute, level: 1 }, c);
+      run();
+      expect(fxCalls.filter((f) => f !== 'clearAir')).toEqual([]); // world fog stays on fx
+      expect(ffxCalls.length).toBeGreaterThan(0);
+    });
+  }
 });

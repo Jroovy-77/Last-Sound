@@ -1,6 +1,6 @@
 import { TINT } from '../config.js';
 import { hitsLine, hitsRing } from './attacks.js';
-import { levelK, DUST, RUST } from '../fx/specialVfx.js';
+import { levelK, RUST } from '../fx/specialVfx.js';
 
 // Behaviour of the 21 instrument specials (config.SPECIALS). Each one is (spec, ctx) -> dir the
 // kid points, or null. spec is already level-scaled. Delayed and lasting parts run on combat's
@@ -354,37 +354,31 @@ export const SPECIAL_CASTS = {
     const done = new Set();
     let last = o;
     c.player.gale(dir, spec.range, 0.24);
-    c.fx.puff(o, { n: 10, k: c.k, radius: 1 });
+    c.ffx.galeStart(o, dir, c.k);
     c.addEffect(lasting(0.3, () => {
       const at = xz(c.player.position);
-      const side = { x: dir.z, z: -dir.x };
-      for (const s of [-0.3, 0, 0.3]) { // ribbon trail
-        c.fx.seg(
-          { x: last.x + side.x * s, z: last.z + side.z * s }, { x: at.x + side.x * s, z: at.z + side.z * s },
-          { color: s ? c.tint : 0xe6eef0, width: s ? 0.09 : 0.05, life: 0.35, opacity: 0.25 + 0.3 * c.k, y: 0.6 + s * 0.6 },
-        );
-      }
+      c.ffx.galeTrail(last, at, dir, c.k);
       for (const e of c.enemies.list) {
         if (!e.alive || done.has(e) || segDist(e.position, last, at) > spec.width / 2 + e.radius) continue;
         done.add(e);
         c.hit(e, spec, last);
+        c.ffx.galeHit(e.position, dir, c.k);
       }
       last = at;
-    }));
+    }, () => c.ffx.galeEnd(xz(c.player.position), dir, c.k)));
     return dir;
   },
 
   frost(spec, c) {
     const at = xz(c.player.position);
-    c.fx.ring(at, spec.radius, { color: 0xdcebf2, life: 0.55, opacity: 0.3 + 0.35 * c.k });
-    c.fx.disc(at, spec.radius, { color: c.tint, life: 0.9, opacity: 0.14 + 0.14 * c.k });
-    c.fx.puff(at, { n: 24, k: c.k, color: c.tint, radius: spec.radius * 0.6, alpha: 0.2 });
+    c.ffx.frost(at, spec.radius, c.k);
     for (const e of hitsRing(c.enemies.list, at, spec.radius)) {
       c.hit(e, spec, at);
-      const flecks = c.fx.orbit(0xdcebf2, { n: 3, radius: e.radius + 0.1, y: e.radius + 0.3, size: 0.07 });
+      c.ffx.frostHit(e.position, c.k);
+      const flecks = c.ffx.frostMark(e, c.k); // shows for as long as the slow lasts
       c.addEffect(lasting(spec.slowTime, (dt) => {
         if (!e.alive) return false;
-        flecks.update(dt, e.position, 0.7 * c.k);
+        flecks.update(dt, e.position);
       }));
     }
     return null;
@@ -393,17 +387,17 @@ export const SPECIAL_CASTS = {
   whirl(spec, c) {
     const { at, dir } = c.spot(spec.range, 'densest');
     const tick = ticker(spec.tick);
-    const spin = [c.fx.orbit(c.tint, { n: 4, radius: spec.radius * 0.3, y: 0.3 }),
-      c.fx.orbit(DUST, { n: 5, radius: spec.radius * 0.5, y: 0.9, size: 0.16 }),
-      c.fx.orbit(c.tint, { n: 5, radius: spec.radius * 0.7, y: 1.5 })];
+    const vortex = c.ffx.whirl(at, spec.radius, c.k);
     c.addEffect(lasting(spec.duration, (dt) => {
-      for (const s of spin) s.update(dt, at, c.k);
+      vortex.update(dt);
       tick(dt, () => {
-        c.fx.puff(at, { n: 10, k: c.k, radius: spec.radius * 0.8, inward: true });
-        c.fx.ring(at, 0.4, { color: c.tint, r0: spec.radius, life: spec.tick, opacity: 0.15 + 0.2 * c.k });
-        for (const e of hitsRing(c.enemies.list, at, spec.radius)) c.hit(e, spec, at);
+        c.ffx.whirlPulse(at, spec.radius, c.k);
+        for (const e of hitsRing(c.enemies.list, at, spec.radius)) {
+          c.hit(e, spec, at);
+          if (e.alive) c.ffx.whirlHit(e.position, c.k);
+        }
       });
-    }));
+    }, () => c.ffx.whirlEnd(at, spec.radius, c.k)));
     return dir;
   },
 
@@ -412,15 +406,9 @@ export const SPECIAL_CASTS = {
     const t = c.pick('farthest', spec.range);
     const dir = t ? c.dirTo(t) : c.facing();
     const end = { x: o.x + dir.x * spec.range, z: o.z + dir.z * spec.range };
-    c.fx.seg(o, end, { color: c.tint, width: spec.width * 0.6, life: 0.3, opacity: 0.25 + 0.3 * c.k });
-    c.fx.seg(o, end, { color: 0xeef4f5, width: 0.05, life: 0.25, opacity: 0.45 + 0.4 * c.k, y: 0.72 });
-    for (let d = 1.5; d < spec.range; d += 2.5) {
-      const p = { x: o.x + dir.x * d, z: o.z + dir.z * d };
-      c.after(d * 0.008, () => c.fx.ring(p, 0.45, { color: c.tint, r0: 0.05, life: 0.2, opacity: 0.2 + 0.3 * c.k, y: 0.7 }));
-    }
+    c.ffx.trill(o, dir, spec.range, spec.width, c.k);
     for (const e of hitsLine(c.enemies.list, o, dir, spec.range, spec.width)) {
-      if (e.dome) c.fx.ring(e.position, e.dome, { color: c.tint, r0: e.dome * 0.6, life: 0.5, opacity: 0.4, y: 0.4 });
-      c.fx.spark(e.position, c.tint, c.k);
+      c.ffx.trillHit(e.position, dir, e.dome, c.k);
       c.hit(e, spec, o);
     }
     return dir;
@@ -428,25 +416,23 @@ export const SPECIAL_CASTS = {
 
   fog(spec, c) {
     const follow = () => xz(c.player.position);
-    const patches = [1, 0.7].map((s, i) => c.fx.disc(follow(), spec.radius * s, {
-      color: c.tint, life: spec.duration, opacity: 0.2 + 0.1 * c.k, y: 0.5 + i * 0.6, follow,
-    }));
+    const mist = c.ffx.fog(spec.radius, c.k);
     c.player.setGhost(true);
     const wander = ticker(0.9);
     const lost = new Map();
     c.addEffect(lasting(spec.duration, (dt) => {
       const o = follow();
+      mist.update(dt, o);
       wander(dt, () => {
-        c.fx.puff(o, { n: 8, k: c.k, color: c.tint, radius: spec.radius * 0.7, alpha: 0.18, y: 0.6 });
         for (const e of c.enemies.list) {
           if (!controllable(e) || dist(e.position, o) > spec.radius * 2.2) continue;
           lost.set(e, { x: e.position.x + rnd(-3, 3), z: e.position.z + rnd(-3, 3) });
-          c.fx.motes(e.position, { n: 2, k: c.k, color: DUST, y: e.radius * 2 + 0.6, radius: 0.15 });
+          c.ffx.fogLost(e.position, e.radius * 2 + 0.6, c.k);
         }
       });
       for (const [e, to] of lost) if (e.alive) e.lure = { x: to.x, z: to.z, t: 0.2 };
     }, () => {
-      patches.forEach((p) => p.remove());
+      c.ffx.fogEnd(follow(), spec.radius, c.k);
       c.player.setGhost(false);
     }));
     return null;
@@ -456,19 +442,17 @@ export const SPECIAL_CASTS = {
     const { at, dir } = c.spot(spec.range, 'densest');
     const o = xz(c.player.position);
     const side = { x: dir.z, z: -dir.x };
-    let prev = o;
+    const pts = [o];
     for (let i = 1; i <= 10; i++) { // curved note line from the kid to the spot
       const t = i / 10;
       const bend = Math.sin(t * Math.PI) * 1.4;
-      const p = { x: o.x + (at.x - o.x) * t + side.x * bend, z: o.z + (at.z - o.z) * t + side.z * bend };
-      c.fx.seg(prev, p, { color: c.tint, width: 0.04, life: 0.9, opacity: 0.2 + 0.3 * c.k });
-      c.fx.motes(p, { n: 2, k: c.k, color: c.tint, radius: 0.1, y: 0.8, rise: 0.4 });
-      prev = p;
+      pts.push({ x: o.x + (at.x - o.x) * t + side.x * bend, z: o.z + (at.z - o.z) * t + side.z * bend });
     }
+    c.ffx.piedLine(pts, c.k);
     const led = c.enemies.list.filter((e) => controllable(e) && dist(e.position, at) <= spec.radius);
-    const notes = c.fx.orbit(c.tint, { n: 4, radius: 0.8 });
+    const notes = c.ffx.piedNotes(at, c.k);
     c.addEffect(lasting(spec.duration, (dt) => {
-      notes.update(dt, at, c.k);
+      notes.update(dt, led);
       for (const e of led) if (e.alive) e.lure = { x: at.x, z: at.z, t: 0.2 };
     }));
     return dir;
@@ -477,10 +461,10 @@ export const SPECIAL_CASTS = {
   clear(spec, c) {
     const at = xz(c.player.position);
     // the veil is blown away with the rest of the fog
-    c.fx.ring(at, spec.radius * 1.6, { color: 0xe6eef0, life: 0.7, opacity: 0.25 + 0.3 * c.k });
-    c.fx.ring(at, spec.radius, { color: c.tint, life: 0.5, opacity: 0.2 + 0.3 * c.k });
-    c.fx.puff(at, { n: 24, k: c.k, radius: spec.radius });
-    c.fx.clearAir(spec.duration);
+    c.ffx.clear(at, spec.radius, c.k);
+    c.fx.clearAir(spec.duration); // world fog, not a VFX piece
+    const aura = c.ffx.clearAura(c.k); // shows for as long as the range buff lasts
+    c.addEffect(lasting(spec.duration, (dt) => { aura.update(dt, xz(c.player.position)); }));
     c.setRangeBuff(spec.rangeBuff, spec.duration);
     c.events.emit('clearAir', { at, radius: spec.radius * 5 });
     return null;

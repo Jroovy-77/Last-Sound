@@ -276,6 +276,7 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
       fx: vfx.special,
       gfx: vfx.guitar, // guitar specials draw here (fx/guitarVfx.js)
       dfx: vfx.drum, // drum specials draw here (fx/drumVfx.js)
+      ffx: vfx.flute, // flute specials draw here (fx/fluteVfx.js)
       tint: specialTint(instrument),
       k: levelK(spec.level),
       pick,
@@ -373,6 +374,7 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
     if (SPECIALS[id]) {
       if (instrument === 'guitar') vfx.guitar.castIn(player.position, levelK(level));
       else if (instrument === 'drum') vfx.drum.castIn(player.position, levelK(level));
+      else if (instrument === 'flute') vfx.flute.castIn(player.position, levelK(level));
       else vfx.special.castIn(player.position, specialTint(instrument), levelK(level));
     }
     return fire(reached(spec), c.target, instrument, { big: band });
