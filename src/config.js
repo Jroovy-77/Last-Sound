@@ -282,6 +282,11 @@ export const MINIBOSS = {
   charge: { trigger: 14, length: 14, width: 2.6, cooldown: 2.5 },
   // The Hush: wide front sweep (wipes toward dir rotated +90deg)
   sweep: { range: 5.5, angle: 160, tell: 0.9, flash: 0.25, recover: 0.6, cooldown: 4, trigger: 1.2, push: 1.5 },
+  // Iron Bellow: rolls a storm ring round the kid (trail forms behind it), then dashes
+  storm: {
+    radius: 6, minRadius: 3.5, shrink: 0.5, samples: 24, tellMin: 1.0, tellSpeedMult: 3, laps: 1.5,
+    rollTime: 3.5, trailThick: 0.8, pushBack: 1.2, dashTell: 0.6, dashOver: 3, daze: 1.5, cooldown: 9, trigger: 10,
+  },
   name: 'ผู้คุมเงียบ',
   hp: 40, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
   ccResist: 0.35, // stun / knockback that gets through
