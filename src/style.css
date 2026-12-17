@@ -693,26 +693,34 @@ body {
   gap: 0.15em;
   will-change: transform;
 }
-.ebar-track {
+.ebar-track { /* ink capsule with a thin warm rim; slanted ends like a cut brush stroke */
   position: relative;
-  width: 3em;
-  height: 0.32em;
-  border-radius: 1px;
-  background: rgba(var(--shade), 0.8);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.6);
+  width: 3.2em;
+  height: 0.38em;
+  background: linear-gradient(to bottom, rgba(8, 7, 5, 0.92), rgba(30, 24, 18, 0.88));
+  clip-path: polygon(0.22em 0, 100% 0, calc(100% - 0.22em) 100%, 0 100%);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.8));
   overflow: hidden;
 }
-.ebar-track i { position: absolute; inset: 0; transform-origin: left; }
-.ebar .chip { background: #f3e6cf; }
-.ebar .fill { background: linear-gradient(to bottom, #f06a55, #b8261c 60%, #8e1a13); }
-.ebar.low .fill { background: linear-gradient(to bottom, #ff8a5c, #d63a1f); }
-.ebar.in { animation: ebar-in 0.18s ease-out; }
-.ebar.hit .ebar-track { animation: ebar-hit 0.18s ease-out; }
+.ebar-track::before { /* rim: a hairline of lamp light along the top edge */
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(240, 214, 170, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+.ebar-track i { position: absolute; inset: 1px 1px 1px 1px; transform-origin: left; }
+.ebar .chip { background: linear-gradient(to bottom, #fff1d6, #e3c48c); } /* the hit just taken, draining */
+.ebar .fill {
+  background: linear-gradient(to bottom, #ff8f72 0%, #e0493a 35%, #a8241b 75%, #7c1610 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 200, 0.55); /* glossy top line */
+}
+.ebar.low .fill { background: linear-gradient(to bottom, #ffb37a, #f0622f 45%, #b8301a); animation: ebar-low 0.9s ease-in-out infinite; }
+@keyframes ebar-low { 50% { filter: brightness(1.35); } }
+.ebar.in { animation: ebar-in 0.2s ease-out; }
+.ebar.hit .ebar-track { animation: ebar-hit 0.2s ease-out; }
 .ebar.out { opacity: 0; transition: opacity 0.35s; }
-@keyframes ebar-in { from { opacity: 0; } }
-@keyframes ebar-hit { 0% { box-shadow: 0 0 0 1px #fff, 0 0 6px rgba(255, 255, 255, 0.7); } }
+@keyframes ebar-in { from { opacity: 0; transform: translateY(3px); } }
+@keyframes ebar-hit { 0% { filter: drop-shadow(0 0 3px #fff) brightness(1.6); } }
 /* big enemy: wider, name plate, one tick per hit point */
-.ebar.big .ebar-track { width: 7em; height: 0.48em; border: 1px solid rgba(236, 230, 214, 0.35); }
+.ebar.big .ebar-track { width: 7.5em; height: 0.55em; clip-path: polygon(0.32em 0, 100% 0, calc(100% - 0.32em) 100%, 0 100%); }
 .ebar.big .ebar-track::after {
   content: '';
   position: absolute;
@@ -726,11 +734,17 @@ body {
   color: var(--ink);
   text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
-/* quiet bar: an unhurt enemy close to the kid (HP_BARS) - a thin faint line, no frame, no chip */
-.ebar.quiet { opacity: 0.7; transition: opacity 0.25s; }
-.ebar.quiet .ebar-track { width: 1.6em; height: 0.2em; box-shadow: none; background: rgba(0, 0, 0, 0.35); }
+/* quiet bar: an unhurt enemy close to the kid (HP_BARS) - a slim ember line, just "this one is close" */
+.ebar.quiet { opacity: 0.8; transition: opacity 0.25s; }
+.ebar.quiet .ebar-track {
+  width: 1.8em; height: 0.2em; clip-path: none; border-radius: 1em;
+  background: rgba(8, 7, 5, 0.55);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+.ebar.quiet .ebar-track::before { display: none; }
+.ebar.quiet .ebar-track i { inset: 0; border-radius: 1em; }
 .ebar.quiet .chip { display: none; }
-.ebar.quiet .fill { background: #d4473a; }
+.ebar.quiet .fill { background: linear-gradient(90deg, #a8241b, #e0493a 70%, #ff9a7a); box-shadow: 0 0 4px rgba(224, 73, 58, 0.6); }
 .ebar.quiet.out { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .ebar.in, .ebar.hit .ebar-track { animation: none; } }
 
