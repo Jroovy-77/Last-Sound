@@ -158,14 +158,23 @@ const ORB_VERT = /* glsl */ `
     gl_Position = projectionMatrix * mv;
   }
 `;
+// Orb (user 2026-12-17: "make the ball prettier"): white-hot core, flowing hot bands of the
+// instrument color that swirl over the surface, a bright rim and a pulse. The ink shell is a mesh.
 const ORB_FRAG = /* glsl */ `
   uniform vec3 uColor;
+  uniform float uTime;
   varying vec3 vN;
   varying vec3 vV;
   void main() {
-    float facing = max(dot(normalize(vN), normalize(vV)), 0.0);
-    float rim = pow(1.0 - facing, 2.2);
-    vec3 col = uColor * 0.45 + uColor * rim * 1.4 + vec3(1.0) * pow(facing, 10.0) * 0.9;
+    vec3 n = normalize(vN);
+    float facing = max(dot(n, normalize(vV)), 0.0);
+    float rim = pow(1.0 - facing, 2.0);
+    float swirl = sin(atan(n.y, n.x) * 3.0 + facing * 9.0 - uTime * 14.0) * 0.5 + 0.5;
+    float bands = smoothstep(0.55, 0.95, swirl) * (1.0 - facing * 0.6);
+    float pulse = 0.85 + 0.15 * sin(uTime * 22.0);
+    vec3 hot = mix(uColor * 1.5, vec3(1.0), 0.35);
+    vec3 col = uColor * 0.6 + hot * bands * 0.9 + uColor * rim * 1.6 * pulse;
+    col = mix(col, vec3(1.0), smoothstep(0.55, 0.95, facing) * 0.95); // white-hot center
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -308,9 +317,11 @@ function tellMat(shape) {
   });
 }
 
+const orbTime = { value: 0 }; // shared by every orb material
 const orbMaterial = (color) => new THREE.ShaderMaterial({
-  vertexShader: ORB_VERT, fragmentShader: ORB_FRAG, uniforms: { uColor: { value: new THREE.Color(color) } },
+  vertexShader: ORB_VERT, fragmentShader: ORB_FRAG, uniforms: { uColor: { value: new THREE.Color(color) }, uTime: orbTime },
 });
+const orbShell = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide, transparent: true, opacity: 0.85, depthWrite: false });
 
 export function createVfx(scene) {
   const active = [];
@@ -983,15 +994,14 @@ export function createVfx(scene) {
 
     /** Persistent orb owned by a projectile; caller moves it and removes it via removeMesh. */
     projectileMesh(color, radius) {
-      if (!orbMats.has(color)) {
-        orbMats.set(color, new THREE.ShaderMaterial({
-          vertexShader: ORB_VERT, fragmentShader: ORB_FRAG, uniforms: { uColor: { value: new THREE.Color(color) } },
-        }));
-      }
-      const m = new THREE.Mesh(sphereGeo(radius), orbMats.get(color));
+      const m = new THREE.Mesh(sphereGeo(radius), orbMat(color));
       m.layers.set(FX_LAYER);
+      const shell = new THREE.Mesh(sphereGeo(radius), orbShell); // ink outline, like every bright piece
+      shell.scale.setScalar(1.28);
+      shell.layers.set(FX_LAYER);
+      if (color !== AIR) m.add(shell); // monster air orbs stay plain white (skill color table)
       scene.add(m);
-      orbs.set(m, { color, r: radius, f: flavorOf(color) });
+      orbs.set(m, { color, r: radius, f: flavorOf(color), px: NaN, pz: NaN });
       return m;
     },
 
@@ -1007,6 +1017,7 @@ export function createVfx(scene) {
 
     update(dt) {
       waveBudget = WAVE_BUDGET;
+      orbTime.value += dt;
       deathCount = 0;
       inkBudget = 6;
       ink.update(dt);
@@ -1026,6 +1037,18 @@ export function createVfx(scene) {
       for (const [m, o] of orbs) {
         const p = { x: m.position.x, y: m.position.y, z: m.position.z };
         glow.emit({ p, life: 0.05, w: o.r * 5, shape: SHAPE.DOT, color: o.color, alpha: 0.55 });
+        glow.emit({ p, life: 0.04, w: o.r * 2.4, shape: SHAPE.DOT, color: 0xffffff, alpha: 0.5 });
+        // comet tail: brush shards (with ink twins) flung backwards from the orb's motion
+        if (dt > 0 && o.color !== AIR && Number.isFinite(o.px)) {
+          const vx = (p.x - o.px) / dt;
+          const vz = (p.z - o.pz) / dt;
+          const a = rnd(-0.12, 0.12); // one tight streak per frame: reads as a comet, not confetti
+          shard(o.color, { x: p.x, y: p.y, z: p.z },
+            { x: -vx * 0.12 - vz * a, y: 0, z: -vz * 0.12 + vx * a },
+            { life: rnd(0.18, 0.24), drag: 4, w: o.r * 0.7, len: o.r * 3, stretch: 0.02 });
+        }
+        o.px = p.x;
+        o.pz = p.z;
         glow.emit({
           p: { x: p.x + rnd(-0.08, 0.08), y: p.y + rnd(-0.08, 0.08), z: p.z + rnd(-0.08, 0.08) },
           life: 0.28, w: o.r * 1.5, shape: SHAPE.DOT, color: o.color, alpha: 0.55,
