@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // Off-screen markers on the screen edge: a box for each unbroken cage (pages of music),
-// a red demon for each living mini-boss, the Theater (the boss's landmark, world/landmark.js) always.
+// a red demon for each living mini-boss, the Theater (the boss's landmark, world/landmark.js) once the exit is open (main.js).
 // Hidden while the target is on screen.
 // DOM overlay, one pooled element per target, placed every frame from the camera projection.
 

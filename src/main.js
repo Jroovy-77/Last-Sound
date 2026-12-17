@@ -797,7 +797,7 @@ function frame(now) {
   if (iso.camera.far !== wantFar) { iso.camera.far = wantFar; iso.camera.updateProjectionMatrix(); }
   outline.render(scene, iso.camera);
   swirl.render(boss?.swirl ?? 0);
-  enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt, cine.active ? null : player.position); // bars near the kid (not during shots)
+  enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
   dmgNums.update(iso.camera, paused ? 0 : frameDt);
   audio.setMusicHits(groove.hits); // music: faint beat from 1 Hit, a new layer every 3
   hitsUi.update(groove, combat.now());
@@ -811,7 +811,7 @@ function frame(now) {
   minimap.update({ player, enemies, iso, exit: openExit(), cages: cages?.list });
   chargeMeter.update({ camera: iso.camera, heavy: combat.heavy, at: player.position, instrument: combat.instruments.current, dt: paused ? 0 : frameDt, hidden: paused });
   const nextZone = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
-  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, landmark: landmark?.at, landmarkPull: landmark?.surge ?? 0, exit: openExit(), hidden: paused || dying || cine.active, player: player.position });
+  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, landmark: exitOpen ? landmark?.at : null, landmarkPull: landmark?.surge ?? 0, exit: openExit(), hidden: paused || dying || cine.active, player: player.position });
   exitSign.update({ camera: iso.camera, exit: openExit(), info: exitInfoFor(nextZone), dt: paused ? 0 : frameDt, hidden: paused || cine.active || leaving });
   // dash, shield, Muffler dome, exit hum, far-off city; camera pans enemy sounds by their place on screen
   audio.update({ player, exit: openExit(), paused, camera: iso.camera, enemies });

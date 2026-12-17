@@ -1,9 +1,8 @@
 import * as THREE from 'three';
-import { ENEMIES, MINIBOSS, HP_BARS } from '../config.js';
+import { ENEMIES, MINIBOSS } from '../config.js';
 
 // Enemy health bars: DOM overlay, one pooled bar per damaged enemy, pinned above its head.
-// Only close to the kid: shown within HP_BARS.near m, hidden past near + HP_BARS.keep (a far enemy just hit
-// keeps its bar HP_BARS.hitShow s so the hit reads, then it goes too: no clutter); fades out when it dies.
+// Hidden until the enemy takes damage (hp < maxHp); fades out when it dies.
 // Red fill drops at once, a pale "chip" trails behind it so the size of each hit reads.
 // Big enemies (Muffler) get a name plate and one tick per hit point.
 
@@ -24,7 +23,6 @@ export function createEnemyBars(root) {
   layer.id = 'hud-enemybars';
   root.prepend(layer); // under the rest of the HUD
   const bars = new Map(); // enemy -> bar
-  const lastHp = new WeakMap(); // hp when its bar last went away (a drop below it = a fresh hit)
   const free = [];
 
   function make(e) {
@@ -40,9 +38,8 @@ export function createEnemyBars(root) {
       el,
       fill: el.querySelector('.fill'),
       chip: el.querySelector('.chip'),
-      hp: lastHp.get(e) ?? e.maxHp,
-      chipHp: lastHp.get(e) ?? e.maxHp,
-      hitAt: performance.now(),
+      hp: e.maxHp,
+      chipHp: e.maxHp,
       chipDelay: 0,
       dead: 0,
       height: (ENEMIES[e.kind]?.modelHeight ?? 1) + HEAD,
@@ -59,21 +56,18 @@ export function createEnemyBars(root) {
   }
 
   /** Call once per rendered frame, after the camera moved. */
-  function update(enemies, camera, dt, kid = null) {
-    const near = (e, r) => kid && Math.hypot(e.position.x - kid.x, e.position.z - kid.z) <= r;
+  function update(enemies, camera, dt) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const now = performance.now();
     for (const e of enemies.list) {
       let bar = bars.get(e);
       if (!bar) {
-        if (e.noBar || !e.alive || e.spawning > 0) continue; // boss heart has its own HUD; a crawl-out waits
-        if (!near(e, HP_BARS.near) && !(e.hp < e.maxHp && e.hp < (lastHp.get(e) ?? e.maxHp))) { lastHp.set(e, e.hp); continue; } // far: only a fresh hit shows it
+        if (e.noBar || !(e.alive && e.hp < e.maxHp)) continue; // never hit: no bar (boss heart has its own HUD)
         bar = make(e);
       }
       // Pooled enemy respawned at full hp: drop the old bar.
-      // (or out of range and no fresh hit)
-      if (e.alive && !bar.dead && !near(e, HP_BARS.near + HP_BARS.keep) && now - bar.hitAt > HP_BARS.hitShow * 1000) { lastHp.set(e, e.hp); release(e, bar); continue; }
+      if (e.alive && e.hp >= e.maxHp && !bar.dead) { release(e, bar); continue; }
       if (!e.alive && !bar.dead) {
         bar.dead = now;
         bar.el.classList.add('out');
@@ -82,7 +76,6 @@ export function createEnemyBars(root) {
 
       const hp = e.alive ? Math.max(0, e.hp) : 0;
       if (hp < bar.hp) {
-        bar.hitAt = now;
         bar.chipDelay = 0.35; // chip waits, then drains
         replay(bar.el, 'hit');
       }
