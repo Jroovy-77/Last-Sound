@@ -927,7 +927,7 @@ body {
 #hud-hits {
   position: absolute;
   right: calc(var(--pad) + env(safe-area-inset-right, 0px));
-  top: 40%;
+  top: max(40%, calc(var(--qt-bottom, 0px) + 1em)); /* below the quest tracker when it grows */
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1159,17 +1159,59 @@ body {
 
 /* specials only show for the held instrument */
 #hud-combos .combo[hidden] { display: none; }
-/* stage quest under the zone name (same voice as the name) */
-.minimap-quest {
-  margin-top: 0.35em;
-  text-align: center;
+/* quest tracker under the minimap (ui/questTracker.js; look: Diablo 4's objective list): a fixed column,
+   right aligned, that wraps instead of running off the screen */
+.qt {
+  order: 3;
+  align-self: flex-end;
+  width: 15em;
+  margin-top: 0.5em;
+  text-align: right;
   font-family: var(--serif);
+  font-size: 0.86em;
+  line-height: 1.35;
   color: var(--smoke);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-  white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
-.minimap-quest[hidden] { display: none; }
-.minimap-quest.done { color: var(--lamp); text-shadow: 0 0 10px var(--lamp), 0 1px 4px rgba(0, 0, 0, 0.8); }
+.qt[hidden], .qt-event[hidden] { display: none; }
+.qt section { padding: 0.35em 0 0.45em; }
+.qt section + section { border-top: 1px solid rgba(240, 230, 210, 0.18); }
+.qt-title {
+  margin: 0 0 0.2em;
+  font-size: 1.08em;
+  font-weight: 600;
+  color: #f0e6d2;
+  letter-spacing: 0.02em;
+}
+.qt-rows { list-style: none; margin: 0; padding: 0; }
+.qt-rows li { position: relative; padding-right: 1em; overflow-wrap: anywhere; }
+.qt-rows li::after { /* the small diamond bullet on the right, as in the reference */
+  content: ''; position: absolute; right: 0.15em; top: 0.55em;
+  width: 0.36em; height: 0.36em; transform: rotate(45deg);
+  background: rgba(240, 230, 210, 0.55);
+}
+.qt-rows li b { color: #f0e6d2; font-weight: 600; }
+.qt-rows li.done { color: var(--lamp); }
+.qt-rows li.done b { color: var(--lamp); }
+.qt-rows li.done::after { background: var(--lamp); }
+.qt-main { transition: opacity 0.3s; }
+.qt-main.dim { opacity: 0.45; font-size: 0.92em; }
+/* the chest ring: countdown bar + monsters left */
+.qt-ico { display: inline-block; width: 0.55em; height: 0.55em; margin-left: 0.4em; transform: rotate(45deg); border: 2px solid var(--lamp); vertical-align: 0.1em; }
+.qt-timer { display: flex; align-items: center; gap: 0.4em; margin: 0.25em 0 0.3em; }
+.qt-glass { font-style: normal; color: var(--lamp); }
+.qt-bar { flex: 1; height: 0.55em; background: rgba(20, 16, 12, 0.7); border: 1px solid rgba(240, 230, 210, 0.35); }
+.qt-bar i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, #b5653a, #e0a464); transition: transform 0.25s linear; }
+.qt-clock { min-width: 2.6em; color: #f0e6d2; font-variant-numeric: tabular-nums; }
+.qt-event.warn .qt-bar i { background: linear-gradient(90deg, #8e2b25, #d0604f); }
+.qt-event.warn .qt-clock { color: #e5786a; animation: qt-blink 0.5s steps(2) infinite; }
+@keyframes qt-blink { 50% { opacity: 0.35; } }
+.qt-event.clear .qt-title, .qt-event.fail .qt-title { animation: qt-pop 0.35s ease-out; }
+.qt-event.clear .qt-title { color: var(--lamp); }
+.qt-event.fail .qt-title { color: #e5786a; }
+.qt-event.clear .qt-timer, .qt-event.fail .qt-timer, .qt-event.clear .qt-rows, .qt-event.fail .qt-rows { display: none; }
+@keyframes qt-pop { from { transform: scale(1.12); } }
+@media (max-width: 720px) { .qt { width: 12em; font-size: 0.78em; } }
 
 /* skill icons (ui/icons.js) */
 #levelup .lu-card .skill-icon { width: 7em; height: 7em; }

@@ -7,8 +7,9 @@ import { DUST } from '../fx/specialVfx.js';
 import { FX_LAYER } from '../fx/outline.js';
 
 // Three pages of music locked in treasure chests across the map. Coming close shuts a ring around the kid:
-// kill everyone inside -> the dust chains fall -> break the chest (the ring opens) -> the page floats
-// out -> pick one of the current instrument's specials.
+// kill everyone inside within CAGES.clearTime s -> the dust chains fall -> break the chest (the ring opens) ->
+// the page floats out -> pick one of the current instrument's specials. Out of time: the ring drops, the
+// guards vanish (no drops), and the chest waits for the kid to walk off and come back (fresh guards).
 
 const MAX_PICKS = 3; // specials a run can hold; later cages raise their level instead
 const LAMP = 0xd9a35b;
@@ -110,7 +111,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     return {
       x: spot.x, z: spot.z, root, chains, sheet, wall, inside: false, rising: 0, guards: null, target: null,
       state: 'locked', // locked -> open (chains gone, breakable) -> broken
-      reinforce: CAGES.reinforce.every, extra: 0, note: i, noteTime: i * 0.3, glow: 0,
+      reinforce: CAGES.reinforce.every, extra: 0, note: i, noteTime: i * 0.3, glow: 0, timer: 0, rearm: true,
     };
   });
 
@@ -138,6 +139,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
   }
 
   function open(c) {
+    if (c.inside) events.emit('cageClear', { at: c });
     c.state = 'open';
     c.root.remove(c.chains);
     fx.puff(c, { n: 28, radius: 1.4, y: 0.9 });
@@ -168,6 +170,24 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
         apply: () => (upgrade ? skills.upgrade(id) : skills.unlock(id)),
       };
     });
+  }
+
+  /** Out of time: drop the ring, the guards fade away (no drops), reset for a retry. */
+  function fail(c) {
+    c.inside = false;
+    c.wall.visible = false;
+    fx.ring(c, CAGES.arena, { color: 0x8a8070, r0: CAGES.arena, life: 0.6, opacity: 0.5 });
+    for (const g of c.guards ?? []) {
+      if (!g.e.alive || g.e.home !== g.home) continue;
+      g.e.alive = false;
+      g.e.dying = 0.4; // shrinks away (enemies.js), no kill event
+      fx.puff(g.e.position, { n: 8, radius: 0.5, y: 0.6 });
+    }
+    c.guards = null;
+    c.extra = 0;
+    c.reinforce = CAGES.reinforce.every;
+    c.rearm = false;
+    events.emit('cageFail', { at: c });
   }
 
   /** Pull a body back inside the ring. */
@@ -201,6 +221,14 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     list,
     /** True while a ring is shut: no stray spawns then. */
     get locked() { return list.some((c) => c.inside); },
+    /** The ring being fought (quest tracker): s left of CAGES.clearTime and monsters still in it; null when none. */
+    get active() {
+      const c = list.find((o) => o.inside && o.state === 'locked' && o.guards);
+      if (!c) return null;
+      const left = enemies.list.filter((e) => e.alive && !e.static
+        && Math.hypot(e.position.x - c.x, e.position.z - c.z) <= CAGES.arena).length;
+      return { time: Math.max(0, c.timer), total: CAGES.clearTime, left };
+    },
     update(dt) {
       for (const c of list) {
         if (c.rising > 0) { // the page floats out of the broken chest, then the cards open
@@ -216,10 +244,13 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
         }
         const d = Math.hypot(player.position.x - c.x, player.position.z - c.z);
         if (c.state !== 'broken') {
-          if (!c.guards && d < 30) post(c);
+          if (!c.rearm && d > CAGES.trigger + CAGES.rearm) c.rearm = true; // walked off after a fail
+          if (!c.guards && d < 30 && c.rearm) post(c);
           // one ring at a time: overlapping rings could hold the kid away from both chests
-          if (!freeSpots && !c.inside && d < CAGES.trigger && !list.some((o) => o.inside)) {
+          if (!freeSpots && !c.inside && c.rearm && c.guards && d < CAGES.trigger && !list.some((o) => o.inside)) {
             c.inside = true;
+            c.timer = c.state === 'locked' ? CAGES.clearTime : 0;
+            if (c.timer) events.emit('cageStart', { at: c });
             c.wall.visible = true;
             fx.ring(c, CAGES.arena, { color: LAMP, r0: 1, life: 0.6, opacity: 0.7 });
           }
@@ -245,6 +276,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
           }
         }
         if (c.state !== 'locked' || !c.guards) continue;
+        if (c.inside && (c.timer -= dt) <= 0) { fail(c); continue; }
 
         const r = CAGES.reinforce;
         if (d < CAGES.aggro && c.extra < r.max && (c.reinforce -= dt) <= 0) {

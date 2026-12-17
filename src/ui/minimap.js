@@ -8,6 +8,7 @@
 // masked by explored, recomposited only when something new is revealed.
 
 import { addMotes } from './motes.js';
+import { createQuestTracker } from './questTracker.js';
 
 const W = 200; // CSS px
 const H = 200;
@@ -102,15 +103,12 @@ export function createMinimap(root) {
   wrap.id = 'hud-minimap';
   wrap.innerHTML = '<div class="minimap-title"></div>';
   const titleEl = wrap.firstChild;
-  const questEl = document.createElement('div');
-  questEl.className = 'minimap-quest';
-  questEl.hidden = true;
   const canvas = document.createElement('canvas');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   wrap.appendChild(canvas);
-  wrap.appendChild(questEl);
+  const tracker = createQuestTracker(wrap); // quest list under the map (ui/questTracker.js)
   addMotes(wrap, { n: 12, rise: 8, size: [3, 7] }); // dust drifting off the wiped glass
   root.appendChild(wrap);
   const ctx = canvas.getContext('2d');
@@ -212,10 +210,9 @@ export function createMinimap(root) {
   const project = (dx, dz, up, right) => [dx * right.x + dz * right.z, -(dx * up.x + dz * up.z)];
 
   /** One quest line under the zone name; null hides it. */
+  /** One-line goal (tutorial steps): shown as a single objective under "Quest". */
   function setQuest(text, done = false) {
-    questEl.hidden = !text;
-    questEl.textContent = text ?? '';
-    questEl.classList.toggle('done', done);
+    tracker.setMain(text ? 'Quest' : null, text ? [{ text, done }] : []);
   }
 
   function update({ player, enemies, exit, iso, cages = [] }) {
@@ -334,5 +331,5 @@ export function createMinimap(root) {
     ctx.drawImage(kidDot, cx - 12, cy - 12, 24, 24);
   }
 
-  return { setLevel, update, setQuest, reveal: (p, metres) => outline && reveal(p, metres) };
+  return { setLevel, update, setQuest, tracker, reveal: (p, metres) => outline && reveal(p, metres) };
 }

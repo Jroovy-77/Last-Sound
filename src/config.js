@@ -368,6 +368,8 @@ export const CAGES = {
   freeSpots: { tutorial: [[-6, 0]], theater: [[-10, 1]] },
   arena: 18, // ring that closes around the fight
   trigger: 7.5, // it closes when the kid gets this close
+  clearTime: 60, // s to clear the ring once it shuts; out of time: the ring drops, the guards vanish, retry
+  rearm: 5, // m past `trigger` the kid must walk away before a failed chest shuts its ring again
   guards: [8, 12],
   reinforce: { every: 6, count: 2, max: 8 }, // while the kid fights here, until this many extra came
   aggro: 13, // guards wake when the kid is this close

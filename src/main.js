@@ -93,6 +93,13 @@ const questText = () => {
   const names = minibosses.map((m) => MINIBOSS.names[m.kind] ?? MINIBOSS.names.muffler).join(' & ');
   return `Defeat ${names} ${minibosses.filter((m) => m.dead).length}/${minibosses.length}`;
 };
+/** The stage goal in the quest tracker (ui/questTracker.js): one row per mini-boss, then the way out. */
+function showGoal() {
+  if (!minibosses.length) { minimap.tracker.setMain(null); return; }
+  const rows = minibosses.map((m) => ({ text: `Defeat ${MINIBOSS.names[m.kind] ?? MINIBOSS.names.muffler}`, count: `${m.dead ? 1 : 0}/1`, done: m.dead }));
+  if (minibosses.every((m) => m.dead)) rows.push({ text: 'Find the open exit', done: false });
+  minimap.tracker.setMain('Silence the guardians', rows);
+}
 const camTarget = new THREE.Vector3();
 const BOSS_ZOOM = BOSS.zoom; // boss room: camera farther so the 7 m boss and the arena fit
 
@@ -180,7 +187,7 @@ function spawnGoals({ quest = false } = {}) {
   }
   if (!quest) {
     setExitOpen(!minibosses.length);
-    minimap.setQuest(minibosses.length ? questText() : null);
+    showGoal();
   }
   introMinibosses();
 }
@@ -437,7 +444,7 @@ const tutorial = createTutorial({
     drops.clear(); // notes left by the quest's monsters: the Sound bar starts the stage empty
     checkpoint = snapshot(); // Try again / Restart stage keep what the quest gave (level, skill, instrument)
     setExitOpen(!minibosses.length); // the mini-bosses were already shown (and placed) before the quest
-    minimap.setQuest(minibosses.length ? questText() : null);
+    showGoal();
     hud.showBanner(ZONES[zoneId].name, zoneSubtitle(zoneId));
     tutorial.begin();
   },
@@ -463,12 +470,14 @@ events.on('kill', ({ enemy }) => {
   if (!minibosses.some((m) => m.enemy === enemy)) return;
   const cleared = minibosses.every((m) => m.dead);
   if (cleared) setExitOpen(true);
-  minimap.setQuest(questText(), cleared);
+  showGoal();
 });
 events.on('clearAir', ({ at, radius }) => minimap.reveal(at, radius));
 
 const stats = { kills: 0 };
 events.on('kill', () => stats.kills++);
+events.on('cageClear', () => minimap.tracker.result('clear')); // chest ring beaten in time
+events.on('cageFail', () => minimap.tracker.result('fail')); // out of time: the ring dropped, retry
 
 // Hits: every combo skill cast; getting hurt halves the streak.
 const hitsUi = createHitsCounter(document.getElementById('ui'));
@@ -809,6 +818,7 @@ function frame(now) {
     dash: player.state.dashCooldown,
   });
   minimap.update({ player, enemies, iso, exit: openExit(), cages: cages?.list });
+  minimap.tracker.update(cages?.active ?? null, paused ? 0 : frameDt); // chest ring timer
   chargeMeter.update({ camera: iso.camera, heavy: combat.heavy, at: player.position, instrument: combat.instruments.current, dt: paused ? 0 : frameDt, hidden: paused });
   const nextZone = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
   edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, landmark: exitOpen ? landmark?.at : null, landmarkPull: landmark?.surge ?? 0, exit: openExit(), hidden: paused || dying || cine.active, player: player.position });
