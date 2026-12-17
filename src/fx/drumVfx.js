@@ -75,7 +75,7 @@ export function createDrumVfx(kit, scene) {
     /** Every step: a small red footprint burnt into the floor and a puff of dust. */
     marchStep(at, k) {
       scars.splat(at, RED, 0.5 + 0.15 * k);
-      soundWaves(at, RED, 0.8, 1, { life: 0.22, opacity: 0.8, start: 0.4 }); // each step is a beat on the floor
+      soundWaves(at, RED, 0.8, 1, { life: 0.3, opacity: 1, start: 0.35 }); // red rim round the print: reads on dark asphalt // each step is a beat on the floor
       dust(at, 2, 0.5);
       embers({ x: at.x, y: 0.15, z: at.z }, RED, 2, 0.5);
     },
@@ -92,17 +92,20 @@ export function createDrumVfx(kit, scene) {
      *  dir = the way the kid is moving. Called every ~0.05 s, so keep it light. */
     marchWind(at, dir, k) {
       const side = { x: -dir.z, z: dir.x };
-      const c = kit.calm() ? 2 : 5;
+      const c = kit.calm() ? 2 : 3;
       for (let i = 0; i < c; i++) {
-        const lat = rnd(-0.45, 0.45);
-        const p = { x: at.x + side.x * lat - dir.x * 0.2, y: rnd(0.25, 1.2), z: at.z + side.z * lat - dir.z * 0.2 };
-        const s = rnd(6, 10);
-        const white = Math.random() < 0.35;
-        shard(white ? WHITE : RED, p, { x: -dir.x * s, y: rnd(0, 0.4), z: -dir.z * s },
-          { life: rnd(0.25, 0.35), drag: 5, w: white ? 0.07 : 0.13 + 0.04 * k, len: rnd(0.9, 1.4), stretch: 0.12 });
+        // a red wind ribbon starting just behind the kid's feet (never on the kid), streaming back
+        const lat = (i - (c - 1) / 2) * 0.3 + rnd(-0.08, 0.08);
+        const p = { x: at.x + side.x * lat - dir.x * 0.7, y: rnd(0.3, 0.8), z: at.z + side.z * lat - dir.z * 0.7 };
+        const v = { x: -dir.x * rnd(6, 9), y: 0, z: -dir.z * rnd(6, 9) };
+        const o = { life: rnd(0.28, 0.36), drag: 5, len: rnd(1, 1.4), stretch: 0.14 };
+        // thin ink rim, wide red body, white core: red owns the fill
+        kit.ink.emit({ p, v, ...o, w: 0.26, color: 0x0b0910, alpha: 0.35, delay: 0.012 });
+        kit.glow.emit({ p, v, ...o, w: 0.2 + 0.04 * k, color: RED, alpha: 1 });
+        kit.glow.emit({ p, v, ...o, life: o.life * 0.8, w: 0.06, color: WHITE, alpha: 1 });
       }
-      if (Math.random() < 0.3) kit.ink.emit({ p: { x: at.x - dir.x * 0.4, y: 0.2, z: at.z - dir.z * 0.4 },
-        v: { x: -dir.x * 1.5, y: 0.4, z: -dir.z * 1.5 }, life: 0.5, drag: 3, w: rnd(0.4, 0.7), shape: 1, color: 0x3a3028, alpha: 0.25 });
+      if (Math.random() < 0.25) kit.ink.emit({ p: { x: at.x - dir.x * 0.8, y: 0.2, z: at.z - dir.z * 0.8 },
+        v: { x: -dir.x * 1.5, y: 0.4, z: -dir.z * 1.5 }, life: 0.5, drag: 3, w: rnd(0.4, 0.7), shape: 1, color: 0x3a3028, alpha: 0.2 });
     },
     marchHit(pos, k) {
       impact(pos, RED, 0.45 + 0.2 * k);
