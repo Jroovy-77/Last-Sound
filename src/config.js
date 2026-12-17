@@ -280,6 +280,8 @@ export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 /** Mini-boss "ผู้คุมเงียบ" (one per stage, two in stage 3). Kill them all to open the exit (entities/miniboss.js). */
 export const MINIBOSS = {
   charge: { trigger: 14, length: 14, width: 2.6, cooldown: 2.5 },
+  // The Hush: wide front sweep (wipes toward dir rotated +90deg)
+  sweep: { range: 5.5, angle: 160, tell: 0.9, flash: 0.25, recover: 0.6, cooldown: 4, trigger: 1.2, push: 1.5 },
   name: 'ผู้คุมเงียบ',
   hp: 40, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
   ccResist: 0.35, // stun / knockback that gets through
