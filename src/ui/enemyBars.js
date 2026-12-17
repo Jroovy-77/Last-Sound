@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { ENEMIES, MINIBOSS, HP_BARS } from '../config.js';
 
 // Enemy health bars: DOM overlay, one pooled bar per damaged enemy, pinned above its head.
-// Shown once the enemy is hurt or comes within HP_BARS.near m of the kid (hard to read the crowd
-// otherwise; it hides again past near + HP_BARS.keep while unhurt); fades out when it dies.
+// Only close to the kid: shown within HP_BARS.near m, hidden past near + HP_BARS.keep (a far enemy just hit
+// keeps its bar HP_BARS.hitShow s so the hit reads, then it goes too: no clutter); fades out when it dies.
 // Red fill drops at once, a pale "chip" trails behind it so the size of each hit reads.
 // Big enemies (Muffler) get a name plate and one tick per hit point.
 
@@ -24,6 +24,7 @@ export function createEnemyBars(root) {
   layer.id = 'hud-enemybars';
   root.prepend(layer); // under the rest of the HUD
   const bars = new Map(); // enemy -> bar
+  const lastHp = new WeakMap(); // hp when its bar last went away (a drop below it = a fresh hit)
   const free = [];
 
   function make(e) {
@@ -39,8 +40,9 @@ export function createEnemyBars(root) {
       el,
       fill: el.querySelector('.fill'),
       chip: el.querySelector('.chip'),
-      hp: e.maxHp,
-      chipHp: e.maxHp,
+      hp: lastHp.get(e) ?? e.maxHp,
+      chipHp: lastHp.get(e) ?? e.maxHp,
+      hitAt: performance.now(),
       chipDelay: 0,
       dead: 0,
       height: (ENEMIES[e.kind]?.modelHeight ?? 1) + HEAD,
@@ -66,12 +68,12 @@ export function createEnemyBars(root) {
       let bar = bars.get(e);
       if (!bar) {
         if (e.noBar || !e.alive || e.spawning > 0) continue; // boss heart has its own HUD; a crawl-out waits
-        if (!(e.hp < e.maxHp) && !near(e, HP_BARS.near)) continue; // unhurt and far: no bar
+        if (!near(e, HP_BARS.near) && !(e.hp < e.maxHp && e.hp < (lastHp.get(e) ?? e.maxHp))) { lastHp.set(e, e.hp); continue; } // far: only a fresh hit shows it
         bar = make(e);
       }
       // Pooled enemy respawned at full hp: drop the old bar.
-      // (or unhurt and walked off out of range)
-      if (e.alive && e.hp >= e.maxHp && !bar.dead && !near(e, HP_BARS.near + HP_BARS.keep)) { release(e, bar); continue; }
+      // (or out of range and no fresh hit)
+      if (e.alive && !bar.dead && !near(e, HP_BARS.near + HP_BARS.keep) && now - bar.hitAt > HP_BARS.hitShow * 1000) { lastHp.set(e, e.hp); release(e, bar); continue; }
       if (!e.alive && !bar.dead) {
         bar.dead = now;
         bar.el.classList.add('out');
@@ -80,6 +82,7 @@ export function createEnemyBars(root) {
 
       const hp = e.alive ? Math.max(0, e.hp) : 0;
       if (hp < bar.hp) {
+        bar.hitAt = now;
         bar.chipDelay = 0.35; // chip waits, then drains
         replay(bar.el, 'hit');
       }
