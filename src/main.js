@@ -789,7 +789,9 @@ function frame(now) {
   }
   sun.position.copy(player.position).add(sunOffset);
   sun.target.position.copy(player.position);
-  level.update?.(frameDt, player.position, iso.camera, renderer); // real maps: cutaway, beacon
+  // real maps: cutaway, beacon. During a stage-entry / exit shot the buildings fade around what the camera
+  // looks at (a mini-boss under an awning), not around the kid
+  level.update?.(frameDt, cine.camera?.target ?? player.position, iso.camera, renderer);
   landmark?.update(paused ? 0 : frameDt, cam?.target ?? player.position);
   const wantFar = cine.active ? LANDMARK.shot.far : baseFar; // the pulled-back shot must reach the Theater
   if (iso.camera.far !== wantFar) { iso.camera.far = wantFar; iso.camera.updateProjectionMatrix(); }
