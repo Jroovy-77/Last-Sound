@@ -1,0 +1,11 @@
+Claude Code session export (rebuilt from local transcript)
+Session: d62c0c09-427f-4458-8546-a5069f7939dc
+Session ID: d62c0c09-427f-4458-8546-a5069f7939dc
+Account: Starter Kit token (Bedrock)
+============================================================
+
+=== USER 2026-12-16T18:07:27.132Z ===
+Remove-Item Env:CLAUDE_CODE_USE_BEDROCK, Env:AWS_BEARER_TOKEN_BEDROCK, Env:ANTHROPIC_MODEL -ErrorAction SilentlyContinue
+
+=== ASSISTANT 2026-12-16T18:07:30.410Z ===
+AWS authentication failed · refresh your AWS credentials (SSO sign-in, access keys, API key or proxy token) and retry · if credentials are current, check AWS permissions and model access, or run /model to pick another model · API Error: 403 {"Message":"User: arn:aws:iam::869839986214:user/bbl/bbl-team01-bonus is not authorized to perform: bedrock:InvokeModelWithResponseStream on resource: arn:aws:bedrock:us-east-1:869839986214:inference-profile/us.anthropic.claude-opus-5-5 with an explicit deny in an identity-based policy: arn:aws:iam::869839986214:policy/bbl/bbl-bedrock-deny"}

@@ -62,6 +62,13 @@ TBD (record source + license here before use).
 | claude-personal-1217-32.txt | Claude Code (personal account) | วิดีโอ gameplay ตัดคลิป |
 | claude-personal-1217-33.txt | Claude Code (personal account) | UI ตําแหน่งโลเคชั่นพร้อม icon |
 | claude-personal-1217-34.txt | Claude Code (personal account) | ความสมดุลความยากของเกม |
+| claude-personal-1217-21.txt | Claude Code (personal account) | บอส VFX และสกิล |
+| claude-personal-1217-22.txt | Claude Code (personal account) | VFX Hellclock feel |
+| claude-personal-1217-23.txt | Claude Code (personal account) | Tutorial ขึ้นทุกครั้งที่กดเริ่มเกม |
+| claude-personal-1217-24.txt | Claude Code (personal account) | Side chat (short questions during the boss and VFX work) |
+| claude-personal-1217-25.txt | Claude Code (personal account) | Muffler และ Rammer drop หัวใจ |
+| claude-personal-1217-26.txt | Claude Code (personal account) | Tutorial ด่านเริ่มต้น |
+| claude-personal-1217-27.txt | Claude Code (personal account) | Q-20261217 VFX Hellclock feel handoff |
 | [ต้องให้คนเติม] | Claude cloud session (personal account) | 17 Dec: export of AI logs and changes to scripts/export-claude-sessions.mjs; this chat is not in ai-logs/ yet |
 
 ## Features (16 Dec, Claude Code)
