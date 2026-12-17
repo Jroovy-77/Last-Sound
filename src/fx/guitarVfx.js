@@ -17,8 +17,8 @@ const TAU = Math.PI * 2;
 const geos = {
   body: new THREE.SphereGeometry(0.32, 14, 10),
   neck: new THREE.BoxGeometry(0.09, 0.7, 0.06),
-  pick: new THREE.ConeGeometry(0.16, 0.3, 3),
-  string: new THREE.BoxGeometry(1, 0.035, 0.035),
+  pick: new THREE.ConeGeometry(0.34, 0.62, 3), // ~2x: read as an active buff
+  string: new THREE.BoxGeometry(1, 0.075, 0.075), // thick enough to read on the asphalt
 };
 
 /** One prop part as three nested meshes: ink shell (back faces), orange body, white core. */
@@ -101,7 +101,8 @@ export function createGuitarVfx(kit, scene) {
       const body = layered(geos.body, k, (g) => { g.position.y = 0.55; g.scale.set(1, 1.15, 0.4); });
       const neck = layered(geos.neck, k, (g) => { g.position.y = 1.15; });
       const prop = propGroup(scene, [body, neck]);
-      prop.object.position.set(at.x, 0, at.z);
+      prop.object.position.set(at.x + 0.9, 0, at.z - 0.3); // beside the kid, not hidden behind them
+      prop.object.scale.setScalar(1.35);
       prop.object.rotation.z = 0.18;
       soundWaves(at, ORANGE, 2.2, 2);
       scars.splat(at, ORANGE, 0.9);
@@ -204,7 +205,7 @@ export function createGuitarVfx(kit, scene) {
 
     // ---------------- Serenade ----------------
     serenadeCast(o, radius, k) {
-      soundWaves(o, ORANGE, radius, 3, { gap: 0.08, opacity: 0.6 + 0.3 * k });
+      soundWaves(o, ORANGE, radius, 3, { gap: 0.08, opacity: 0.85 + 0.15 * k });
       ringBurst(o, radius * 0.35, ORANGE);
       embers({ x: o.x, y: 0.6, z: o.z }, ORANGE, n(10, k), 0.8);
     },
@@ -220,8 +221,9 @@ export function createGuitarVfx(kit, scene) {
           for (let i = 0; i < 2; i++) {
             const ang = t + i * Math.PI;
             const p = { x: pos.x + Math.cos(ang) * 0.45, y: (e.radius ?? 0.4) * 2 + 0.5, z: pos.z + Math.sin(ang) * 0.45 };
-            kit.ink.emit({ p, life: 0.2, w: 0.2, shape: 1, color: INK, alpha: 0.5 * a });
-            glow.emit({ p, life: 0.2, w: 0.14 + 0.04 * k, shape: 1, color: ORANGE, alpha: a });
+            kit.ink.emit({ p, life: 0.2, w: 0.42, shape: 1, color: INK, alpha: 0.6 * a });
+            glow.emit({ p, life: 0.2, w: 0.3 + 0.06 * k, shape: 1, color: ORANGE, alpha: a });
+            glow.emit({ p, life: 0.2, w: 0.12, shape: 1, color: WHITE, alpha: 0.9 * a });
           }
         },
       };
@@ -244,8 +246,10 @@ export function createGuitarVfx(kit, scene) {
           prop.object.rotation.y = kit.calm() ? 0 : age * 3;
           if ((trail -= dt) <= 0) {
             trail = 0.12;
-            glow.emit({ p: prop.object.position.clone(), v: { x: 0, y: -0.4, z: 0 }, life: 0.35, drag: 1,
-              w: 0.05, len: 0.12, stretch: 0.04, color: ORANGE, alpha: 0.8 });
+            const p = prop.object.position;
+            glow.emit({ p: { x: p.x, y: p.y, z: p.z }, life: 0.16, w: 0.9, shape: 1, color: ORANGE, alpha: 0.35 }); // halo
+            glow.emit({ p: { x: p.x, y: p.y, z: p.z }, v: { x: 0, y: -0.4, z: 0 }, life: 0.35, drag: 1,
+              w: 0.06, len: 0.14, stretch: 0.04, color: ORANGE, alpha: 0.85 });
           }
         },
         shatter() {
