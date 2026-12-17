@@ -50,6 +50,25 @@
 - ใหม่ `src/fx/guitarVfx.js`; `vfx.kit` + `vfx.guitar`; `c.gfx` ใน combat; castIn ของกีตาร์เป็นสีส้ม
 - Validation: vitest 126/126, vite build ผ่าน, ยิงครบ 7 ท่าในเกมด้วย `__game.combat.debugCast` ไม่มี console error, Ground Pound (กลอง) ยังเหมือนเดิม
 
+**2026-12-17: special กลอง ทีละท่า (ผู้ใช้ยืนยัน "ทีละท่า")**
+- 9c85753 Ground Pound: ใหม่ `src/fx/drumVfx.js` (`vfx.drum`, `c.dfx`, castIn แดง) แรงกระแทกวาบ + วงพู่กัน + รอยร้าวไหม้ 7 แฉก + shard ขาวเลียดพื้น + ฝุ่น/เศษ; เทสต์ "Ground Pound draws only through dfx"
+- Validation: vitest 126/126, ยิงในเกม :5178 ไม่มี console error; รอผู้ใช้ดู → ท่าถัดไป Marching Beat
+- Marching Beat: ทุกก้าวรอยเท้าไหม้เล็ก+ฝุ่น, ก้าวที่ 4 วงเสียง+shard วงเล็ก+รอยใหญ่, มอนโดนวาบ; vitest 127/127, เดินในเกมไม่มี error → ถัดไป Tremor Line
+- Marching Beat ปรับตามผู้ใช้ (feedback ความเร็ว): `marchWind` เส้นลม shard แดง/ขาวลากหลังตัวทุก 0.05 วิขณะเคลื่อนที่
+- ผู้ใช้สั่ง "ทำให้ครบทุกท่า เก็บ feedback คุณภาพเท่า 2 สกิลแรก (กลองก่อน)": Tremor Line (พื้นแยก shard พุ่งขึ้น), Heartbeat (หัวใจเต้นที่อก + lub/dub), War Drum Totem (กลองชั้นหมึก/แดง/แกน วางเยื้องไม่บังเด็ก, วงทุก beat, แตกตอนจบ), Thunder Roll (ไม้กลอง 2 อันหมุนบนหัว + สายฟ้าแดงแกนขาว), Crescendo Slam (ดูด shard เข้า → slam ตามแรงชาร์จ); `layered/propGroup` ย้ายไป `src/fx/props.js`; feedback บันทึกใน skill `last-sound-vfx-style` แล้ว
+- Validation: vitest 133/133, vite build ผ่าน, ยิงครบ 5 ท่าในเกม :5178 ไม่มี console error; Heartbeat ย้ายหัวใจขึ้นเหนือหัว (ที่อกถูกตัวเด็กบัง)
+- Next: ผู้ใช้ดูกลองทั้งชุด → ขลุ่ย 7 ท่า แล้วค่อยเลิกใช้ `specialVfx.js`
+
+**2026-12-17: special ขลุ่ย 7 ท่า** (ผู้ใช้: คุณภาพเท่าหรือมากกว่าเครื่องอื่นเท่านั้น; brainstorming → เลือก "ลมเป็นหลัก โดนแล้วแตกเป็นน้ำแข็ง" แล้วผู้ใช้เปลี่ยนเป็น **ไม่เอาน้ำแข็ง** ลมล้วน)
+- design `docs/superpowers/specs/2026-12-17-flute-specials-vfx-design.md`, plan `docs/superpowers/plans/2026-12-17-flute-specials-vfx.md`
+- 64e86da `src/fx/fluteVfx.js` (`vfx.flute`, `c.ffx`, castIn ฟ้า, `iceShatter`); ปรับหลังลองในเกม: Whirlwind เกลียวหนาขึ้น+ขอบ+ตา, Pied โน้ตใหญ่ขึ้น+วงเรียก, Fog หมอกเกาะรอบตัว+แถบลม, Clear Air วงลม 2 เส้นตลอดบัฟ
+- Validation: vitest 141/141, vite build ผ่าน, ยิงครบ 7 ท่าในเกม ไม่มี console error
+- คะแนนรอบ 1 (subagent, 1–10 จากภาพในเกม): กลองเฉลี่ย 7.0 (Pound 8, March 5, Tremor 7, Heartbeat 5, Totem 7, Thunder 8, Crescendo 9); ขลุ่ยเฉลี่ย 5.6 (Gale 7, Frost 7, Whirl 6, Trill 7, Fog 3, Pied 4, Clear 8, Clear aura 3)
+- 4333dbc: เอาน้ำแข็งออก (`windBurst`), Whirl มี brush ring+ตา, Fog มีวงม่านต่อเนื่อง+หมอกใหญ่ขอบหมึก, Pied โน้ตใหญ่+หาง+วงบนพื้น, Clear aura วงคู่ต่อเนื่อง
+- ค้าง (กลอง): Marching Beat และ Heartbeat ได้ 5 ต่ำกว่าค่าเฉลี่ย ยังไม่ได้แก้
+- รอบ 2: ขลุ่ย 5.9; รอบ 3 (ec38fd4): 6.5 (Frost 7.5, Clear 7.5, Whirl 7 ผ่าน); รอบ 4 (fc6115c): 6.3 (Gale 7, Clear 7.5; Pied 5, Trill 5.5, Fog 5.5) เทียบกลอง ~7.1
+- ข้อสังเกต: reviewer ให้คะแนนภาพเดิมต่างกันข้ามรอบ (Frost ภาพเดียวกัน 7.5 → 6) คะแนนจากภาพนิ่ง 480px มีสัญญาณรบกวนสูง ยังไม่ผ่านเกณฑ์ "เท่าหรือมากกว่า" อย่างเป็นทางการ
+- รอบ 5 (9f9937d, ภาพ 800px): Pied 7, Fog 7, Trill 6 เทียบกลอง 6.8 (Pound 7, Crescendo 7, Tremor 6.5); แก้ Trill ต่อ (ink บาง ตัวฟ้า แกนขาว หางจาง) ยังไม่ได้ให้คะแนนซ้ำ
 
 ---
 ## HANDOFF (2026-12-17) → session ถัดไป: special กลอง แล้วค่อยขลุ่ย ทีละท่า
@@ -84,3 +103,6 @@
 - ให้คะแนนด้วย subagent ตามเกณฑ์ effekseer-vfx:vfx-review จากภาพในเกม (ห้าม render ด้วย Effekseer/Godot)
 
 **ข้อห้ามสำคัญ**: ห้าม game engine; skill `last-sound-vfx-style` บอกว่าอะไรล็อก (อัปเดตทุกครั้งที่ผู้ใช้ปลดล็อก); มอนสเตอร์สีขาว AIR ไม่มี shard; แดงของบอสคือวงเตือนบนพื้น (กลองเป็นแดงผู้เล่นได้)
+
+**2026-12-17: แก้กลอง 2 ท่าที่ต่ำ** — Heartbeat ได้ 7 (> ค่าเฉลี่ยกลอง 6.4) ผ่าน; Marching Beat 5 → 5.5 → แก้อีกรอบ (วงกระทืบใหญ่แบน, shard น้อยลง, ribbon หนาขึ้น) ยังไม่ได้ให้คะแนนซ้ำ ผู้ใช้สั่งหยุด
+- 589d2bb: ผู้ใช้สั่งย้อน Marching Beat กลับเป็นแบบก่อนรอบแก้คะแนน (= f647d8d เส้นลมบาง+รอยเท้า+กระทืบเดิม) คะแนนจาก reviewer ไม่ใช่ตัวตัดสิน ผู้ใช้ตัดสินเอง; Heartbeat แบบใหม่คงไว้
