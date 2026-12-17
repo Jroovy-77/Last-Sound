@@ -8,25 +8,30 @@
 
 import { addMotes } from './motes.js';
 import { menuFog, ember, titleBack } from './hazeArt.js';
-import { skillIcon } from './icons.js';
+import { skillIcon, patternIcon } from './icons.js';
+import { COMBO_ORDER, SKILLS, SPECIALS, INSTRUMENT_INFO, BAND_BONUS, CHARGE } from '../config.js';
+import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, KEYWORDS } from './cardInfo.js';
 
 const KEYS =
   '<dl class="scr-keys">' +
   '<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd>' +
   '<dt><kbd class="wide">Shift</kbd></dt><dd>Dash</dd>' +
   '<dt><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><kbd>←</kbd></dt><dd>Beat attack · 3 beats in a row = combo</dd>' +
+  (CHARGE.enabled ? '<dt><kbd class="wide">Space</kbd></dt><dd>Hold to charge a heavy attack · let go on the flash = PERFECT</dd>' : '') +
   '<dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Switch instrument</dd>' +
   '<dt><kbd>Esc</kbd></dt><dd>Pause</dd>' +
   '</dl>';
 const NAV = '<p class="scr-nav"><kbd>↑</kbd><kbd>↓</kbd> select · <kbd class="wide">Enter</kbd> confirm</p>';
 const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
+const UI_COLOR = { guitar: '#d9a35b', drum: '#c0645a', flute: '#8fb4c4' }; // muted, as on the cards
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /**
  * actions:  { start(), resume(), restart(), quit(), sound(kind: 'move'|'ok'|'back'), changed(settings) }
  * label():  { title, sub } of the current zone
- * info():   { hearts, maxHearts, combos: [{ name, keys, level }] } for the pause card
+ * info():   { hearts, maxHearts, combos: [{ id, name, keys, level }], instrument, owned } for the pause
+ *           card and the Combo Book
  * settings: { music, sfx, shake, motion } (settings.js); edited in place, then actions.changed()
  */
 export function createScreens(root, actions, label = () => ({ title: '', sub: '' }), info = null, settings = null) {
@@ -102,7 +107,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
       },
       items: [
         btn('Resume', () => { closeAll(); actions.resume(); }),
-        btn('Songbook', () => open('songbook')),
+        btn('Combo Book', () => open('songbook')),
         btn('Restart stage', () => { closeAll(); actions.restart(); }),
         ...(settings ? [btn('Settings', () => open('settings'))] : []),
         btn('Quit to title', () => open('quit')),
@@ -112,7 +117,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     },
     songbook: {
       cls: 'pause songbook',
-      body: () => '<div class="scr-sub">Last Sound</div><h2 class="scr-head">Songbook</h2>' + songCards(),
+      body: () => '<div class="scr-sub">Last Sound</div><h2 class="scr-head">Combo Book</h2>' + songCards(),
       items: [btn('Back', () => back())],
       onEsc: () => back(),
     },
@@ -146,16 +151,76 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     return `<div class="scr-info"><div class="scr-hearts" aria-label="Hearts ${d.hearts} of ${d.maxHearts}">${hearts}</div></div>`;
   }
 
-  /** Every combo learned so far, one card each. */
+  // ---- Combo Book (plan keepdetail-4-8/02): every skill in the game; one not learned yet is a black
+  // card with a "?" (name and keys hidden). The one under the mouse / focus (or ← →) is explained on
+  // the right, Hades style.
+  let book = []; // ids in the book, in order
+  let bookSel = 0;
+
+  function bookIds(d) {
+    const level = (id) => d.combos.find((c) => c.id === id)?.level ?? 0;
+    return [...COMBO_ORDER, ...Object.keys(SPECIALS)].map((id) => ({ id, level: level(id) }));
+  }
+
+  /** The right-hand page: what the selected skill does, per instrument for a central combo. */
+  function bookPage(id) {
+    const d = info?.();
+    if (!d || !SKILLS[id]) return '';
+    const level = d.combos.find((c) => c.id === id)?.level ?? 0;
+    const s = SKILLS[id];
+    if (!level) { // not learned: only where to find it
+      const where = SPECIALS[id]
+        ? `A page of music for the ${esc(INSTRUMENT_INFO[SPECIALS[id].instrument].name)}: free a musician from a cage.`
+        : 'Learn it from a level-up card when your Sound bar fills.';
+      return '<div class="cb-head"><i class="noart unknown">?</i><div><b>???</b><small>Not found yet</small></div></div>' +
+        `<p class="cb-where">${where}</p>`;
+    }
+    const insts = SPECIALS[id] ? [SPECIALS[id].instrument] : d.owned;
+    const inst = insts.includes(d.instrument) ? d.instrument : insts[0];
+    const stats = skillStats(id, Math.max(1, level), inst).map((r) => `<li>${r.label} <em>${r.text}</em></li>`).join('');
+    const versions = insts.map((i) => {
+      const pat = patternOf(id, i);
+      const tags = tagsOf(id, i);
+      return `<div class="cb-ver${i === inst ? ' held' : ''}" style="--c:${UI_COLOR[i]}"><h4>${esc(INSTRUMENT_INFO[i].name)}` +
+        `<span class="cb-pat">${patternIcon(pat)}${PATTERN_NAME[pat]}</span></h4><p>${esc(describe(id, i))}</p>` +
+        (tags.length ? `<span class="cb-tags">${tags.map((t) => `<i>${esc(t)}</i>`).join('')}</span>` : '') + '</div>';
+    }).join('');
+    const only = SPECIALS[id] ? ` · ${esc(INSTRUMENT_INFO[SPECIALS[id].instrument].name)} only` : '';
+    return `<div class="cb-head">${skillIcon(id)}<div><b>${esc(s.name)}</b>` +
+      `<small>Lv${level}${only}</small></div></div>` +
+      `<div class="cb-keys">${s.keys.map((k) => `<kbd>${ARROW[k]}</kbd>`).join('')}</div>` +
+      versions + `<ul class="cb-stats">${stats}</ul>`;
+  }
+
   function songCards() {
     const d = info?.();
     if (!d) return '';
-    const combos = d.combos.length
-      ? d.combos.map((c) => `<li tabindex="0">${skillIcon(c.id) || '<i class="noart">♪</i>'}` +
-          `<b>${esc(c.name)}</b><span class="k">${c.keys.map((k) => ARROW[k] ?? k).join(' ')}</span>` +
-          `${c.level > 1 ? `<small>Lv${c.level}</small>` : ''}</li>`).join('')
-      : '<li class="none">No combos learned yet</li>';
-    return `<ul class="scr-combos">${combos}</ul>`;
+    const list = bookIds(d);
+    book = list.map((b) => b.id);
+    bookSel = Math.max(0, Math.min(bookSel, book.length - 1));
+    const cards = list.map(({ id, level }, i) => (level
+      ? `<li tabindex="0" data-book="${i}" class="${i === bookSel ? 'on' : ''}">` +
+        `${skillIcon(id) || '<i class="noart">♪</i>'}<b>${esc(SKILLS[id].name)}</b>` +
+        `<span class="k">${SKILLS[id].keys.map((k) => ARROW[k] ?? k).join(' ')}</span>` +
+        `${level > 1 ? `<small>Lv${level}</small>` : ''}</li>`
+      : `<li tabindex="0" data-book="${i}" class="unknown${i === bookSel ? ' on' : ''}" aria-label="Not found yet">` +
+        '<i class="noart unknown">?</i></li>')).join('');
+    const found = list.filter((b) => SPECIALS[b.id] && b.level > 0).length;
+    const words = Object.entries(KEYWORDS).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    return `<div class="cb"><div class="cb-list"><ul class="scr-combos">${cards}</ul>` +
+      `<p class="cb-found">Pages of music found: ${found} / ${Object.keys(SPECIALS).length}</p></div>` +
+      `<div class="cb-page">${bookPage(book[bookSel])}</div></div>` +
+      (CHARGE.enabled ? '<p class="cb-heavy"><kbd class="wide">Space</kbd> hold: heavy attack · Guitar: a wave that cuts through the line · ' +
+      'Drum: a slam that throws foes back · Flute: a long beam that slows · let go on the flash for PERFECT</p>' : '') +
+      `<dl class="cb-words">${words}</dl>`;
+  }
+
+  function bookSelect(i) {
+    if (!book.length) return;
+    bookSel = (i + book.length) % book.length;
+    host.querySelectorAll('.cb li[data-book]').forEach((li, j) => li.classList.toggle('on', j === bookSel));
+    const page = host.querySelector('.cb-page');
+    if (page) page.innerHTML = bookPage(book[bookSel]);
   }
 
   const stack = []; // [{ name, sel }]
@@ -242,6 +307,14 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     const b = e.target.closest('button[data-i]');
     if (b && top() && Number(b.dataset.i) !== top().sel) select(Number(b.dataset.i));
   });
+  el.addEventListener('mouseover', (e) => {
+    const li = e.target.closest('li[data-book]');
+    if (li && Number(li.dataset.book) !== bookSel) bookSelect(Number(li.dataset.book));
+  });
+  el.addEventListener('focusin', (e) => {
+    const li = e.target.closest('li[data-book]');
+    if (li) bookSelect(Number(li.dataset.book));
+  });
   el.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-i]');
     if (b && top()) confirm(Number(b.dataset.i));
@@ -261,8 +334,12 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
       switch (e.code) {
         case 'ArrowUp': case 'KeyW': select(t.sel - 1); break;
         case 'ArrowDown': case 'KeyS': select(t.sel + 1); break;
-        case 'ArrowLeft': case 'KeyA': if (!adjust(-1)) return false; break;
-        case 'ArrowRight': case 'KeyD': if (!adjust(1)) return false; break;
+        case 'ArrowLeft': case 'KeyA':
+          if (t.name === 'songbook') { bookSelect(bookSel - 1); break; }
+          if (!adjust(-1)) return false; break;
+        case 'ArrowRight': case 'KeyD':
+          if (t.name === 'songbook') { bookSelect(bookSel + 1); break; }
+          if (!adjust(1)) return false; break;
         case 'Enter': case 'Space': case 'NumpadEnter': confirm(t.sel); break;
         case 'Escape': if (s.onEsc) { sound('back'); s.onEsc(); } break;
         default: return false;

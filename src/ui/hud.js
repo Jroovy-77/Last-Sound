@@ -16,6 +16,7 @@ import { pickSlots, COMBO_SLOTS } from './comboSlots.js';
 const ROT = { C: 0, G: 90, Am: 180, F: 270 }; // arrow key per chord: ↑ → ↓ ←
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
+const KEY_GLYPH = { C: '↑', G: '→', Am: '↓', F: '←' };
 const arrow = (chord) =>
   `<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${ROT[chord]}deg)" aria-hidden="true">` +
   '<path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg>';
@@ -161,6 +162,7 @@ export function createHud(root, events) {
   let bannerTimer = 0;
   const played = []; // last 3 beats as the HUD saw them (the tracker empties itself on a cast)
   let holdUntil = 0; // keep the 3 combo beats lit for a moment after a cast
+  let tryId = null; // a skill just taken from a card: kept on the list and lit until it is cast once
   let hintKey = ''; // chord suggested as the 3rd beat when 2 beats already match a ready combo
   const hintEl = root.querySelector('#hud-hint');
   const hintKeyEl = hintEl.querySelector('.h-key');
@@ -188,13 +190,13 @@ export function createHud(root, events) {
     hearts = h;
   }
 
-  function toast(text, kind, color) {
+  function toast(text, kind, color, ms = 1100) {
     toastEl.textContent = text;
     toastEl.className = kind;
     toastEl.style.setProperty('--c', color || '');
     replay(toastEl, 'show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1100);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
   if (events) {
@@ -206,7 +208,15 @@ export function createHud(root, events) {
       beatsEl.classList.remove('cast');
       replay(beatsEl, 'pulse');
     });
+    events.on('cardPick', ({ id }) => {
+      if (!COMBOS[id]) return;
+      if (tryId) combos[tryId]?.el.classList.remove('try');
+      tryId = id;
+      combos[id]?.el.classList.add('try');
+      toast(`Try it: ${COMBOS[id].keys.map((k) => KEY_GLYPH[k]).join(' ')} · ${COMBOS[id].name}`, 'try', '', 3000);
+    });
     events.on('cast', ({ id, instrument, level, band }) => {
+      if (id === tryId) { combos[id]?.el.classList.remove('try'); tryId = null; }
       const c = combos[id];
       replay(c?.el, 'fire');
       holdUntil = performance.now() + 520;
@@ -324,7 +334,7 @@ export function createHud(root, events) {
       const status = (id) => {
         const special = SPECIALS[id];
         if (skills.level(id) === 0 || (special && special.instrument !== instruments.current)) return null;
-        return combos[id].state;
+        return id === tryId ? 'try' : combos[id].state;
       };
       showSlots(pickSlots(slots, ROWS, status), listKey !== instruments.current);
       listKey = instruments.current;

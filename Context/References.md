@@ -26,6 +26,17 @@
 | AGENTS.md format | https://agents.md/ |
 | Claude Code docs (memory, subagents) | https://docs.anthropic.com/en/docs/claude-code |
 
+## คลิปอ้างอิงงานข้อ 4–8 (ดูแล้ว 17 ธ.ค. 2026, รายละเอียดใน docs/superpowers/plans/keepdetail-4-8/)
+| เรื่อง | URL |
+| --- | --- |
+| Hades ท่าชาร์จธนู, รายการปุ่ม, หน้าอาวุธ | https://youtu.be/fwyEJer0Ftc |
+| Hades การ์ด boon, tooltip, ป้ายชื่อโซน/บอส, ซับบทพูด | https://youtu.be/oTF7GBbYTjI |
+| Hi-Fi Rush คอมโบตรงจังหวะ, PERFECT | https://youtu.be/n1k9gwL0TFs |
+| Hi-Fi Rush เปิดเกม: สอน, บทพูดระหว่างเล่น, ฉากในเกม | https://youtu.be/kz_mmCDjv3M |
+| Elden Ring เห็น Erdtree ครั้งแรก (landmark) | https://youtu.be/OoquxgPdW0E |
+| Hades มินิบอส, บทพูดเทพพร้อมรูปครึ่งตัว | https://youtu.be/Bl_5ok_Dy2g |
+| Hades รอบแรก: ประตูมีไอคอนรางวัล, ซับระหว่างเล่น, คำบรรยายเปิดเกม | https://youtu.be/mqHWrDfZdiY |
+
 ## วิธีใส่ ref ใหม่
 - ใส่เฉพาะแหล่งที่เปิดดูแล้วและใช้จริง ระบุว่าใช้เรื่องอะไร
 - ห้ามใส่ลิงก์ที่มี token หรือข้อมูลส่วนตัว

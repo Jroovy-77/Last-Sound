@@ -11,12 +11,11 @@ export function createIsoCamera(aspect) {
   const pitch = CAMERA.pitchDeg * DEG;
   const yaw = CAMERA.yawDeg * DEG;
 
-  // Offset from the follow target to the camera.
-  const offset = new THREE.Vector3(
-    Math.sin(yaw) * Math.cos(pitch),
-    Math.sin(pitch),
-    Math.cos(yaw) * Math.cos(pitch),
-  ).multiplyScalar(CAMERA.distance);
+  // Offset from the follow target to the camera (pitch can be lowered by a cinematic shot).
+  const offset = new THREE.Vector3();
+  let pitchNow = pitch;
+  const setOffset = (p) => offset.set(Math.sin(yaw) * Math.cos(p), Math.sin(p), Math.cos(yaw) * Math.cos(p)).multiplyScalar(CAMERA.distance);
+  setOffset(pitch);
 
   // Ground-plane directions that match the screen, used to map WASD.
   const screenUp = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -32,11 +31,13 @@ export function createIsoCamera(aspect) {
     camera.lookAt(focus);
   }
 
-  // lerp: follow rate (cinematics pass their own, e.g. a slow pan)
-  function follow(target, dt, wantZoom = 1, lerp = CAMERA.followLerp) {
+  // lerp: follow rate (cinematics pass their own, e.g. a slow pan); tiltDeg: pitch for a shot
+  function follow(target, dt, wantZoom = 1, lerp = CAMERA.followLerp, tiltDeg = null) {
     const t = 1 - Math.exp(-lerp * dt);
     focus.lerp(target, t);
     zoom += (wantZoom - zoom) * t * 0.5;
+    const wantPitch = tiltDeg == null ? pitch : tiltDeg * DEG;
+    if (Math.abs(wantPitch - pitchNow) > 1e-4) setOffset(pitchNow += (wantPitch - pitchNow) * t * 0.5);
     camera.position.copy(focus).addScaledVector(offset, zoom);
     camera.lookAt(focus);
   }

@@ -3,6 +3,7 @@ import { ENEMIES, PLAYER } from '../config.js';
 import { resolveCircleVsBoxes } from '../world/level.js';
 import { hitsCone } from '../combat/attacks.js';
 import { instantiate } from './models.js';
+import { addFrostCoat } from '../fx/frostCoat.js';
 
 // Enemies: Tripo models (placeholder meshes if a GLB is missing) + chase AI.
 // Stalker / Muffler hurt by contact. Kinds with `attack` in config run a small state machine:
@@ -314,8 +315,11 @@ export function createEnemies(scene, events, vfx = null) {
       scene.add(group);
       group.rotation.order = 'YXZ'; // lean (x) and roll (z) stay local to where it faces
       e = { kind, mesh: group, mats, anim, baseScale, modelScale: baseScale, position: group.position };
+      e.frostU = addFrostCoat(mats); // flute Frostbite frost crust on the skin (driven by e.frost)
       list.push(e);
     }
+    e.frostU.uFrost.value = 0; // a reused enemy comes back without old frost
+    e.frost = 0;
     Object.assign(e, {
       alive: true,
       dying: 0,
@@ -385,6 +389,11 @@ export function createEnemies(scene, events, vfx = null) {
         animate(e, dt);
         if (e.dying <= 0) e.mesh.visible = false;
         continue;
+      }
+      if (e.frostU) { // flute Frostbite frost coat (fx/frostCoat.js), set by fx/elementVfx.js; minibosses too
+        e.frostU.uFrost.value = e.frost > 0 ? e.frost : 0;
+        e.frostU.uFrostBase.value = e.position.y;
+        e.frostU.uFrostH.value = e.frostH || 1;
       }
       if (!e.alive || e.static) continue; // static: boss heart, driven by boss.js
 

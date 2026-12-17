@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 
 // Off-screen markers on the screen edge: a box for each unbroken cage (pages of music),
-// a red demon for each living mini-boss. Hidden while the target is on screen.
+// a red demon for each living mini-boss, the Theater (the boss's landmark, world/landmark.js) always.
+// Hidden while the target is on screen.
 // DOM overlay, one pooled element per target, placed every frame from the camera projection.
 
 const BOX = `<svg viewBox="0 0 32 32" aria-hidden="true">
@@ -18,6 +19,22 @@ const DEMON = `<svg viewBox="0 0 32 32" aria-hidden="true">
   <path d="M9 15l5 2-1 3-4-2zM23 15l-5 2 1 3 4-2z" fill="#ffd64a" stroke="#2a0d08" stroke-width="1.2" stroke-linejoin="round"/>
   <path d="M11 24l2-2 1.5 2 1.5-2 1.5 2 1.5-2 2 2" fill="none" stroke="#2a0d08" stroke-width="1.6" stroke-linejoin="round"/>
 </svg>`;
+
+// The Theater: a dark gabled hall with a gold marquee under a black swirl.
+const THEATER = `<svg viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M6 9c3-5 17-5 20 0-4-2-7 1-10 0s-6-2-10 0z" fill="#1b1720" stroke="#d9a35b" stroke-width="1.2"/>
+  <path d="M5 28V16l11-6 11 6v12z" fill="#1b1720" stroke="#2a1d10" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M9 19h14v2.4H9z" fill="#d9a35b"/>
+  <path d="M10 28v-5M14 28v-5M18 28v-5M22 28v-5" stroke="#6b5a3e" stroke-width="1.6"/>
+</svg>`;
+const THEATER_KEY = { theater: true }; // marker key for the landmark
+export const THEATER_ICON = THEATER;
+// The open exit: a lit arch with a down arrow (the sign over it is ui/exitSign.js).
+const EXIT = `<svg viewBox="0 0 32 32" aria-hidden="true">
+  <path d="M7 28V14a9 9 0 0 1 18 0v14z" fill="#2a1d10" stroke="#e6b96a" stroke-width="2"/>
+  <path d="M11 28V15a5 5 0 0 1 10 0v13z" fill="#fff1c8"/>
+</svg>`;
+const EXIT_KEY = { exit: true };
 
 const PAD = 26; // px from the window edge to the marker centre
 const PAD_TOP = 80; // keep clear of the XP bar / hearts row
@@ -39,7 +56,7 @@ export function createEdgeMarkers(root) {
       el = free.pop() || document.createElement('div');
       el.dataset.kind = kind;
       el.className = `edgemark ${kind}`;
-      el.innerHTML = `<i class="edgemark-arrow"></i><span class="edgemark-icon">${kind === 'boss' ? DEMON : BOX}</span>`;
+      el.innerHTML = `<i class="edgemark-arrow"></i><span class="edgemark-icon">${kind === 'boss' ? DEMON : kind === 'theater' ? THEATER : kind === 'exit' ? EXIT : BOX}</span>`;
       layer.appendChild(el);
       marks.set(target, el);
     }
@@ -73,7 +90,7 @@ export function createEdgeMarkers(root) {
   }
 
   /** Call once per rendered frame, after the camera moved. */
-  function update({ camera, enemies, cages = [], hidden = false }) {
+  function update({ camera, enemies, cages = [], landmark = null, landmarkPull = 0, exit = null, hidden = false }) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const mm = minimap?.getBoundingClientRect();
@@ -85,6 +102,9 @@ export function createEdgeMarkers(root) {
         const el = get(c, 'cage');
         if (place(el, c.x, 1, c.z, camera, w, h)) seen.add(c);
       }
+      if (landmark && place(get(THEATER_KEY, 'theater'), landmark.x, 1, landmark.z, camera, w, h)) seen.add(THEATER_KEY);
+      if (landmark) marks.get(THEATER_KEY)?.classList.toggle('pull', landmarkPull > 0.3); // the boss is pulling
+      if (exit && place(get(EXIT_KEY, 'exit'), exit.x, 1, exit.z, camera, w, h)) seen.add(EXIT_KEY);
       for (const e of enemies.list) {
         if (!e.alive || !e.boss) continue;
         const el = get(e, 'boss');
@@ -95,6 +115,8 @@ export function createEdgeMarkers(root) {
       if (seen.has(target)) { el.hidden = false; continue; }
       if (cages.includes(target) && target.state !== 'broken' && !hidden) { el.hidden = true; continue; }
       if (target.alive && target.boss && !hidden) { el.hidden = true; continue; }
+      if (target === THEATER_KEY && landmark && !hidden) { el.hidden = true; continue; }
+      if (target === EXIT_KEY && exit && !hidden) { el.hidden = true; continue; }
       el.remove(); // gone (broken cage, dead boss, new zone): back to the pool
       el.hidden = false;
       free.push(el);

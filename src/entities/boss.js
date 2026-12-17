@@ -372,11 +372,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
       const k = intro.pose.cam; // 0 = fight framing, 1 = on the boss
       const kid = player.position;
       const b = group.position;
-      camAim.set(
-        (kid.x + b.x) * 0.5 + (b.x - kid.x) * 0.5 * k,
-        1.5 * k,
-        (kid.z + b.z) * 0.5 + (b.z - kid.z) * 0.5 * k,
-      );
+      const w = BOSS.camBias + (1 - BOSS.camBias) * k; // 0 → the fight framing (cameraTarget in main.js)
+      camAim.set(kid.x + (b.x - kid.x) * w, 1.5 * k, kid.z + (b.z - kid.z) * w);
       return { target: camAim, zoom: BOSS.zoom - 0.15 * k, lerp: 10 };
     },
     dispose() {

@@ -156,6 +156,37 @@ export const GROOVE = {
 };
 
 /**
+ * Heavy attack (combat/charge.js): hold Space to charge, release to fire. Full charge takes 2 beats of
+ * the music; then the kid flashes for `flash` s and a release inside it is PERFECT (x perfectMult).
+ * Per instrument: spec = fixed fields of the attack row, grow = [at 0, at full] fields, target mode.
+ */
+export const CHARGE = {
+  enabled: false, // shelved 2026-12-17: the user wants the hold-to-charge redesigned (code kept)
+  time: (2 * 60) / GROOVE.bpm, // s to full (2 beats)
+  flash: 0.3, // s PERFECT window once full
+  minDamage: 0.8,
+  maxDamage: 4,
+  perfectMult: 1.5,
+  cooldown: 0.5, // s after a release
+  moveMul: 0.45, // walk speed while charging
+  guitar: { // a long sustained string: a wave that cuts straight through the line
+    target: 'nearest', damageMul: 1,
+    spec: { shape: 'line', pierce: true },
+    grow: { range: [7, 14], width: [0.8, 1.7] },
+  },
+  drum: { // a roll: slam the ground around the kid, throw everyone back
+    target: 'self', damageMul: 1.1,
+    spec: { shape: 'ring' },
+    grow: { radius: [2.5, 5.5], knockback: [3, 7], stun: [0.4, 1.4] },
+  },
+  flute: { // one long breath: a narrow far beam that slows what it touches
+    target: 'densest', damageMul: 0.85,
+    spec: { shape: 'line', pierce: true, piercesDome: true },
+    grow: { range: [12, 24], width: [0.5, 0.85], slow: [0.3, 0.7], slowTime: [1.5, 3.5] },
+  },
+};
+
+/**
  * Sound (entities/soundDrops.js, ui/levelUp.js): killed enemies drop Sound (ENEMIES[kind].song);
  * the kid pulls it in from magnet m. A full bar (need(level) Sound) opens 3 upgrade cards.
  */
@@ -195,16 +226,23 @@ export const COMBOS = {
     keys: ['Am', 'F', 'Am'],
     cooldown: 8,
     target: 'self',
-    guitar: { shape: 'shield', duration: 6, blocks: 1 },
+    // guitar: lightning shield: a bolt arcs from the shell to the nearest monster every `tick` s, and a
+    // blocked hit is struck back at the attacker (stuns it)
+    guitar: {
+      shape: 'shield', duration: 6, blocks: 1,
+      zap: { radius: 3.2, tick: 0.55, damage: 0.4, stun: 0.25 },
+      retaliate: { damage: 1.2, stun: 1.2 },
+    },
     // drum: war-drum aura pulses around the kid while the shield lasts
     drum: {
       shape: 'shield', duration: 6, blocks: 1, stunAttacker: 2,
       aura: { radius: 2.8, tick: 1, damage: 0.6, stun: 0.6 },
     },
-    // flute: 2 short beams spin around the kid like a fan
+    // flute: ice shield: a cold wave rolls out from the dome every `tick` s (its combo hits chill:
+    // a few waves freeze a monster); a blocked hit freezes the attacker
     flute: {
-      shape: 'shield', duration: 6, blocks: 1,
-      sweep: { count: 2, range: 4, width: 0.6, spin: 4, tick: 0.1, damage: 0.5, knockback: 2, hitCooldown: 0.4 },
+      shape: 'shield', duration: 6, blocks: 1, blockFreeze: true,
+      coldWave: { radius: 3.6, tick: 0.7, damage: 0.45, knockback: 1.2 },
     },
   },
   echo: {
@@ -414,6 +452,42 @@ export const SPAWN_TABLE = {
  * Phase 1-2: a heart in its belly opens and closes; break it to pass the phase. Attacks lock onto
  * an open heart first, combos deal comboMult x. Phase 3: it swallows the kid, press the shown arrows.
  */
+/** In-game camera shots (world/cinematic.js): stage entry visits each mini-boss with a name card. */
+export const CINEMATIC = {
+  lead: 0.5, // s on the kid first (the stage title is up)
+  pan: 0.8, // s per move between shots (shortest)
+  panSpeed: 40, // m/s: longer moves take dist / panSpeed s ...
+  panMax: 1.6, // ... up to this
+  hold: 1.6, // s on each shot (name card)
+  back: 0.7, // s back to the kid
+  zoom: 0.9, // distance multiplier on a shot (play framing = 1; mini-bosses are big already)
+  lerp: 14, // camera follow rate while a shot runs (tracks the timeline tightly)
+};
+
+/**
+ * The boss's Theater as a landmark (world/landmark.js): off the map in the same direction on every
+ * stage (dir: toward stage 3's real Theater), closer each stage; stage 3 has the real one (at).
+ * streams: faint streaks of sound drifting toward it around the kid. shot: the stage-entry camera
+ * pulls back (zoom) to show it, only on the stages listed in `shotOn`.
+ */
+export const LANDMARK = {
+  dir: { x: -0.13, z: -1 },
+  stages: {
+    stage1: { dist: 55, scale: 0.5, vortexY: 44 },
+    stage2: { dist: 32, scale: 0.6, vortexY: 46 },
+    stage3: { at: { x: -4, z: -30 }, scale: 0.4, vortexY: 40 },
+  },
+  streams: { count: 0, // off (user: no colour streaks in the normal world); 60 to bring them back
+     radius: 15, speed: 4, length: 2.2, width: 0.09, opacity: 0.7, colors: [0xe0a850, 0xd0604f, 0x7fb6d0] },
+  shot: { zoom: 6, hold: 2.4, far: 280, before: 0, push: 0.88, tilt: 16, lift: 14 }, // aim at it, `lift` m up (the roof and vortex), camera tilted down only `tilt` deg
+  shotOn: [], // user (17 Dec): stages 1-2 zoom only to the mini-bosses; stage 3: both mini-bosses, then the Theater doors
+  doorShot: { zoom: 2.4, hold: 3.4, behind: 0, push: 0.85, tilt: 26, lift: 5 }, // stage 3 last shot: pulled back; aim `behind` m past the doors (minus: in front, so the tall boss on the roof fits)
+  // Stages 2-3: now and then the boss draws a breath and every streak rushes to the Theater, with a
+  // far-off roar from that side and the edge marker flaring red. Seconds: first after `first`, then
+  // every `every` ± `jitter`.
+  pull: { on: ['stage2', 'stage3'], first: 20, every: 45, jitter: 10, time: 3.2, speedMul: 2.5 },
+};
+
 export const BOSS = {
   modelHeight: 7,
   heartHp: [38, 48], // phase 1, phase 2
@@ -433,6 +507,7 @@ export const BOSS = {
   },
   walk: { speed: 0.9, minDist: 3 }, // slow walk toward the kid, stops this close
   zoom: 1.6, // camera distance multiplier in the boss room (the 7 m boss and the arena fit)
+  camBias: 0.15, // fight camera: 0 = on the kid, 0.5 = halfway to the boss (user: come back to the kid)
   // Intro (entities/bossIntro.js), s per step (4.0 total): camera pans to the boss on the stage,
   // it crouches, jumps (peak jumpPeak m over the stage) and lands at (spot.x, landZ), then pans back.
   intro: { panTo: 1.0, crouch: 0.4, jump: 0.8, hold: 1.0, panBack: 0.8, jumpPeak: 4, landZ: -6 },
@@ -445,6 +520,27 @@ export const BOSS = {
   suck: { time: 1.5, close: 0.6, mouthY: 5, zoomTo: 0.9 },
   // Phase 3 inside the belly: press these in order (wrong = that one comes back, darkness closes in).
   qte: ['C', 'Am', 'G', 'Am', 'C', 'F', 'G', 'C'], // ends on the F -> G -> C cadence
+};
+
+/**
+ * Instrument elements (Hades-boon style, docs/superpowers/plans/keepdetail-4-8/03-instrument-traits.md).
+ * Only combo hits (spec.combo) trigger them, never normal attacks. Code: combat/elements.js.
+ * `cooldown`: one enemy procs an element at most once per this many s (ticking specials don't spam).
+ */
+export const ELEMENTS = {
+  cooldown: 0.35,
+  // guitar Feedback: lightning jumps from the hit enemy on to the nearest others, one after another
+  // maxPerCast: chains one cast may start (the rest of its hits only crackle); startDelay: after the
+  // combo's own hit flash, so the bolt is seen
+  feedback: { jumps: 2, range: 4.5, ratio: 0.4, minDamage: 0.4, maxPerCast: 2, startDelay: 0.3, jumpDelay: 0.12 },
+  // drum Beat Ripple: a crack under the hit enemy pulses on the next `beats` music beats (radius m,
+  // damage + stun per pulse). Cracks closer than mergeRadius refresh one crack; at most `max` live,
+  // `maxPerCast` new per combo cast; a beat closer than minGap s is skipped (see the crack first).
+  ripple: { beats: 3, radius: 1.8, damage: 0.5, stun: 0.2, mergeRadius: 1.5, max: 8, maxPerCast: 3, minGap: 0.2 },
+  // flute Frostbite: each combo hit adds a chill stack (slow per stack); at `stacks` the enemy freezes
+  // for `freeze` s; a combo hit on a frozen enemy shatters it (+shatter dmg, splash around). Stacks
+  // drop after `decay` s without a new one. Mini-bosses (ccResist < 1) never freeze: they shatter.
+  chill: { stacks: 3, slowPer: 0.15, decay: 4, freeze: 2, shatter: 1.5, splash: 0.5, splashRadius: 2 },
 };
 
 export const PROTO_SPAWNER = {

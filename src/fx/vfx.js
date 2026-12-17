@@ -9,6 +9,7 @@ import { createScars } from './scars.js';
 import { createGuitarVfx } from './guitarVfx.js';
 import { createDrumVfx } from './drumVfx.js';
 import { createFluteVfx } from './fluteVfx.js';
+import { createElementVfx } from './elementVfx.js';
 import { createMinibossVfx } from './minibossVfx.js';
 
 // Combat VFX. Each attack is built from layers (docs/vfx-plan.md §2):
@@ -789,7 +790,7 @@ export function createVfx(scene) {
 
   const scars = createScars(scene); // burns left on the floor by hits
   const special = createSpecialVfx(scene);
-  const shield = createShieldVfx(scene, { glow, ink, shard, soundWaves, debris });
+  const shield = createShieldVfx(scene, { glow, ink, shard, soundWaves, debris, scars, arc: (...a) => api.element?.arc(...a) });
   special.setCalm?.(calm);
   shield.setCalm?.(calm);
 
@@ -1027,6 +1028,7 @@ export function createVfx(scene) {
       glow.update(dt);
       special.update(dt);
       scars.update(dt);
+      api.element?.update(dt);
       const live = ink.liveCount() + glow.liveCount();
       density = live > LIVE_BUDGET ? Math.max(0.25, LIVE_BUDGET / live) : 1;
       updateBurst(dt);
@@ -1097,5 +1099,6 @@ export function createVfx(scene) {
   api.flute = createFluteVfx(api.kit); // flute specials: wind, ice shatter on hit
   api.drum = createDrumVfx(api.kit, scene); // drum specials, moved over one at a time
   api.miniboss = createMinibossVfx(api.kit, scene); // miniboss moves in white air
+  api.element = createElementVfx(api.kit, scene); // combo elements: guitar lightning (elementVfx.js)
   return api;
 }

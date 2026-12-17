@@ -142,7 +142,7 @@ export function createPlayer(scene, spawn) {
       root.position.addScaledVector(state.dashDir, state.dashSpeed * step);
       faceToward(state.dashDir, dt);
     } else if (hasInput) {
-      const boost = (state.speedTime > 0 ? 1 + state.speedBoost : 1) * (state.calm ? PLAYER.calmSpeedMul : 1)
+      const boost = (state.speedTime > 0 ? 1 + state.speedBoost : 1) * (state.calm ? PLAYER.calmSpeedMul : 1) * (state.chargeMul ?? 1)
         * (state.slowTime > 0 ? 1 - state.slow : 1);
       root.position.addScaledVector(move, PLAYER.walkSpeed * boost * dt);
       faceToward(move, dt);

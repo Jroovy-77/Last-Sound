@@ -7549,6 +7549,693 @@
     "cutoff_cents": 200,
     "time_pct": 15
    }
+  },
+  {
+   "id": "elem_zap",
+   "category": "scifi",
+   "notes": "Guitar Feedback element: a small arc jumps to one monster (also the lightning shield's zap). Frequent: short and thin, under the instruments.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.14,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 3600,
+      "q": 1.4
+     },
+     "env": {
+      "attack": 0.001,
+      "decay": 0.13
+     },
+     "tremolo": {
+      "rate_hz": 62,
+      "depth": 0.9
+     },
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0,
+     "length": 0.07,
+     "pitch": [
+      [
+       0,
+       1900
+      ],
+      [
+       0.07,
+       620
+      ]
+     ],
+     "filter": {
+      "type": "highpass",
+      "cutoff": 500
+     },
+     "env": {
+      "attack": 0.001,
+      "decay": 0.069
+     },
+     "gain_db": -9
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.025,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 6000
+     },
+     "env": {
+      "attack": 0.0005,
+      "decay": 0.024
+     },
+     "gain_db": -5
+    }
+   ],
+   "trim_db": -17,
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 90,
+    "cutoff_cents": 200,
+    "time_pct": 12,
+    "gain_db": 1.5
+   }
+  },
+  {
+   "id": "elem_strike",
+   "category": "scifi",
+   "notes": "Lightning shield strikes back at the attacker of a blocked hit: a real crack with a short low rumble.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.04,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 2600,
+      "q": 0.7
+     },
+     "env": {
+      "attack": 0.0005,
+      "decay": 0.039
+     },
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.01,
+     "length": 0.34,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        4200
+       ],
+       [
+        0.34,
+        1600
+       ]
+      ],
+      "q": 1.1
+     },
+     "env": {
+      "attack": 0.002,
+      "decay": 0.33
+     },
+     "tremolo": {
+      "rate_hz": 44,
+      "depth": 1
+     },
+     "gain_db": 1
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "saw"
+     },
+     "start": 0,
+     "length": 0.13,
+     "pitch": [
+      [
+       0,
+       2400
+      ],
+      [
+       0.13,
+       300
+      ]
+     ],
+     "filter": {
+      "type": "highpass",
+      "cutoff": 300
+     },
+     "env": {
+      "attack": 0.001,
+      "decay": 0.129
+     },
+     "gain_db": -9
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0,
+     "length": 0.38,
+     "pitch": [
+      [
+       0,
+       110
+      ],
+      [
+       0.16,
+       46
+      ]
+     ],
+     "env": {
+      "attack": 0.002,
+      "decay": 0.37
+     },
+     "gain_db": -6
+    }
+   ],
+   "chain": {
+    "saturation": {
+     "drive": 0.3,
+     "mix": 0.5
+    }
+   },
+   "trim_db": -13,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 60,
+    "cutoff_cents": 150,
+    "gain_db": 1
+   }
+  },
+  {
+   "id": "elem_crack",
+   "category": "impact",
+   "notes": "Drum Ripple element: the floor splits open under a monster. Gritty grind over a dull thump.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0,
+     "length": 0.3,
+     "pitch": [
+      [
+       0,
+       95
+      ],
+      [
+       0.12,
+       48
+      ]
+     ],
+     "env": {
+      "attack": 0.002,
+      "decay": 0.29
+     },
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0,
+     "length": 0.36,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        1500
+       ],
+       [
+        0.36,
+        350
+       ]
+      ],
+      "q": 1.2
+     },
+     "env": {
+      "attack": 0.004,
+      "decay": 0.35
+     },
+     "tremolo": {
+      "rate_hz": 31,
+      "depth": 0.85
+     },
+     "gain_db": 2
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.05,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2500
+     },
+     "env": {
+      "attack": 0.0005,
+      "decay": 0.049
+     },
+     "gain_db": -2
+    }
+   ],
+   "trim_db": -15,
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 80,
+    "cutoff_cents": 150,
+    "time_pct": 10,
+    "gain_db": 1.5
+   }
+  },
+  {
+   "id": "elem_pulse",
+   "category": "impact",
+   "notes": "The crack pulses on the music's beat: a low thud that settles on A1, so it sits with the music.",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0,
+     "length": 0.26,
+     "pitch": [
+      [
+       0,
+       82.41
+      ],
+      [
+       0.09,
+       55
+      ]
+     ],
+     "env": {
+      "attack": 0.002,
+      "decay": 0.25
+     },
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0,
+     "length": 0.12,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 650
+     },
+     "env": {
+      "attack": 0.002,
+      "decay": 0.118
+     },
+     "tremolo": {
+      "rate_hz": 26,
+      "depth": 0.6
+     },
+     "gain_db": -4
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0,
+     "length": 0.035,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1300,
+      "q": 1.1
+     },
+     "env": {
+      "attack": 0.0005,
+      "decay": 0.034
+     },
+     "gain_db": 0
+    }
+   ],
+   "trim_db": -18,
+   "variants": 3,
+   "vary": {
+    "cutoff_cents": 150,
+    "gain_db": 1.5
+   }
+  },
+  {
+   "id": "elem_chill",
+   "category": "magic",
+   "notes": "Flute Chill element: one more stack of cold. A small glassy tink on E6 (in A minor); runtime rate climbs with the stacks.",
+   "layers": [
+    {
+     "source": {
+      "type": "modal",
+      "material": "glass",
+      "hardness": 0.8,
+      "modes": 4
+     },
+     "start": 0,
+     "length": 0.28,
+     "pitch": 1318.51,
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.07,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 7000
+     },
+     "env": {
+      "attack": 0.004,
+      "decay": 0.066
+     },
+     "gain_db": -14
+    }
+   ],
+   "trim_db": -19,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 10,
+    "gain_db": 1
+   }
+  },
+  {
+   "id": "elem_freeze",
+   "category": "magic",
+   "notes": "Frozen solid: ice crunches over the body, two glass notes (A5, E6) and a faint shimmer.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.2,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 3000,
+      "q": 0.8
+     },
+     "env": {
+      "attack": 0.002,
+      "decay": 0.198
+     },
+     "tremolo": {
+      "rate_hz": 70,
+      "depth": 0.9
+     },
+     "gain_db": -2
+    },
+    {
+     "source": {
+      "type": "modal",
+      "material": "glass",
+      "hardness": 0.7,
+      "modes": 4
+     },
+     "start": 0,
+     "length": 0.5,
+     "pitch": 880,
+     "gain_db": -3
+    },
+    {
+     "source": {
+      "type": "modal",
+      "material": "glass",
+      "hardness": 0.75,
+      "modes": 4
+     },
+     "start": 0.045,
+     "length": 0.45,
+     "pitch": 1318.51,
+     "gain_db": -6
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.08,
+     "length": 0.5,
+     "pitch": 2637.02,
+     "env": {
+      "attack": 0.06,
+      "decay": 0.44
+     },
+     "tremolo": {
+      "rate_hz": 14,
+      "depth": 0.7
+     },
+     "gain_db": -17
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0,
+     "length": 0.15,
+     "pitch": [
+      [
+       0,
+       140
+      ],
+      [
+       0.08,
+       70
+      ]
+     ],
+     "env": {
+      "attack": 0.002,
+      "decay": 0.148
+     },
+     "gain_db": -8
+    }
+   ],
+   "trim_db": -14,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 15,
+    "cutoff_cents": 150,
+    "gain_db": 1
+   }
+  },
+  {
+   "id": "elem_shatter",
+   "category": "impact",
+   "notes": "The ice bursts: bright glass breaking in three quick pieces and a hiss of shards.",
+   "layers": [
+    {
+     "source": {
+      "type": "modal",
+      "material": "glass",
+      "hardness": 0.9,
+      "modes": 5
+     },
+     "start": 0,
+     "length": 0.3,
+     "pitch": 1760,
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "modal",
+      "material": "glass",
+      "hardness": 0.9,
+      "modes": 5
+     },
+     "start": 0.017,
+     "length": 0.28,
+     "pitch": 2349.32,
+     "gain_db": -3
+    },
+    {
+     "source": {
+      "type": "modal",
+      "material": "glass",
+      "hardness": 0.9,
+      "modes": 4
+     },
+     "start": 0.038,
+     "length": 0.25,
+     "pitch": 3135.96,
+     "gain_db": -6
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0,
+     "length": 0.26,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 3000
+     },
+     "env": {
+      "attack": 0.001,
+      "decay": 0.259
+     },
+     "tremolo": {
+      "rate_hz": 55,
+      "depth": 0.6
+     },
+     "gain_db": -7
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0,
+     "length": 0.12,
+     "pitch": [
+      [
+       0,
+       180
+      ],
+      [
+       0.06,
+       80
+      ]
+     ],
+     "env": {
+      "attack": 0.002,
+      "decay": 0.118
+     },
+     "gain_db": -8
+    }
+   ],
+   "trim_db": -12,
+   "variants": 4,
+   "vary": {
+    "pitch_cents": 40,
+    "cutoff_cents": 100,
+    "time_pct": 10,
+    "gain_db": 1.5
+   }
+  },
+  {
+   "id": "elem_coldwave",
+   "category": "magic",
+   "notes": "Ice shield: a cold wave rolls out every 0.7 s. A soft airy swell with a frosty hiss; heard often, so kept low.",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0,
+     "length": 0.6,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        500
+       ],
+       [
+        0.22,
+        1700
+       ],
+       [
+        0.6,
+        650
+       ]
+      ],
+      "q": 1.6
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.18,
+       1,
+       "cos"
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "gain_db": 0
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.06,
+     "length": 0.45,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 6500
+     },
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.12,
+       1,
+       "cos"
+      ],
+      [
+       0.45,
+       0
+      ]
+     ],
+     "tremolo": {
+      "rate_hz": 23,
+      "depth": 0.7
+     },
+     "gain_db": -12
+    }
+   ],
+   "trim_db": -21,
+   "variants": 3,
+   "vary": {
+    "time_pct": 10,
+    "cutoff_cents": 120,
+    "gain_db": 1.5
+   }
   }
  ],
  "flows": [
@@ -7707,6 +8394,46 @@
     "enemy_burst_big"
    ],
    "gap": 0.2
+  },
+  {
+   "name": "element lightning: zap x3, strike",
+   "sounds": [
+    "elem_zap",
+    "elem_zap",
+    "elem_zap",
+    "elem_strike"
+   ],
+   "gap": 0.12
+  },
+  {
+   "name": "element drum: crack, pulse x3 (100 bpm)",
+   "sounds": [
+    "elem_crack",
+    "elem_pulse",
+    "elem_pulse",
+    "elem_pulse"
+   ],
+   "gap": 0.35
+  },
+  {
+   "name": "element ice: chill x2, freeze, shatter",
+   "sounds": [
+    "elem_chill",
+    "elem_chill",
+    "elem_freeze",
+    "elem_shatter"
+   ],
+   "gap": 0.25
+  },
+  {
+   "name": "element ice shield: cold wave x4",
+   "sounds": [
+    "elem_coldwave",
+    "elem_coldwave",
+    "elem_coldwave",
+    "elem_coldwave"
+   ],
+   "gap": 0.1
   }
  ],
  "notes": "Synthesis only. Dry masters: zone reverb, Muffler low-pass and ducking are runtime (src/audio). See docs/sfx-plan.md."

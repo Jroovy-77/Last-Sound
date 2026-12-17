@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MINIBOSS, SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE } from './config.js';
+import { MINIBOSS, SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE, LANDMARK, CINEMATIC } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -12,6 +12,12 @@ import { createBoss } from './entities/boss.js';
 import { createMiniboss } from './entities/miniboss.js';
 import { createCages } from './entities/cages.js';
 import { createTutorial } from './world/tutorial.js';
+import { createCinematic, panTime } from './world/cinematic.js';
+import { STAGE_LINES, INSTRUMENT_LINES, MINIBOSS_LINES, THEATER_SHOT, BOSS_LINE, VOICE } from './world/story.js';
+import { createStoryLine } from './ui/storyLine.js';
+import { createLandmark } from './world/landmark.js';
+import { createChargeMeter } from './ui/chargeMeter.js';
+import { createExitSign, exitInfo } from './ui/exitSign.js';
 import { loadModels } from './entities/models.js';
 import { createSpirits } from './entities/spirits.js';
 import { createCombat } from './combat/combat.js';
@@ -71,6 +77,7 @@ await loadModels();
 const events = createEvents();
 const player = createPlayer(scene, new THREE.Vector3());
 const iso = createIsoCamera(window.innerWidth / window.innerHeight);
+const baseFar = iso.camera.far;
 
 // ---- zone flow (PROTOTYPE until the stage system, Phase 7) ----
 // Walk into the open exit -> next zone in ZONE_ORDER, loaded in place (no page reload).
@@ -97,8 +104,13 @@ const zoneSubtitle = (id) => {
 };
 
 /** quest: the starting quest runs here first (New game), so the stage's goals wait for it. */
+let landmark = null; // the boss's Theater on the horizon + sound drifting to it (world/landmark.js)
+let pullIn = null; // s to the boss's next breath (LANDMARK.pull), null = not on this stage
+const nextPull = () => LANDMARK.pull.every + (Math.random() * 2 - 1) * LANDMARK.pull.jitter;
 function loadZone(id, { quest = false } = {}) {
   tutorial?.stopQuest();
+  cine?.cancel();
+  story?.clear();
   dyingToken++; // a restart / quit / skip cancels a death sequence in progress
   loseFogEl.className = '';
   if (level) {
@@ -120,6 +132,9 @@ function loadZone(id, { quest = false } = {}) {
 
   zoneId = id;
   level = buildZone(scene, id);
+  landmark?.dispose();
+  landmark = createLandmark(scene, id, level.bounds);
+  pullIn = landmark && LANDMARK.pull.on.includes(id) ? LANDMARK.pull.first : null;
   audio.setZone(id); // zone reverb
   applyStageLook(level.map?.env);
   // Stage 3: the boss-room entrance is always the theater's front door (exit 0). Other stages:
@@ -132,6 +147,11 @@ function loadZone(id, { quest = false } = {}) {
   boss = level.boss
     ? createBoss({ scene, root: document.getElementById('ui'), events, vfx, enemies, player, combat, spot: level.boss })
     : null;
+  if (boss && !introSeen.has('boss') && !params.has('nocine')) { // the narrator names it while the camera finds it
+    introSeen.add('boss');
+    cine.narrate(BOSS_LINE, Math.max(VOICE.boss[1] + 0.2, BOSS.intro.panTo + BOSS.intro.crouch + BOSS.intro.jump + BOSS.intro.hold + 0.4));
+    audio.voice(VOICE.boss[0]);
+  }
   cages?.dispose();
   const hasGoals = !!level.map && !level.boss && ZONES[id].timed;
   minibosses = [];
@@ -159,6 +179,49 @@ function spawnGoals() {
   }
   setExitOpen(!minibosses.length);
   minimap.setQuest(minibosses.length ? questText() : null);
+  introMinibosses();
+}
+
+// Stage entry (judges' feedback: play with the camera): visit each mini-boss with its name card.
+// Once per stage per session; Try again goes straight to the fight.
+const introSeen = new Set();
+function introMinibosses() {
+  if (!minibosses.length || introSeen.has(zoneId) || params.has('nocine')) return;
+  introSeen.add(zoneId);
+  const far = (a, b) => panTime(Math.hypot(a.x - b.x, a.z - b.z));
+  // first (stages 1-2): pull far back to show the Theater, where all the sound is drifting
+  const lead = landmark && LANDMARK.shotOn.includes(zoneId) ? [{
+    at: landmark.focus, pan: far(player.position, landmark.focus), zoom: LANDMARK.shot.zoom, hold: LANDMARK.shot.hold, push: LANDMARK.shot.push, tilt: LANDMARK.shot.tilt, lift: LANDMARK.shot.lift,
+    card: { title: THEATER_SHOT.title, sub: 'Where all the sound goes' },
+  }] : [];
+  const shots = lead.concat(minibosses.map((m, i) => ({
+    at: m.enemy.position,
+    pan: far(i ? minibosses[i - 1].enemy.position : (lead[0]?.at ?? player.position), m.enemy.position),
+    card: { title: MINIBOSS.names[m.kind] ?? MINIBOSS.names.muffler, sub: 'Mini-boss', line: MINIBOSS_LINES[m.kind] },
+    hold: MINIBOSS_LINES[m.kind] ? 2.8 : undefined, // time to read the epithet
+  })));
+  shots[0].say = STAGE_LINES[zoneId]; // the narrator sets the scene while the camera flies out
+  // narrator voice (world/story.js VOICE): the stage line, then each mini-boss's epithet; a shot holds
+  // until its lines are said
+  minibosses.forEach((m, i) => { shots[i].voice = [...(i ? [] : [VOICE[zoneId]]), VOICE[m.kind]].filter(Boolean); });
+  if (VOICE[zoneId]) shots[0].sayFor = VOICE[zoneId][1];
+  if (zoneId === 'stage3' && level.exits[activeExit]) { // last: the Theater doors, the boss behind them
+    const door = level.exits[activeExit];
+    const aim = { x: door.x, z: door.z - LANDMARK.doorShot.behind }; // pulled back: the boss towers over the roof
+    shots.push({ at: aim, zoom: LANDMARK.doorShot.zoom, pan: far(shots[shots.length - 1].at, aim), hold: LANDMARK.doorShot.hold, push: LANDMARK.doorShot.push, tilt: LANDMARK.doorShot.tilt, lift: LANDMARK.doorShot.lift, card: { title: THEATER_SHOT.title, sub: THEATER_SHOT.sub }, say: THEATER_SHOT.say, voice: [VOICE.doors] });
+  }
+  for (const s of shots) { // stretch each hold to fit its voice (plus a breath)
+    const said = (s.voice ?? []).reduce((n, [, len]) => n + len, 0);
+    if (said) s.hold = Math.max(s.hold ?? CINEMATIC.hold, said + 0.3 - s.pan);
+  }
+  shots[shots.length - 1].back = far(shots[shots.length - 1].at, player.position);
+  cine.play(shots, player.position, {
+    onShot: (i) => {
+      let at = 0;
+      for (const [id, len] of shots[i].voice ?? []) { audio.voice(id, at); at += len; }
+    },
+    onEnd: () => audio.stopVoice(),
+  });
 }
 
 /** New game / restart mid-quest: the starting quest, fenced in at the stage spawn. */
@@ -295,6 +358,7 @@ const groove = createGroove(); // Hits: +1 per combo skill cast
 const combat = createCombat({
   player, enemies, vfx, events, scene, unlockAll,
   damageMult: () => groove.mult * levelUp.damage,
+  untilBeat: () => audio.untilBeat(), // drum element pulses on the music beat
 });
 const spirits = createSpirits(scene, player, combat, events);
 const hud = createHud(document.getElementById('ui'), events);
@@ -320,6 +384,17 @@ const tutorial = createTutorial({
   blocked: () => screens.isOpen || levelUp.isOpen || cutscene.active, player, camera: iso.camera,
 });
 const dmgNums = createDamageNumbers(document.getElementById('ui'), events);
+const cine = createCinematic(document.getElementById('ui')); // stage-entry camera shots (world/cinematic.js)
+// Story beats while playing (world/story.js): the game keeps running, each told once per session.
+const story = createStoryLine(document.getElementById('ui'));
+events.on('cardPick', ({ id }) => {
+  if (INSTRUMENT_LINES[id]) {
+    story.tell(`inst:${id}`, {
+      lines: INSTRUMENT_LINES[id], name: INSTRUMENT_INFO[id].name, icon: `./icons/instrument_${id}.png`,
+      hold: VOICE[id] ? VOICE[id][1] + 0.4 : 0, onShow: () => VOICE[id] && audio.voice(VOICE[id][0]),
+    });
+  }
+});
 const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
 // ?sfx: dev sound panel (every sound, simulated events, zone reverbs, Muffler dome)
 if (import.meta.env.DEV && params.has('sfx')) import('./audio/devPanel.js').then((m) => m.createSoundPanel(audio, events, () => player));
@@ -354,6 +429,13 @@ const kickCamera = () => {
   shakeAmp = CAST_FEEL.shake;
 };
 events.on('kick', kickCamera); // Crescendo Slam landing
+// Space heavy attack let go (combat/charge.js): a bigger release = a bigger flash; full = a kick
+events.on('chargeRelease', ({ instrument, p, perfect }) => {
+  if (p >= 0.6) vfx.cast(player.position, INSTRUMENT_INFO[instrument].color, { band: perfect, power: 0.5 + p * (perfect ? 0.9 : 0.6) });
+  if (p >= 1) { hitStop = perfect ? CAST_FEEL.bandHitStop : CAST_FEEL.hitStop; kickCamera(); }
+});
+const chargeMeter = createChargeMeter(document.getElementById('ui'), events);
+const exitSign = createExitSign(document.getElementById('ui')); // what the open exit leads to
 events.on('cast', ({ id, instrument, band, level }) => {
   // specials carry their own VFX: no big waves, shake only for the three slams and only from Lv2
   if (SPECIALS[id]) {
@@ -463,6 +545,8 @@ const screens = createScreens(
     maxHearts: PLAYER.maxHearts,
     combos: [...COMBO_ORDER, ...Object.keys(SPECIALS)].filter((id) => combat.skills.level(id) > 0)
       .map((id) => ({ id, name: SKILLS[id].name, keys: SKILLS[id].keys, level: combat.skills.level(id) })),
+    instrument: combat.instruments.current,
+    owned: [...combat.instruments.owned],
   }),
   settings,
 );
@@ -507,18 +591,32 @@ if (!params.has('zone')) { setPaused(true); screens.open('title'); } else if (pa
 
 let dashWas = false; // dash VFX edges: push-off, streaks while moving, skid at the end
 // Boss room: frame the kid and the boss together (the live boss position: it walks).
+const exitInfos = new Map();
+const exitInfoFor = (id) => {
+  if (!exitInfos.has(id)) exitInfos.set(id, exitInfo(id, ZONES, MINIBOSS.kinds, MINIBOSS.names));
+  return exitInfos.get(id);
+};
+
 function cameraTarget() {
   if (!level?.boss) return player.position;
   const b = boss?.position ?? level.boss;
   return camTarget.set(
-    player.position.x + (b.x - player.position.x) * 0.5,
+    player.position.x + (b.x - player.position.x) * BOSS.camBias,
     0,
-    player.position.z + (b.z - player.position.z) * 0.5,
+    player.position.z + (b.z - player.position.z) * BOSS.camBias,
   );
 }
 
 function step(dt) {
   if (levelUp.isOpen) { input.endStep(); return; } // upgrade cards: the world waits
+  if (cine.active) { cine.update(dt, input); input.endStep(); return; } // camera shot: the world waits
+  story.update(dt);
+  if (pullIn !== null && (pullIn -= dt) <= 0) { // the boss draws a breath far away
+    pullIn = nextPull();
+    landmark.pull();
+    events.emit('bossPull', { at: landmark.at });
+  }
+  cine.tickSay(dt); // narrator over the boss intro
   if (boss?.cinematic) { // boss intro / sucked in / inside the belly: only the boss runs
     boss.update(dt, input);
     input.endStep();
@@ -571,8 +669,8 @@ function frame(now) {
     vfx.shield.update(worldDt, player.position, player.state.shield);
     spirits.update(worldDt);
   }
-  const cam = boss?.camera; // boss cinematics aim the camera themselves
-  iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp);
+  const cam = cine.camera ?? boss?.camera; // stage-entry shots / boss cinematics aim the camera themselves
+  iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp, cam?.tilt);
   if (shake > 0 && !paused && !settings.shake) shake = 0;
   if (shake > 0 && !paused) {
     // small, fast camera kick on combo release (decays to 0; no lasting offset)
@@ -584,6 +682,9 @@ function frame(now) {
   sun.position.copy(player.position).add(sunOffset);
   sun.target.position.copy(player.position);
   level.update?.(frameDt, player.position, iso.camera, renderer); // real maps: cutaway, beacon
+  landmark?.update(paused ? 0 : frameDt, cam?.target ?? player.position);
+  const wantFar = cine.active ? LANDMARK.shot.far : baseFar; // the pulled-back shot must reach the Theater
+  if (iso.camera.far !== wantFar) { iso.camera.far = wantFar; iso.camera.updateProjectionMatrix(); }
   outline.render(scene, iso.camera);
   swirl.render(boss?.swirl ?? 0);
   enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt);
@@ -597,7 +698,10 @@ function frame(now) {
     combat,
   });
   minimap.update({ player, enemies, iso, exit: openExit(), cages: cages?.list });
-  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, hidden: paused });
+  chargeMeter.update({ camera: iso.camera, heavy: combat.heavy, at: player.position, instrument: combat.instruments.current, dt: paused ? 0 : frameDt, hidden: paused });
+  const nextZone = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
+  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, landmark: landmark?.at, landmarkPull: landmark?.surge ?? 0, exit: openExit(), hidden: paused || cine.active });
+  exitSign.update({ camera: iso.camera, exit: openExit(), info: exitInfoFor(nextZone), dt: paused ? 0 : frameDt, hidden: paused || cine.active || leaving });
   // dash, shield, Muffler dome, exit hum, far-off city; camera pans enemy sounds by their place on screen
   audio.update({ player, exit: openExit(), paused, camera: iso.camera, enemies });
   const p = player.position;

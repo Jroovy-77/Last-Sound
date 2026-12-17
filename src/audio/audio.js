@@ -13,7 +13,8 @@ import { renderSound, level } from './synth.js';
 import { guitarSounds } from './guitar.js';
 import { monsterSounds, MONSTER_PREFIX } from './monsters.js';
 import { createMusic } from './music.js';
-import { SKILLS, ENEMIES, NORMAL_ATTACKS } from '../config.js';
+import { SKILLS, ENEMIES, NORMAL_ATTACKS, GROOVE, CHARGE } from '../config.js';
+import { VOICE } from '../world/story.js';
 
 const PREFIX = { guitar: 'gtr', drum: 'drm', flute: 'flt' };
 
@@ -36,7 +37,16 @@ const THROTTLE = {
   enemy_burst: { win: 0.04, max: 3 },
   enemy_burst_big: { win: 0.1, max: 1 },
   amb_heart: { win: 0.25, max: 1 },
+  // combo elements: support sounds under the instruments, a crowd of them thins out
+  elem_zap: { win: 0.05, max: 2 },
+  elem_chill: { win: 0.05, max: 2 },
+  elem_crack: { win: 0.08, max: 1 },
+  elem_pulse: { win: 0.1, max: 1 },
+  elem_freeze: { win: 0.1, max: 1 },
+  elem_shatter: { win: 0.06, max: 2 },
 };
+// stacks of cold climb E6 -> A6 -> B6 (in the music's A minor)
+const CHILL_RATE = [1, 1, 2 ** (5 / 12), 2 ** (7 / 12)];
 for (const p of Object.values(MONSTER_PREFIX)) { // a swarm hit at once: a couple of cries, not twenty
   THROTTLE[`${p}_hurt`] = { win: 0.08, max: 2 };
   THROTTLE[`${p}_die`] = { win: 0.06, max: 2 };
@@ -334,6 +344,7 @@ export function createAudio(events) {
   function ensureContext() {
     if (ctx) return ctx;
     ctx = new AudioContext({ latencyHint: 'interactive' });
+    queueMicrotask(loadVoice); // narrator lines decode in the background
     master = ctx.createGain();
     master.gain.value = 0.9;
     const limiter = ctx.createDynamicsCompressor();
@@ -536,6 +547,172 @@ export function createAudio(events) {
   events.on('castRepeat', (e) => comboLayers(e, true));
   events.on('switch', ({ instrument }) => play(`switch_${PREFIX[instrument]}`));
   events.on('fizzle', () => play('ui_deny'));
+
+  // ---- Space heavy attack (combat/charge.js): the instrument builds up while it charges ----
+  // drum: a roll that speeds up into a buzz; guitar: tremolo picking that speeds up; flute:
+  // flutter notes. Under all of them a quiet tone glides up an octave. Full: a bright glint.
+  // Release: the instrument's combo hit, heavier the longer the charge; full adds the finale boom.
+  let roll = null; // { inst, t0, next, n, osc, gain }
+  const ROLL = { guitar: [0.2, 0.05], drum: [0.24, 0.04], flute: [0.26, 0.09] }; // s between notes: start, full
+  const ROOT = { guitar: 196, drum: 98, flute: 392 };
+  function stopRoll(fade = 0.08) {
+    if (!roll) return;
+    const t = ctx.currentTime;
+    roll.gain.gain.cancelScheduledValues(t);
+    roll.gain.gain.setTargetAtTime(0, t, fade / 3);
+    roll.osc.stop(t + fade + 0.05);
+    roll = null;
+  }
+  function rollNotes() { // called every frame from update(): schedules the next notes a little ahead
+    if (!roll) return;
+    const now = ctx.currentTime;
+    if (now - roll.t0 > CHARGE.time + CHARGE.flash + 6) { stopRoll(); return; } // safety: lost release
+    while (roll.next < now + 0.08) {
+      const u = Math.min(1, (roll.next - roll.t0) / CHARGE.time);
+      const [slow, fast] = ROLL[roll.inst];
+      const when = Math.max(0, roll.next - now);
+      const k = roll.n++;
+      if (roll.inst === 'drum') {
+        const hand = k % 2 ? 1.02 : 0.98;
+        play('drm_c', { gain: 0.25 + 0.45 * u * (k % 4 === 0 ? 1.2 : 1), rate: hand * (1 + 0.25 * u), when });
+      } else if (roll.inst === 'guitar') {
+        play(`gtr_c_${k % 2 ? 'u' : 'd'}s`, { gain: 0.25 + 0.35 * u, rate: 1 + 0.12 * u, when });
+      } else {
+        play('flt_c_legato', { gain: 0.2 + 0.3 * u, rate: 1 + 0.5 * u, when });
+      }
+      roll.next += slow + (fast - slow) * u;
+    }
+  }
+  events.on('chargeStart', ({ instrument }) => {
+    if (!live()) return;
+    stopRoll();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = instrument === 'flute' ? 'sine' : 'triangle';
+    osc.frequency.setValueAtTime(ROOT[instrument], t);
+    osc.frequency.exponentialRampToValueAtTime(ROOT[instrument] * 2, t + CHARGE.time);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05, t + CHARGE.time);
+    osc.connect(g).connect(sfxBus);
+    osc.start(t);
+    roll = { inst: instrument, t0: t, next: t, n: 0, osc, gain: g };
+  });
+  events.on('chargeCancel', () => stopRoll());
+
+  // ---- narrator voice (public/vo/game/, world/story.js VOICE): decoded once the context is up; one
+  // line at a time, straight to the master; the rest of the mix dips under it ----
+  const voBuf = new Map();
+  let voLoading = false;
+  let voNow = [];
+  function loadVoice() {
+    if (voLoading || !ctx) return;
+    voLoading = true;
+    for (const [id] of Object.values(VOICE)) {
+      fetch(`${import.meta.env.BASE_URL}vo/game/${id}.mp3`)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((b) => b && ctx.decodeAudioData(b))
+        .then((buf) => buf && voBuf.set(id, buf))
+        .catch(() => {});
+    }
+  }
+  let voWait = []; // lines asked for before the audio was up or decoded: { id, due } (performance s)
+  const nowS = () => performance.now() / 1000;
+  function stopVoice() {
+    voWait = [];
+    const t = ctx?.currentTime ?? 0;
+    for (const s of voNow) { try { s.stop(); } catch { /* not started */ } }
+    voNow = [];
+    duck?.gain.setTargetAtTime(1, t, 0.25);
+  }
+  /**
+   * Plays a narrator line `when` s from now (several queue up). Not ready yet (no key pressed, still
+   * decoding): it waits and starts late, skipping what it missed, while under 1.5 s late.
+   */
+  function voice(id, when = 0, offset = 0) {
+    loadVoice();
+    const buf = voBuf.get(id);
+    if (!live() || !buf) { voWait.push({ id, due: nowS() + when }); return false; }
+    const t = ctx.currentTime + when;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = 1.15;
+    src.connect(g).connect(master);
+    src.start(t, offset);
+    duck.gain.setTargetAtTime(0.5, t, 0.15); // music and effects step back under the voice
+    src.onended = () => {
+      voNow = voNow.filter((s) => s !== src);
+      if (!voNow.length) duck.gain.setTargetAtTime(1, ctx.currentTime, 0.4);
+    };
+    voNow.push(src);
+    return true;
+  }
+
+  // ---- the boss draws a breath far away (main.js, LANDMARK.pull): a low growl and a long inhale
+  // from the Theater's side of the screen, quiet and muffled by the distance ----
+  let noise = null;
+  events.on('bossPull', ({ at }) => {
+    if (!live()) return;
+    if (!noise) {
+      noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    let pan = 0;
+    if (view.camera && at) {
+      const v = new Vector3(at.x, 0, at.z).project(view.camera);
+      pan = Math.max(-0.8, Math.min(0.8, v.x * 0.6));
+    }
+    const t = ctx.currentTime;
+    const out = ctx.createStereoPanner();
+    out.pan.value = pan;
+    out.connect(sfxBus);
+    // growl: two detuned saws sliding down, through a low lowpass
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 260;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.16, t + 0.5);
+    g.gain.setTargetAtTime(0, t + 2.2, 0.35);
+    lp.connect(g).connect(out);
+    for (const f of [52, 55.5]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 3);
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + 3.6);
+    }
+    // inhale: noise through a band-pass sweeping down, swelling then cut
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(1800, t);
+    bp.frequency.exponentialRampToValueAtTime(320, t + 2.8);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0, t);
+    ng.gain.linearRampToValueAtTime(0.1, t + 2.4);
+    ng.gain.linearRampToValueAtTime(0, t + 2.9);
+    src.connect(bp).connect(ng).connect(out);
+    src.start(t);
+    src.stop(t + 3);
+  });
+  events.on('chargeFull', () => play('combo_glint', { gain: 0.9, rate: 1.5 }));
+  events.on('chargeRelease', ({ instrument, p, perfect }) => {
+    stopRoll();
+    const gain = 0.45 + 0.55 * p;
+    if (instrument === 'guitar') play('gtr_c_df', { gain, bus: 'hero' });
+    else if (instrument === 'drum') play('drm_c', { gain, rate: 0.85, bus: 'hero' });
+    else play('flt_c', { gain, bus: 'hero' });
+    if (p >= 0.3) play(`${PREFIX[instrument]}_combo`, { gain: gain * 0.9, bus: 'hero' });
+    if (p >= 1) play('combo_finale', { gain: perfect ? 1 : 0.7, rate: perfect ? 1.06 : 1, bus: 'hero' });
+    if (perfect) play('band_bonus', { gain: 0.8, bus: 'hero' });
+  });
   events.on('qteMiss', () => play('ui_deny')); // boss phase 3: wrong arrow
 
   // ---- drum quakes / flute held beams (sound lands with the hit, not with the key press) ----
@@ -554,6 +731,13 @@ export function createAudio(events) {
   events.on('beamTick', ({ kind }) => {
     if (kind === 'beam') play('flt_c_legato', { gain: 0.45, rate: 1 + Math.random() * 0.02, bus: 'hero' });
     else play('flt_g_legato', { gain: 0.3, rate: 1.5 });
+  });
+
+  // ---- combo elements (sounds/elem_*: quiet, the instruments stay on top) ----
+  events.on('element', ({ kind, at, stacks = 1, step = 0 }) => {
+    if (kind === 'zap') play('elem_zap', { at, rate: 2 ** ((step * 70) / 1200) }); // a chain climbs a little per jump
+    else if (kind === 'chill') play('elem_chill', { at, rate: CHILL_RATE[Math.min(stacks, 3)] });
+    else play(`elem_${kind}`, { at });
   });
 
   // ---- combat (layer A) ----
@@ -707,6 +891,16 @@ export function createAudio(events) {
     const dt = Math.min(0.1, Math.max(0, t - lastUpdate));
     lastUpdate = t;
     music.update(paused);
+    if (paused) stopRoll(); else rollNotes();
+    if (voWait.length) { // narrator lines that were waiting for the audio
+      const n = nowS();
+      voWait = voWait.filter((w) => {
+        if (n - w.due > 1.5) return false;
+        if (!voBuf.has(w.id)) return true;
+        voice(w.id, Math.max(0, w.due - n), Math.max(0, n - w.due));
+        return false;
+      });
+    }
     view.camera = camera ?? view.camera;
     view.pos = player.position;
     const s = player.state;
@@ -840,6 +1034,9 @@ export function createAudio(events) {
   return {
     ready,
     play,
+    voice,
+    stopVoice,
+    loadVoice,
     update,
     setZone(id) {
       zone = id;
@@ -855,6 +1052,13 @@ export function createAudio(events) {
     get inDome() { return inDome; },
     get context() { return ctx; },
     setMusicHits(h) { music?.setHits(h); },
+    /** Seconds to the next beat of the Hits song (null before the audio starts). Drum element. */
+    untilBeat() {
+      if (!ctx || music?.origin == null) return null;
+      const beatLen = 60 / GROOVE.bpm;
+      const t = ctx.currentTime - music.origin;
+      return t < 0 ? -t : beatLen - (t % beatLen);
+    },
     /** Settings volume, 0..1 each. Safe before the audio context exists (applied when it starts). */
     setVolume({ music: m = vol.music, sfx = vol.sfx } = {}) {
       vol.music = m;

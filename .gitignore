@@ -5,3 +5,6 @@ dist/
 Context/.edit-log.lock
 Context/.edit-log-*.tmp
 Context/archive/edit-log/.edit-log-*.tmp
+
+# brainstorming visual companion mockups
+.superpowers/

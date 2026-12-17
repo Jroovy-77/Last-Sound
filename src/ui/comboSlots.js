@@ -1,8 +1,8 @@
 // Which skills fill the 4 rows of the combo list (ui/hud.js). Pure: no DOM.
-// status(id): 'ready' | 'cooling' | 'locked' | null (not on this list: unowned / other instrument).
+// status(id): 'try' | 'ready' | 'cooling' | 'locked' | null (not on this list: unowned / other instrument).
 // A row keeps its skill until a better one is waiting: ready beats cooling beats locked.
 export const COMBO_SLOTS = 4;
-const RANK = { ready: 0, cooling: 1, locked: 2 };
+const RANK = { try: -1, ready: 0, cooling: 1, locked: 2 }; // try: just taken from a card (hud.js)
 
 export function pickSlots(prev, ids, status, size = COMBO_SLOTS) {
   const rank = (id) => RANK[status(id)];

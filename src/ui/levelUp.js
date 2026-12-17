@@ -1,6 +1,7 @@
-import { COMBOS, SKILLS, INSTRUMENTS, INSTRUMENT_INFO, SKILL_LEVELS, SOUND } from '../config.js';
+import { COMBOS, SKILLS, SPECIALS, INSTRUMENTS, INSTRUMENT_INFO, SKILL_LEVELS, SOUND } from '../config.js';
 import { cardFog, backGlow, smudge } from './hazeArt.js';
-import { skillIcon } from './icons.js';
+import { skillIcon, patternIcon } from './icons.js';
+import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, cardStats } from './cardInfo.js';
 
 // Sound bar (left edge, vertical, fills bottom-up) + upgrade cards (docs/ui-design.md 6.9):
 // each card is a patch of fog; the selected one is lit from behind.
@@ -8,6 +9,8 @@ import { skillIcon } from './icons.js';
 // One card is always selected (starts at the first): ← → or A / D move, Enter takes it (or a click).
 // Cards: unlock a combo skill · level a skill up (Lv2 dmg, Lv3 cooldown, Lv4 size, Lv5 double cast) ·
 // a new instrument · louder (+damage to everything).
+// A skill card reads like a Hades boon (plan keepdetail-4-8/02): the combo's arrows, its pattern,
+// one sentence, real numbers (before → after on a level-up) and keyword tags (ui/cardInfo.js).
 
 const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const LEVEL_TEXT = {
@@ -74,6 +77,35 @@ export function createLevelUp(root, events, combat) {
     return out;
   }
 
+  /** Body of a card for a combo / special: built when shown, so the levels are the current ones. */
+  function skillBody(id) {
+    const s = SKILLS[id];
+    const inst = combat.instruments.current;
+    const level = combat.skills.level(id);
+    const kind = level > 0 ? `Level up · Lv${level} → Lv${level + 1}`
+      : SPECIALS[id] ? `New ${INSTRUMENT_INFO[SPECIALS[id].instrument].name} special` : 'New combo';
+    const pat = patternOf(id, inst);
+    const stats = level > 0
+      ? cardStats(id, level, inst).map((r) => `<li>${r.label} <s>${r.from}</s> → <em>${r.to}</em></li>`)
+      : skillStats(id, 1, inst).filter((r) => r.key !== 'casts' && r.key !== 'size').map((r) => `<li>${r.label} <em>${r.text}</em></li>`);
+    const tags = tagsOf(id, inst);
+    return `<small class="lu-kind">${kind}</small><b>${s.name}${level > 0 ? ` Lv${level + 1}` : ''}</b>` +
+      `<span class="lu-keys">${s.keys.map((k) => `<kbd>${ARROW[k]}</kbd>`).join('')}</span>` +
+      `<span class="lu-pat">${patternIcon(pat)}${PATTERN_NAME[pat]}</span>` +
+      `<span class="lu-desc">${describe(id, inst)}</span>` +
+      `<ul class="lu-stats">${stats.join('')}</ul>` +
+      (tags.length ? `<span class="lu-tags">${tags.map((t) => `<i>${t}</i>`).join('')}</span>` : '');
+  }
+
+  function cardBody(c) {
+    if (SKILLS[c.id]) return skillBody(c.id);
+    if (c.id === 'louder') {
+      return `<small class="lu-kind">Power</small><b>${c.title}</b><span class="lu-desc">${c.desc}</span>` +
+        `<ul class="lu-stats"><li>Damage <s>x${state.damage.toFixed(2)}</s> → <em>x${(state.damage + SOUND.damageCard).toFixed(2)}</em></li></ul>`;
+    }
+    return `<b>${c.title}</b><span>${c.desc}</span>`;
+  }
+
   let sel = 0;
   function select(i) {
     sel = (i + cards.length) % cards.length;
@@ -93,7 +125,7 @@ export function createLevelUp(root, events, combat) {
     events.emit('cardsOpen'); // any card panel (level-up or a page of music): first-time hint
     panel.innerHTML = `<h2>${heading}</h2><div class="lu-cards">` +
       cards.map((c, i) => `<button class="lu-card ${c.kind}" data-i="${i}"${c.color ? ` style="--c:${c.color};--glow:${c.glow}"` : ''}>` +
-        `${skillIcon(c.id)}<b>${c.title}</b><span>${c.desc}</span></button>`).join('') + '</div>' +
+        `${skillIcon(c.id)}${cardBody(c)}</button>`).join('') + '</div>' +
       '<p class="lu-hint"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> choose · <kbd class="wide">Enter</kbd> take</p>';
     panel.hidden = false;
     select(0);
@@ -110,10 +142,11 @@ export function createLevelUp(root, events, combat) {
 
   function pick(i) {
     if (!cards?.[i]) return;
+    const { id, kind } = cards[i];
     cards[i].apply();
     cards = null;
     panel.hidden = true;
-    events.emit('cardPick', { index: i });
+    events.emit('cardPick', { index: i, id, kind });
     if (offers.length) show(...offers.shift());
     else if (queued > 0) { queued--; open(); }
   }
