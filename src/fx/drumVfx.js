@@ -53,5 +53,23 @@ export function createDrumVfx(kit) {
       impact(pos, RED, 0.55 + 0.25 * k);
       dust(pos, n(2, k), 0.5);
     },
+
+    // ---------------- Marching Beat ----------------
+    /** Every step: a small red footprint burnt into the floor and a puff of dust. */
+    marchStep(at, k) {
+      scars.splat(at, RED, 0.35 + 0.1 * k);
+      dust(at, 1, 0.4);
+      embers({ x: at.x, y: 0.15, z: at.z }, RED, 1, 0.4);
+    },
+    /** Every 4th step (the downbeat): a stomp ring that hits, shards skimming out low. */
+    marchBeat(at, radius, k) {
+      soundWaves(at, RED, radius, 1, { life: 0.3, opacity: 0.7 + 0.25 * k });
+      ringBurst(at, radius * 0.4, RED);
+      scars.splat(at, RED, 0.8);
+      dust(at, n(3, k), radius * 0.5);
+    },
+    marchHit(pos, k) {
+      impact(pos, RED, 0.45 + 0.2 * k);
+    },
   };
 }

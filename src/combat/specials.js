@@ -240,11 +240,13 @@ export const SPECIAL_CASTS = {
       if (walked < spec.stepLength) return;
       walked = 0;
       steps++;
-      c.fx.disc(at, 0.2, { color: c.tint, life: 0.9, opacity: 0.3 + 0.35 * c.k });
+      c.dfx.marchStep(at, c.k);
       if (steps % 4) return;
-      c.fx.ring(at, spec.radius, { color: c.tint, life: 0.25, opacity: 0.25 + 0.3 * c.k });
-      c.fx.puff(at, { n: 8, k: c.k, radius: 1 });
-      for (const e of hitsRing(c.enemies.list, at, spec.radius)) c.hit(e, spec, at);
+      c.dfx.marchBeat(at, spec.radius, c.k);
+      for (const e of hitsRing(c.enemies.list, at, spec.radius)) {
+        c.hit(e, spec, at);
+        if (e.alive) c.dfx.marchHit(e.position, c.k);
+      }
     }));
     return null;
   },

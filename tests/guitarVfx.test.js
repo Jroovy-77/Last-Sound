@@ -26,7 +26,7 @@ function fakeContext() {
       { alive: true, radius: 0.4, hp: 99, position: pos(2.5, 0.5) },
     ],
   };
-  const player = { position: pos(0, 0), state: { moving: false, facing: 0 } };
+  const player = { position: pos(0, 0), state: { moving: false, facing: 0 }, boost() {} };
   const effects = [];
   const c = {
     player, enemies, scene: new THREE.Scene(), events: { emit() {} },
@@ -71,6 +71,17 @@ describe('guitar specials VFX', () => {
     expect(fxCalls).toEqual([]);
     expect(gfxCalls).toEqual([]);
     expect(dfxCalls).toContain('pound');
+  });
+
+  it('Marching Beat draws only through dfx', () => {
+    const { c, fxCalls, dfxCalls } = fakeContext();
+    const effects = [];
+    c.addEffect = (e) => effects.push(e);
+    SPECIAL_CASTS.march({ ...SPECIALS.march.drum, level: 1 }, c);
+    for (let i = 0; i < 40; i++) { c.player.position.x += 0.5; effects[0].update(0.016); }
+    expect(fxCalls).toEqual([]);
+    expect(dfxCalls).toContain('marchStep');
+    expect(dfxCalls).toContain('marchBeat');
   });
 
 });
