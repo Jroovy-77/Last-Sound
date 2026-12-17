@@ -43,11 +43,11 @@ export async function createSoundPanel(audio, events, getPlayer) {
   const sim = section('Simulate events');
   const chain = (n, gap, fn) => { for (let i = 0; i < n; i++) setTimeout(fn, i * gap * 1000); };
   sim.append(
-    btn('8 hits at once', () => { const e = near(); for (let i = 0; i < 8; i++) events.emit('hit', { enemy: e(3 + i, 0), damage: 1 }); }),
-    btn('heavy + stun', () => events.emit('hit', { enemy: near()(-4, 2), damage: 2.5, stun: true })),
+    btn('8 hits at once', () => { const e = near(); for (let i = 0; i < 8; i++) events.emit('hit', { enemy: e(3 + i, 0), damage: 10 }); }),
+    btn('heavy + stun', () => events.emit('hit', { enemy: near()(-4, 2), damage: 25, stun: true })),
     btn('kill chain ×8', () => chain(8, 0.25, () => events.emit('kill', { enemy: near()((Math.random() - 0.5) * 16, 4) }))),
     btn('multi-kill (one attack)', () => { const id = Math.random(); for (let i = 0; i < 4; i++) events.emit('kill', { enemy: near()(i, 1), attackId: id }); }),
-    btn('far left / far right hit', () => { events.emit('hit', { enemy: near()(-22, 0), damage: 1 }); setTimeout(() => events.emit('hit', { enemy: near()(22, 0), damage: 1 }), 400); }),
+    btn('far left / far right hit', () => { events.emit('hit', { enemy: near()(-22, 0), damage: 10 }); setTimeout(() => events.emit('hit', { enemy: near()(22, 0), damage: 10 }), 400); }),
     btn('guitar: press ×4 (strum d/u)', () => chain(4, 0.4, () => events.emit('attack', { chord: 'C', instrument: 'guitar', kind: 'press' }))),
     btn('guitar: hold ×4 (soft)', () => chain(4, 0.4, () => events.emit('attack', { chord: 'G', instrument: 'guitar', kind: 'held' }))),
     btn('drum: press after idle (flam)', () => events.emit('attack', { chord: 'C', instrument: 'drum', kind: 'press' })),
@@ -73,7 +73,7 @@ export async function createSoundPanel(audio, events, getPlayer) {
   }
   mon.appendChild(btn('swarm: 6 stalkers hit at once', () => {
     const e = near();
-    for (let i = 0; i < 6; i++) events.emit('hit', { enemy: { ...e(i * 2 - 5, 3), alive: true }, damage: 1 });
+    for (let i = 0; i < 6; i++) events.emit('hit', { enemy: { ...e(i * 2 - 5, 3), alive: true }, damage: 10 });
   }));
 
   const ten = section('Tension bed');

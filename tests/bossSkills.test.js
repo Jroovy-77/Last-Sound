@@ -257,7 +257,7 @@ describe('runner hardening', () => {
 
 describe('boss buff (2026-12-17)', () => {
   it('has more HP, shorter rests and faster skills', () => {
-    expect(BOSS.heartHp).toEqual([38, 48]);
+    expect(BOSS.heartHp).toEqual([380, 480]);
     expect(BOSS.skills.rest).toEqual([1.1, 0.7]);
     expect(BOSS.skills.recover).toBe(0.45);
     expect(BOSS.skills.slam.tell).toEqual([1.0, 0.9]);

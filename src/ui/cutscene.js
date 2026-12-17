@@ -1114,6 +1114,8 @@ export function createCutscene(root, opts = {}) {
 
   // ---- run ----
   let last = 0;
+  let loading = false; // play() called, art and narration still loading (the screen is already black)
+  let skipped = false;
   function tick(ts) {
     if (!active) return;
     if (!active.hold) active.t += Math.min(0.05, (ts - last) / 1000);
@@ -1144,15 +1146,22 @@ export function createCutscene(root, opts = {}) {
 
   return {
     ready,
-    get active() { return !!active; },
+    get active() { return !!active || loading; },
     async play(name) {
+      // black at once (the game never shows between Start and the first shot); the picture fades in once loaded
+      el.hidden = false;
+      el.classList.remove('run');
+      subEl.style.opacity = 0;
+      loading = true;
+      skipped = false;
       await ready;
       await loadVoice(name);
+      loading = false;
+      if (skipped) { el.hidden = true; return; } // skipped while it loaded
       resize();
       grain ||= c.createPattern(grainTile(), 'repeat');
       addEventListener('resize', resize);
-      el.hidden = false;
-      subEl.style.opacity = 0;
+      el.classList.add('run');
       return new Promise((done) => {
         active = { name, t: 0, done, sfx: sound(name), lastSub: null, hold: false };
         last = performance.now();
@@ -1163,7 +1172,9 @@ export function createCutscene(root, opts = {}) {
     seek(t) { if (active) { active.hold = t != null; if (t != null) active.t = t; } },
     /** Keys while a cutscene runs: Esc / Enter / Space skip; everything else is swallowed. */
     handleKey(e) {
-      if (['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code)) finish();
+      if (!['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code)) return;
+      if (loading) skipped = true;
+      else finish();
     },
   };
 }

@@ -191,6 +191,8 @@ export function createSpecialVfx(scene) {
   }
 
   return {
+    /** Any special still on screen (rings, bolts, discs...). */
+    get busy() { return live.size > 0; },
     calm,
     seg,
     bolt,

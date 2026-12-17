@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createEvents } from '../src/core/events.js';
 import { createTutorialQuest } from '../src/world/tutorialQuest.js';
 
-function setup({ skills = true, insts = true } = {}) {
+function setup({ skills = true, insts = true, opts = {} } = {}) {
   const events = createEvents();
   const calls = { spawn: [], offerSkills: 0, offerInstruments: 0, finish: 0 };
   const spawned = [];
@@ -19,45 +19,41 @@ function setup({ skills = true, insts = true } = {}) {
     onChange() {},
     onFinish() { calls.finish++; },
   };
-  const quest = createTutorialQuest({ events, hooks });
+  const quest = createTutorialQuest({ events, hooks, ...opts });
   const killAll = (list) => list.forEach((enemy) => events.emit('kill', { enemy }));
   return { events, quest, calls, spawned, killAll };
 }
 
 /** Plays the quest up to (entering) the given step. */
 function playTo(t, step) {
-  const { quest, events, spawned, killAll } = t;
+  const { quest, spawned, killAll } = t;
   quest.start();
-  if (step === 'move') return;
-  ['KeyW', 'KeyA', 'KeyS', 'KeyD'].forEach((k) => quest.press(k));
+  if (step === 'bar') return;
+  killAll(spawned.slice(0, 4)); // the bar's 4
   if (step === 'dash') return;
   quest.update(0.1, { dashing: true });
-  if (step === 'fight') return;
-  killAll(spawned.slice(0, 2));
   if (step === 'skillCard') return;
-  events.emit('cardPick', { index: 0 });
+  t.events.emit('cardPick', { index: 0 });
 }
 
 describe('tutorial quest', () => {
-  it('walks all steps in order', () => {
+  it('walks all steps in order, starting on the bar', () => {
     const t = setup();
     const { quest, events, calls, spawned, killAll } = t;
     quest.start();
     expect(quest.active).toBe(true);
-    expect(quest.step).toBe('move');
-    ['KeyW', 'KeyA', 'KeyS', 'KeyD'].forEach((k) => quest.press(k));
+    expect(quest.step).toBe('bar');
+    expect(calls.spawn).toEqual([4]);
+    killAll(spawned.slice(0, 4));
     expect(quest.step).toBe('dash');
     quest.update(0.1, { dashing: true });
-    expect(quest.step).toBe('fight');
-    expect(calls.spawn).toEqual([2]);
-    killAll(spawned.slice(0, 2));
     expect(quest.step).toBe('skillCard');
     expect(calls.offerSkills).toBe(1);
     events.emit('cardPick', { index: 0 });
     expect(quest.step).toBe('combo');
-    expect(calls.spawn).toEqual([2, 3]);
+    expect(calls.spawn).toEqual([4, 3]);
     events.emit('cast', { id: 'wave' });
-    killAll(spawned.slice(2, 5));
+    killAll(spawned.slice(4, 7));
     expect(quest.step).toBe('instCard');
     expect(calls.offerInstruments).toBe(1);
     events.emit('cardPick', { index: 0 });
@@ -72,51 +68,39 @@ describe('tutorial quest', () => {
     const t = setup();
     const { quest, spawned, killAll } = t;
     quest.start();
-    expect(quest.text).toBe('Move: W A S D 0/4');
-    quest.press('KeyW');
-    expect(quest.text).toBe('Move: W A S D 1/4');
-    ['KeyA', 'KeyS', 'KeyD'].forEach((k) => quest.press(k));
+    expect(quest.text).toBe('Play the chords: ↑ ↓ ← → 0/4');
+    killAll(spawned.slice(0, 1));
+    expect(quest.text).toBe('Play the chords: ↑ ↓ ← → 1/4');
+    killAll(spawned.slice(1, 4));
     expect(quest.text).toBe('Dash: Shift');
     quest.update(0.1, { dashing: true });
-    expect(quest.text).toBe('Defeat them with the arrow keys 0/2');
-    killAll(spawned.slice(0, 1));
-    expect(quest.text).toBe('Defeat them with the arrow keys 1/2');
-    killAll(spawned.slice(1, 2));
     expect(quest.text).toBe('Choose a skill');
     t.events.emit('cardPick', { index: 0 });
     expect(quest.text).toBe('Cast your skill (↑ → ↑) 0/1 · Defeat 0/3');
     t.events.emit('cast', { id: 'wave' });
-    killAll(spawned.slice(2, 3));
+    killAll(spawned.slice(4, 5));
     expect(quest.text).toBe('Cast your skill (↑ → ↑) 1/1 · Defeat 1/3');
-    killAll(spawned.slice(3, 5));
+    killAll(spawned.slice(5, 7));
     expect(quest.text).toBe('Choose an instrument');
     t.events.emit('cardPick', { index: 0 });
     expect(quest.text).toBe('Switch instrument: Q / E');
   });
 
-  it('counts each WASD key once', () => {
-    const t = setup();
-    t.quest.start();
-    for (let i = 0; i < 5; i++) t.quest.press('KeyW');
-    t.quest.press('KeyX');
-    expect(t.quest.text).toBe('Move: W A S D 1/4');
-  });
-
   it('ignores kills of other enemies', () => {
     const t = setup();
-    playTo(t, 'fight');
+    playTo(t, 'bar');
     t.events.emit('kill', { enemy: {} });
-    expect(t.quest.text).toBe('Defeat them with the arrow keys 0/2');
+    expect(t.quest.text).toBe('Play the chords: ↑ ↓ ← → 0/4');
   });
 
-  it('respawns a target when step 5 runs out of monsters', () => {
+  it('respawns a target when the combo step runs out of monsters', () => {
     const t = setup();
     playTo(t, 'combo');
     expect(t.quest.step).toBe('combo');
-    t.killAll(t.spawned.slice(2, 5));
+    t.killAll(t.spawned.slice(4, 7));
     expect(t.quest.step).toBe('combo');
     t.quest.update(0.1, { dashing: false });
-    expect(t.calls.spawn).toEqual([2, 3, 1]);
+    expect(t.calls.spawn).toEqual([4, 3, 1]);
     expect(t.quest.text).toBe('Cast your skill (↑ → ↑) 0/1 · Defeat 3/3');
     t.events.emit('cast', { id: 'wave' });
     expect(t.quest.step).toBe('instCard');
@@ -124,9 +108,9 @@ describe('tutorial quest', () => {
 
   it('stop() detaches from events', () => {
     const t = setup();
-    playTo(t, 'fight');
+    t.quest.start();
     t.quest.stop();
-    t.killAll(t.spawned.slice(0, 2));
+    t.killAll(t.spawned);
     t.events.emit('cardPick', { index: 0 });
     t.events.emit('switch', {});
     expect(t.calls.offerSkills).toBe(0);
@@ -144,6 +128,22 @@ describe('tutorial quest', () => {
     const t = setup();
     t.quest.start();
     t.events.emit('cardPick', { index: 0 });
-    expect(t.quest.step).toBe('move');
+    expect(t.quest.step).toBe('bar');
+  });
+
+  it('the bar can take its monsters from outside (a group per chord) and counts only those', () => {
+    const t = setup({ opts: { barCount: 5, barSpawn: false } });
+    t.quest.start();
+    expect(t.calls.spawn).toEqual([]); // nothing spawned for the bar itself
+    expect(t.quest.text).toBe('Play the chords: ↑ ↓ ← → 0/5');
+    const groupA = [{}, {}, {}];
+    t.quest.adopt(groupA);
+    t.killAll(groupA);
+    t.events.emit('kill', { enemy: {} }); // not the quest's
+    expect(t.quest.text).toBe('Play the chords: ↑ ↓ ← → 3/5');
+    const groupB = [{}, {}];
+    t.quest.adopt(groupB);
+    t.killAll(groupB);
+    expect(t.quest.step).toBe('dash');
   });
 });

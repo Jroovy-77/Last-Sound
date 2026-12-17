@@ -1,4 +1,4 @@
-import { INSTRUMENTS, INSTRUMENT_INFO, SKILLS as COMBOS, SPECIALS, COMBO_ORDER, COMBO_WINDOW, SKILL_LEVELS } from '../config.js';
+import { INSTRUMENTS, INSTRUMENT_INFO, SKILLS as COMBOS, SPECIALS, COMBO_ORDER, COMBO_WINDOW, SKILL_LEVELS, PLAYER } from '../config.js';
 import { addMotes } from './motes.js';
 import { ember, puff, smudge, fogBank, hazeRgb } from './hazeArt.js';
 import { skillIcon } from './icons.js';
@@ -76,6 +76,9 @@ export function createHud(root, events) {
        <div class="window"><i></i></div>
      </div>
      <div id="hud-combos">
+       <div id="hud-dash" aria-hidden="true"><div class="cd"><i></i></div>
+         <img class="dash-icon" src="./icons/ability_dash.png" alt="">
+         <span class="cdt"></span></div>
        ${ROWS.map((id) => `<div class="combo locked${SPECIALS[id] ? ' special' : ''}" data-id="${id}" hidden>
           <div class="cd"><i></i></div>
           <span class="keys">${COMBOS[id].keys.map((k) => `<b>${arrow(k)}</b>`).join('')}</span>
@@ -167,6 +170,11 @@ export function createHud(root, events) {
   const hintEl = root.querySelector('#hud-hint');
   const hintKeyEl = hintEl.querySelector('.h-key');
   const hintName = hintEl.querySelector('b');
+  // dash (Shift) cooldown: a small chip left of the combo list, only while it recharges
+  const dashEl = root.querySelector('#hud-dash');
+  const dashFog = dashEl.querySelector('.cd i');
+  const dashText = dashEl.querySelector('.cdt');
+  let dashKey = '';
 
   function renderHearts(h, max) {
     if (max !== maxHearts) {
@@ -255,8 +263,22 @@ export function createHud(root, events) {
       bannerTimer = setTimeout(() => bannerEl.classList.remove('show'), 2600);
     },
 
-    update({ hearts: h, maxHearts: max, combat }) {
+    update({ hearts: h, maxHearts: max, combat, dash = 0 }) {
       if (h !== hearts || max !== maxHearts) renderHearts(h, max);
+
+      const dk = dash > 0 ? dash.toFixed(1) : '';
+      if (dk !== dashKey) {
+        if (!dk) replay(dashEl, 'ready'); // warm flash as it fades out
+        else if (!dashKey) dashEl.classList.remove('ready');
+        dashEl.classList.toggle('on', !!dk);
+        if (dk) {
+          dashText.textContent = dk;
+          const f = Math.min(1, dash / PLAYER.dashCooldown);
+          dashFog.style.transform = `translateX(${((1 - f) * 100).toFixed(1)}%)`;
+          dashFog.style.opacity = (0.55 + 0.45 * f).toFixed(2);
+        }
+        dashKey = dk;
+      }
 
       const { instruments, skills, tracker } = combat;
       const ik = instruments.current + '|' + instruments.owned.join(',');

@@ -1530,3 +1530,222 @@ Tab Context:
 ยังเหลือปัญหาไอคอนซ้อนกันเวลาเป้าหมายอยู่ทิศใกล้กัน ส่วนเรื่องชนแถบ Sound ทางซ้ายฉันยังไม่ได้เช็คที่ 1920 เพราะภาพจาก browser pane ตัดไม่เห็นด้านนั้น
 
 ให้ฉันแก้ไอคอนซ้อนกันด้วยไหม
+
+=== USER 2026-12-17T13:33:47.998Z ===
+ยังไม่ตรง
+
+=== USER 2026-12-17T13:33:47.998Z ===
+[Image: source: C:\Users\HOME\AppData\Local\Temp\claude\235701192985f088\0002e202-95e0-492c-8bba-32251f13d93a\images\2.webp]
+
+=== ASSISTANT 2026-12-17T13:34:00.423Z ===
+[tool_use Bash] {"command":"cd \"/d/Last Sound\"; grep -n \"Camera(\" src/world/camera.js | head; cat src/ui/edgeMarkers.js | sed -n 20,80p; git diff --stat"}
+
+=== USER 2026-12-17T13:34:03.001Z ===
+[tool_result] 6:export function createIsoCamera(aspect) {
+7:  const camera = new THREE.PerspectiveCamera(CAMERA.fov, aspect, 1, CAMERA.far);
+</svg>`;
+
+const PAD = 26; // px from the window edge to the marker centre
+const PAD_TOP = 80; // keep clear of the XP bar / hearts row
+const v = new THREE.Vector3();
+
+export function createEdgeMarkers(root) {
+  const layer = document.createElement('div');
+  layer.id = 'hud-edgemarks';
+  root.appendChild(layer);
+  const marks = new Map(); // target -> element
+  const free = [];
+  const minimap = root.querySelector('#hud-minimap');
+  let avoid = null; // minimap box grown by PAD, refreshed each update
+
+  function get(target, kind) {
+    let el = marks.get(target);
+    if (el && el.dataset.kind !== kind) { el.remove(); free.push(el); el = null; }
+    if (!el) {
+      el = free.pop() || document.createElement('div');
+      el.dataset.kind = kind;
+      el.className = `edgemark ${kind}`;
+      el.innerHTML = `<i class="edgemark-arrow"></i><span class="edgemark-icon">${kind === 'boss' ? DEMON : BOX}</span>`;
+      layer.appendChild(el);
+      marks.set(target, el);
+    }
+    return el;
+  }
+
+  /** Places (or hides) one marker; returns true when it is shown. */
+  function place(el, x, y, z, camera, w, h, from) {
+    v.set(x, y, z).project(camera);
+    const sx = (v.x + 1) * 0.5 * w;
+    const sy = (1 - v.y) * 0.5 * h;
+    if (sx > 0 && sx < w && sy > 0 && sy < h) return false; // on screen: the thing itself is visible
+    // Slide from the kid on screen towar… [ตัด 4762 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T13:34:19.323Z ===
+[tool_use Edit] {"replace_all":false,"file_path":"D:\\Last Sound\\src\\ui\\edgeMarkers.js","old_string":"    v.set(x, y, z).project(camera);\n    const sx = (v.x + 1) * 0.5 * w;\n    const sy = (1 - v.y) * 0.5 * h;\n    if (sx > 0 && sx < w && sy > 0 && sy < h) return false; // on screen: the thing itself is visible","new_string":"    // Perspective camera: a point behind the camera (often a target far down-screen) projects mirrored\n    // through the centre. Then use its view-space direction instead, pushed far off screen.\n    vs.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);\n    let sx, sy;\n    if (vs.z > -camera.near) {\n      const len = Math.hypot(vs.x, vs.y) || 1;\n      sx = w / 2 + (vs.x / len) * 1e5;\n      sy = h / 2 - (vs.y / len) * 1e5;\n    } else {\n      v.set(x, y, z).project(camera);\n      sx = (v.x + 1) * 0.5 * w;\n      sy = (1 - v.y) * 0.5 * h;\n      if (sx > 0 && sx < w && sy > 0 && sy < h) return false; // on screen: the thing itself is visible\n    }"}
+
+=== ASSISTANT 2026-12-17T13:34:20.289Z ===
+[tool_use Edit] {"replace_all":false,"file_path":"D:\\Last Sound\\src\\ui\\edgeMarkers.js","old_string":"const v = new THREE.Vector3();","new_string":"const v = new THREE.Vector3();\nconst vs = new THREE.Vector3(); // view space"}
+
+=== USER 2026-12-17T13:34:20.412Z ===
+[tool_result] The file D:\Last Sound\src\ui\edgeMarkers.js has been updated successfully.
+
+You may not have seen this part of the file. Its first lines and the lines around your edit:
+1	import * as THREE from 'three';
+2	
+3	// Off-screen markers on the screen edge: a box for each unbroken cage (pages of music),
+...
+48	
+49	  /** Places (or hides) one marker; returns true when it is shown. */
+50	  function place(el, x, y, z, camera, w, h, from) {
+[your edit]
+65	    // Slide from the kid on screen toward the target until it meets the inset rectangle,
+66	    // so the marker sits on the real line kid -> target.
+67	    const L = PAD, R = w - PAD, T = PAD_TOP, B = h - PAD;
+
+=== USER 2026-12-17T13:34:20.740Z ===
+[tool_result] The file D:\Last Sound\src\ui\edgeMarkers.js has been updated successfully.
+
+You may not have seen this part of the file. Its first lines and the lines around your edit:
+1	import * as THREE from 'three';
+2	
+3	// Off-screen markers on the screen edge: a box for each unbroken cage (pages of music),
+...
+22	const PAD = 26; // px from the window edge to the marker centre
+23	const PAD_TOP = 80; // keep clear of the XP bar / hearts row
+24	const v = new THREE.Vector3();
+[your edit]
+26	
+27	export function createEdgeMarkers(root) {
+28	  const layer = document.createElement('div');
+
+=== ASSISTANT 2026-12-17T13:34:26.389Z ===
+[tool_use mcp__Claude_Browser__preview_start] {"name":"vite-alt"}
+
+=== USER 2026-12-17T13:34:31.968Z ===
+[tool_result] {
+  "serverId": "fd0a6354-0fb7-4b7c-b5a8-3ef09a0f0dbd",
+  "port": 5177,
+  "name": "vite-alt",
+  "reused": false,
+  "previewId": "preview-local_ba6126dc-b65c-4686-b8ae-b412746ac741",
+  "tabId": "seed",
+  "configuredPort": 5176,
+  "paneGeneration": "93bf0b56"
+}
+Server started. Configured port 5176 was unavailable, so port 5177 was assigned instead. The preview is available at http://localhost:5177. If this server needs port 5176 specifically (e.g. OAuth callbacks, webhooks, CORS): free it if another process holds it, or pick a different "port" in .claude/launch.json if the OS reserves it; setting "autoPort": false there makes the start fail instead of moving. Opened tab "seed" at http://localhost:5177. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+
+The page shows no text or controls on screen yet.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+
+=== ASSISTANT 2026-12-17T13:34:34.434Z ===
+[tool_use mcp__Claude_Browser__find] {"query":"Start"}
+
+=== USER 2026-12-17T13:34:35.805Z ===
+[tool_result] Found 1 match(es) for "Start":
+- button "Start" [ref_8090] type="button"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+
+=== ASSISTANT 2026-12-17T13:34:38.503Z ===
+[tool_use mcp__Claude_Browser__browser_batch] {"actions":[{"name":"computer","input":{"action":"left_click","ref":"ref_8090","action_summary":"Clicks Start"}},{"name":"computer","input":{"action":"wait","duration":4}},{"name":"computer","input":{"action":"key","text":"Escape","action_summary":"Skips cutscene"}},{"name":"computer","input":{"action":"wait","duration":2}},{"name":"computer","input":{"action":"screenshot"}}]}
+
+=== USER 2026-12-17T13:34:45.896Z ===
+[tool_result] [computer:left_click] left_click at (335, 292) [ref_8090]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+[computer:wait] waited 4s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+[computer:key] pressed Escape x1
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+[computer:wait] waited 2s
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+[computer:screenshot] Screenshot size: 800x704
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+[Image: source: C:\Users\HOME\.claude\projects\D--Last-Sound\0002e202-95e0-492c-8bba-32251f13d93a\tool-results\mcp-Claude_Browser-blob-1797514485878-315yyg.jpg]
+
+=== ASSISTANT 2026-12-17T13:34:54.529Z ===
+Markers now match the minimap arrows (up, right, down-right). Walking away to push cages toward the bottom of the screen and check that case too.
+
+=== ASSISTANT 2026-12-17T13:34:56.312Z ===
+[tool_use mcp__Claude_Browser__javascript_tool] {"action":"javascript_exec","text":"const fire=(t,k)=>window.dispatchEvent(new KeyboardEvent(t,{key:k,code:'Key'+k.toUpperCase(),bubbles:true}));document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));fire('keydown','w');fire('keydown','a');await new Promise(r=>setTimeout(r,3500));fire('keyup','w');fire('keyup','a');'ok'"}
+
+=== ASSISTANT 2026-12-17T13:34:57.796Z ===
+[tool_use mcp__Claude_Browser__computer] {"action":"screenshot"}
+
+=== USER 2026-12-17T13:35:01.352Z ===
+[tool_result] "ok"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+
+=== USER 2026-12-17T13:35:01.539Z ===
+[tool_result] [Image: source: C:\Users\HOME\.claude\projects\D--Last-Sound\0002e202-95e0-492c-8bba-32251f13d93a\tool-results\mcp-Claude_Browser-blob-1797514501514-dzgn1t.jpg]
+Screenshot size: 800x704
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+
+=== ASSISTANT 2026-12-17T13:35:04.527Z ===
+[tool_use mcp__Claude_Browser__read_console_messages] {"onlyErrors":true}
+
+=== USER 2026-12-17T13:35:04.629Z ===
+[tool_result] No console logs.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5177/")
+
+=== ASSISTANT 2026-12-17T13:35:12.482Z ===
+แก้ทิศแล้ว ตอนนี้ไอคอนที่ขอบจอชี้ทิศเดียวกับลูกศรบนมินิแมพ
+
+**สาเหตุ:** กล้องเกมเป็นกล้องแบบมีมุมมอง (`PerspectiveCamera`) เป้าหมายที่อยู่ไกลลงไปด้านล่างจอจะไปอยู่หลังกล้อง พอฉายตำแหน่งขึ้นจอแบบนั้นทิศจะกลับด้าน ในภาพของคุณกรงที่จริง ๆ อยู่ซ้ายล่างเลยไปโผล่ขวาบนข้างมินิแมพ
+
+**ที่แก้:** ใน [src/ui/edgeMarkers.js](src/ui/edgeMarkers.js) ถ้าเป้าหมายอยู่หลังกล้อง จะใช้ทิศจริงของมันในมุมกล้องแทน ไอคอนจึงไปอยู่ขอบที่ถูกต้อง ถ้าอยู่หน้ากล้องก็ทำงานเหมือนเดิม
+
+**ผลตรวจ:** ฉันเปิดเกมใน browser pane แล้วเทียบกับมินิแมพสองรอบ
+- **ตอนเริ่มด่าน:** ไอคอนขอบจอ (บน, ขวา, ขวาล่าง) ตรงกับลูกศรบนมินิแมพ
+- **หลังเดินขึ้นไปจนมีกรงอยู่ด้านล่าง:** ไอคอนไปอยู่ขอบล่างถูกทิศ ไม่โดดไปด้านบนแล้ว
+- ไม่มี error ใน console
+
+ระหว่างนี้ `edgeMarkers.js` ถูกแก้จากที่อื่นด้วย ให้ไอคอนวางตามเส้นจากตัวเด็กไปหาเป้าหมายแทนการวางจากกลางจอ ฉันเก็บส่วนนั้นไว้ตามเดิมแล้วแก้ต่อจากมัน

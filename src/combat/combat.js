@@ -65,7 +65,7 @@ export function createCombat({
     const r = applyHit(enemy, spec, origin, damageMult() * dome); // Hits streak bonus (groove.js)
     if (!r) return;
     if (!spec.element) vfx.spark(enemy.position, colorOf(instrument)); // elements draw their own, smaller
-    events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun });
+    events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun, combo: !!spec.combo, band: !!spec.band }); // ui/damageNumbers.js tiers
     if (r.killed) events.emit('kill', { enemy, attackId });
     if (spec.combo && spec.damage) comboElement(enemy, spec, instrument, attackId);
   }
