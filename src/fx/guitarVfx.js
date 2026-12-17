@@ -88,6 +88,15 @@ export function createGuitarVfx(kit, scene) {
       const { dir, d } = dirOf(from, to);
       const s = Math.pow(0.82, i);
       kit.line(from, dir, d, (0.55 + 0.45 * k) * s, ORANGE);
+      // bolt core: a chain of white-hot shards laid along the jump (each with its ink twin = dark rim)
+      const steps = Math.max(3, Math.round(d * 1.6));
+      for (let j = 0; j < steps; j++) {
+        const t = (j + Math.random() * 0.6) / steps;
+        const off = (Math.random() - 0.5) * 0.25; // a little jag sideways, like an arc
+        const p = { x: from.x + dir.x * d * t - dir.z * off, y: rnd(0.55, 0.85), z: from.z + dir.z * d * t + dir.x * off };
+        shard(WHITE, p, { x: dir.x * 3, y: 0, z: dir.z * 3 },
+          { life: rnd(0.18, 0.26), drag: 8, w: 0.05 + 0.03 * k, len: (d / steps) * 1.3, stretch: 0.02, delay: t * 0.05 });
+      }
       impact(to, ORANGE, (0.8 + 0.5 * k) * s);
       scars.stroke(to, dir, ORANGE, 0.9 + 0.4 * s);
     },
@@ -195,6 +204,15 @@ export function createGuitarVfx(kit, scene) {
     },
 
     // ---------------- Feedback Loop ----------------
+    /** End of the loop: a ring of burn strokes on the floor where the rims were. */
+    feedbackEnd(at, radius, k) {
+      const c = n(10, k);
+      for (let i = 0; i < c; i++) {
+        const a = (i / c) * TAU + rnd(-0.15, 0.15);
+        const p = { x: at.x + Math.cos(a) * radius, z: at.z + Math.sin(a) * radius };
+        scars.stroke(p, { x: -Math.sin(a), z: Math.cos(a) }, ORANGE, 0.75); // tangent to the ring
+      }
+    },
     /** Every tick: brush sound rims, one per stack. Shards burst only when the stack count grows
      *  (a full ring every 0.5 s for 6 s buried the fight). */
     feedbackPulse(at, radius, stacks, k) {

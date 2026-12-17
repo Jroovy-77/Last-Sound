@@ -156,6 +156,7 @@ export const SPECIAL_CASTS = {
   feedback(spec, c) {
     let stacks = 0;
     let still = 0;
+    let lastRadius = spec.radius;
     const tick = ticker(spec.tick);
     c.addEffect(lasting(spec.duration, (dt) => {
       if (c.player.state.moving) { stacks = 0; still = 0; } else still += dt;
@@ -164,10 +165,11 @@ export const SPECIAL_CASTS = {
         const at = xz(c.player.position);
         const n = c.player.state.moving ? 1 : stacks;
         const radius = spec.radius + (n - 1) * spec.stackRadius;
+        lastRadius = radius;
         c.gfx.feedbackPulse(at, radius, n, c.k);
         for (const e of hitsRing(c.enemies.list, at, radius)) c.hit(e, { ...spec, damage: spec.damage * (1 + 0.35 * (n - 1)) }, at);
       });
-    }));
+    }, () => c.gfx.feedbackEnd(xz(c.player.position), lastRadius, c.k)));
     return null;
   },
 
