@@ -1,5 +1,5 @@
 ### 2026-12-17 — Q-20261217-vfx-hellclock-feel — ย้อน VFX แล้วทำให้ใกล้ Hell Clock
-- Status: waiting (2026-12-17: ผู้ใช้ตอบแล้ว "เพิ่มชั้นซ้อนก่อน" ไม่ปลดล็อกต้นแบบ; งานย้อน commit แล้วใน `8e46677`; ทำชั้นซ้อน A/B/C + ผู้ใช้ปลดล็อกแล้วทำข้อ 3–4; รอผู้ใช้ดูในเกม ยังไม่ commit)
+- Status: active (2026-12-17: กีตาร์เสร็จบน branch `guitar-specials-vfx`; ต่อด้วย special กลอง แล้วขลุ่ย ทีละท่า — ดู HANDOFF ท้ายไฟล์)
 - Owner: Claude Code (session ที่ส่ง handoff นี้; ไม่ทราบ ID) → session ใหม่รับช่วงเมื่อผู้ใช้สั่ง
 - Goal: การโจมตีปกติ (กดบีทเดียว) + คอมโบพื้นฐาน 4 ท่า (Push Wave, Lullaby Shield, Echo, Finale) ดู "โหด" และเป็นธรรมชาติแบบ Hell Clock; ผู้ใช้ตัดสินจากภาพในเกม
 - Files: `src/fx/vfx.js`, `src/fx/particles.js`, `.claude/skills/last-sound-vfx-style/` (ไฟล์อื่นในรายการย้อนด้านล่างแตะเฉพาะเมื่อผู้ใช้สั่ง)
@@ -49,3 +49,38 @@
 - design `docs/superpowers/specs/2026-12-17-guitar-specials-vfx-design.md`, plan `docs/superpowers/plans/2026-12-17-guitar-specials-vfx.md`
 - ใหม่ `src/fx/guitarVfx.js`; `vfx.kit` + `vfx.guitar`; `c.gfx` ใน combat; castIn ของกีตาร์เป็นสีส้ม
 - Validation: vitest 126/126, vite build ผ่าน, ยิงครบ 7 ท่าในเกมด้วย `__game.combat.debugCast` ไม่มี console error, Ground Pound (กลอง) ยังเหมือนเดิม
+
+
+---
+## HANDOFF (2026-12-17) → session ถัดไป: special กลอง แล้วค่อยขลุ่ย ทีละท่า
+
+**สถานะ**
+- branch `guitar-specials-vfx` (ยังไม่ merge main, ยังไม่ push) 7 commit: d8bd991 … b94fdbc
+- เสร็จแล้ว: ชั้น Hell Clock (scars, HIT_FEEL, death, shard พู่กัน, คอนทราสต์), special กีตาร์ 7 ท่า (`src/fx/guitarVfx.js`), ลูกบอล projectile (ORB_FRAG แถบร้อน + เปลือกหมึก + หาง)
+- ค้าง: `ai-logs/DEVLOG.md` แก้แล้วยังไม่ commit (มีบรรทัดของ session tutorial ปน); `src/style.css`, `src/world/tutorial.js` เป็นงาน session อื่น ห้ามแตะ/ห้าม commit
+- ยังไม่ยืนยันด้วยภาพ: หาง orb หลังลดความหนา (b94fdbc) ผู้ใช้อาจขอปรับอีก
+- ยังไม่ทำ: รีวิวโค้ดทั้ง branch (superpowers final review), ส่งภาพให้ reviewer ให้คะแนนรอบสอง
+
+**งานต่อ (ผู้ใช้สั่ง: ทำ special กลองและขลุ่ยแบบเดียวกับกีตาร์ "ค่อยๆ ทำทีละอัน")**
+- ผู้ใช้ต้องการทีละอัน: ทำทีละท่า ให้ผู้ใช้ดูแล้วค่อยไปท่าถัดไป (ถามผู้ใช้ว่า "ทีละอัน" = ทีละท่า หรือทีละเครื่อง ถ้าไม่ชัด)
+- ลำดับ: กลองก่อน แล้วขลุ่ย
+- Drum (สี `INSTRUMENT_INFO.drum.color` 0xe0413a): Ground Pound →→→ 7s, Marching Beat ↑↑↑ 10s, Tremor Line ←←↑ 7s, Heartbeat ↓↓← 12s, War Drum Totem ←←← 14s, Thunder Roll →←→ 10s, Crescendo Slam ↑→← 12s
+- Flute (สี 0x5cc8ff): Gale Dash ↓→← 6s, Frost Note ↓↓↓ 10s, Whirlwind ←↓↑ 10s, Piercing Trill →↓→ 7s, Fog Veil ←↑↓ 14s, Pied Melody ↓←→ 10s, Clear Air →←↓ 12s
+- id ใน `src/config.js` SPECIALS (เช่น `pound`, `crescendo`) ดูจาก `special('drum', '<ชื่อ>', ...)`
+
+**วิธีที่ใช้กับกีตาร์ (ทำซ้ำได้)**
+- design `docs/superpowers/specs/2026-12-17-guitar-specials-vfx-design.md`, plan `docs/superpowers/plans/2026-12-17-guitar-specials-vfx.md`
+- สร้าง `src/fx/drumVfx.js` (แล้ว `fluteVfx.js`) ประกอบจาก `vfx.kit` (shard, volley, impact, debris, dust, embers, ringBurst, soundWaves, soundArcs, blownDust, scars, ink, glow, line, ring, calm) เหมือน `guitarVfx.js`; เปิดเป็น `vfx.drum` และส่งเข้า ctx (เช่น `c.dfx`) ใน `combat.js specialContext`; `fireCombo` castIn ให้แยกตามเครื่องแบบที่ทำกับกีตาร์
+- แก้ recipe ใน `src/combat/specials.js` เฉพาะส่วนวาดภาพ กลไกห้ามแตะ; ของประกอบ (กลองศึก totem ฯลฯ) เก็บไว้แต่วาดเป็น 3 ชั้น ink shell / สีเครื่อง / แกนขาว (`layered()` ใน guitarVfx ย้ายไปใช้ร่วมได้)
+- เทสต์: ขยาย `tests/guitarVfx.test.js` ให้เช็กว่าท่ากลองวาดผ่าน ctx ใหม่เท่านั้น (ตอนนี้มีเทสต์ "drum specials still use fx" ที่ต้องแก้เมื่อย้ายกลอง)
+- ห้ามแตะ `specialVfx.js` จนกว่าขลุ่ยจะย้ายเสร็จ (ขลุ่ยยังใช้)
+- บทเรียน: ท่าที่ค้างนานห้ามยิง `kit.ring`/`kit.line` เต็มชุดทุก tick (รก) ใช้ `soundWaves` แล้วแตก shard เฉพาะตอนเปลี่ยนสถานะ; ของประกอบห้ามวางทับตัวเด็ก (กีตาร์ผีถูกบัง); โน้ต/ของลอยต้องใหญ่พอ
+
+**วิธีทดสอบในเกม**
+- `.claude/launch.json` config `vite-alt` (ได้ port 5177 ถ้า 5176 ไม่ว่าง); resize 1280x720 ก่อน navigate ไม่งั้นแคนวาสครึ่งจอ
+- `?zone=stage1&all` → Enter → เดิน W ~60 ครั้ง
+- console: `__game.combat.debugCast('<id>', 3)`; จับมอนมาวาง+กันตาย: ตั้ง `e.stun=999; e.hp=999; e.position.set(...)`
+- slow-mo ดูเฟรมสั้น: `Object.defineProperty(__game.tutorial,'timeScale',{get:()=>0.05,configurable:true})`
+- ให้คะแนนด้วย subagent ตามเกณฑ์ effekseer-vfx:vfx-review จากภาพในเกม (ห้าม render ด้วย Effekseer/Godot)
+
+**ข้อห้ามสำคัญ**: ห้าม game engine; skill `last-sound-vfx-style` บอกว่าอะไรล็อก (อัปเดตทุกครั้งที่ผู้ใช้ปลดล็อก); มอนสเตอร์สีขาว AIR ไม่มี shard; แดงของบอสคือวงเตือนบนพื้น (กลองเป็นแดงผู้เล่นได้)
