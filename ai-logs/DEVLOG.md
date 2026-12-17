@@ -368,3 +368,9 @@ None yet.
 - `ui/enemyBars.js`: มอนเล็กที่ยังไม่โดนตี ใกล้เด็ก ≤ 4 ม. (`HP_BARS.near`, ออกเกิน 5 ม. หาย) เฉพาะ 3 ตัวใกล้สุด (`HP_BARS.max`) ได้ "หลอดเงียบ" (เส้นบาง 1.6em × 0.2em สีแดงทึบ โปร่ง 70% ไม่มีขอบ/chip) โดนตีแล้วเปลี่ยนเป็นหลอดเต็มแบบเดิม; มอนใหญ่/มินิบอส/ตัวนิ่งไม่เข้าหลอดเงียบ; ระหว่างช็อตกล้องไม่ขึ้น
 - ตรวจ: vitest 267 ผ่าน, build ผ่าน; ในเกม 6 ตัวรอบเด็ก (5 ตัวในระยะ) → หลอดเงียบ 3, ตีตัวหนึ่ง → หลอดเต็ม 1 + หลอดเงียบ 3 (ตัวถัดไปขึ้นแทน); ไม่มี console error
 - ผู้ใช้: ทำให้สวยกว่านี้ → CSS หลอดเลือดใหม่ (ไม่แตะ logic): หลอดเต็มเป็นแคปซูลหมึกปลายเฉียง (clip-path) ขอบบนเส้นแสงตะเกียงบาง ๆ, เนื้อแดงไล่เฉดมีเส้นเงาด้านบน, chip สีครีม-ทอง, เลือดต่ำเป็นส้มเต้นช้า ๆ, ตอนโดนตีวาบสว่าง, ขึ้นมาเลื่อนจากล่างนิด; หลอดมอนใหญ่ปลายเฉียงเข้าชุด; หลอดเงียบเป็นเส้นถ่านไฟมนปลาย ไล่แดง→ส้มเรืองอ่อน; ตรวจ: ภาพขยาย 3 เท่าครบ 4 แบบ (เงียบ, เต็ม, ต่ำ, มอนใหญ่), vitest 267 ผ่าน, build ผ่าน
+
+## 2026-12-18 — Quiet health bar restyle
+- User asked to make only the quiet bar prettier.
+- `.ebar.quiet` is now a little sibling of the full bar: same slanted cut and gloss, slimmer (2.2em × 0.26em), split into 4 segments, with a soft ember drop-shadow glow on the parent (the track's clip-path would cut a box-shadow).
+- The appear animation now runs on the track, because `.ebar` is placed by an inline transform.
+- Checked in a temporary preview page at 3× and at actual size; the page was removed.

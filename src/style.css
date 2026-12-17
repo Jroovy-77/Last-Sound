@@ -734,18 +734,28 @@ body {
   color: var(--ink);
   text-shadow: 0 1px 2px #000, 0 0 4px #000;
 }
-/* quiet bar: an unhurt enemy close to the kid (HP_BARS) - a slim ember line, just "this one is close" */
-.ebar.quiet { opacity: 0.8; transition: opacity 0.25s; }
+/* quiet bar: an unhurt enemy close to the kid (HP_BARS). The full bar's little sibling - same slanted cut
+   and gloss, but slimmer, cut into 4 segments, and lit by a soft ember glow so it reads at a glance without weight */
+.ebar.quiet { opacity: 0.9; transition: opacity 0.3s; filter: drop-shadow(0 0 3px rgba(224, 84, 60, 0.45)); }
+.ebar.quiet.in .ebar-track { animation: ebar-quiet-in 0.3s ease-out; } /* the track: .ebar itself is placed by an inline transform */
 .ebar.quiet .ebar-track {
-  width: 1.8em; height: 0.2em; clip-path: none; border-radius: 1em;
-  background: rgba(8, 7, 5, 0.55);
-  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+  width: 2.2em;
+  height: 0.26em;
+  clip-path: polygon(0.15em 0, 100% 0, calc(100% - 0.15em) 100%, 0 100%);
+  background: rgba(14, 10, 8, 0.7);
 }
-.ebar.quiet .ebar-track::before { display: none; }
-.ebar.quiet .ebar-track i { inset: 0; border-radius: 1em; }
+.ebar.quiet .ebar-track::before { box-shadow: inset 0 1px 0 rgba(255, 200, 170, 0.25); }
+.ebar.quiet .ebar-track::after { /* segment ticks: 4 even cuts */
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), rgba(10, 7, 5, 0.75) calc(25% - 1px) 25%);
+}
 .ebar.quiet .chip { display: none; }
-.ebar.quiet .fill { background: linear-gradient(90deg, #a8241b, #e0493a 70%, #ff9a7a); box-shadow: 0 0 4px rgba(224, 73, 58, 0.6); }
+.ebar.quiet .fill {
+  background: linear-gradient(to bottom, #ffa184 0%, #e8553f 40%, #b02c1f 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 228, 210, 0.6);
+}
 .ebar.quiet.out { opacity: 0; }
+@keyframes ebar-quiet-in { from { opacity: 0; transform: scaleX(0.4); } }
 @media (prefers-reduced-motion: reduce) { .ebar.in, .ebar.hit .ebar-track { animation: none; } }
 
 /* ---------- boss (ui/bossUi.js) ---------- */
