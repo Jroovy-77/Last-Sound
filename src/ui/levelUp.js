@@ -24,6 +24,7 @@ export function createLevelUp(root, events, combat) {
   const state = { sound: 0, level: 0, damage: 1 };
   let cards = null; // open cards, or null
   let queued = 0; // level-ups waiting (a big pickup can fill the bar twice)
+  let held = false; // starting quest: Sound pickups don't count, its level-ups are granted
   const offers = []; // cage cards waiting behind an open panel
 
   const bar = document.createElement('div');
@@ -137,6 +138,7 @@ export function createLevelUp(root, events, combat) {
   });
 
   events.on('songPickup', ({ value = 1 }) => {
+    if (held) return;
     state.sound += value;
     while (state.sound >= SOUND.need(state.level)) {
       state.sound -= SOUND.need(state.level);
@@ -155,6 +157,22 @@ export function createLevelUp(root, events, combat) {
     get level() { return state.level; },
     pick,
     offer,
+    /** Cards of one kind ('unlock' | 'up' | 'inst' | 'dmg'), shuffled. */
+    cards: (kind) => pool().filter((c) => c.kind === kind).sort(() => Math.random() - 0.5),
+    /** A level-up that needs no Sound, with these cards. false (no level) if there are none. */
+    grant(list, heading) {
+      if (!list.length) return false;
+      state.level++;
+      renderBar();
+      offer(list, heading);
+      return true;
+    },
+    /** on: Sound pickups are ignored. off: the bar starts empty. */
+    hold(on) {
+      held = on;
+      if (!on) state.sound = 0;
+      renderBar();
+    },
     snapshot: () => ({ ...state }),
     /** Back to a checkpoint: Sound bar, level, damage; open or waiting cards are dropped. */
     restore(snap) {
@@ -162,6 +180,7 @@ export function createLevelUp(root, events, combat) {
       cards = null;
       queued = 0;
       offers.length = 0;
+      held = false;
       panel.hidden = true;
       renderBar();
     },
