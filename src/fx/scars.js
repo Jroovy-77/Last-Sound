@@ -10,7 +10,6 @@ const MAX = 48;
 const SCAR_Y = 0.045; // between the ink blots (0.025) / foot ring (0.035) and the attack marks (0.06)
 const HOT = 0.28; // s of instrument-colored flash before it cools
 const LIFE = 7; // s a scar stays
-const FADE = 2; // last s it fades out
 const BURNT = new THREE.Color(0x15100e);
 
 const VERT = /* glsl */ `
@@ -59,8 +58,14 @@ const FRAG = /* glsl */ `
     if (m < 0.01) discard;
     float hot = 1.0 - smoothstep(0.0, ${HOT.toFixed(2)}, age);
     vec3 col = mix(uBurnt, mix(vColor * 1.4, vec3(1.0), 0.35), hot);
-    float fade = 1.0 - smoothstep(${(LIFE - FADE).toFixed(1)}, ${LIFE.toFixed(1)}, age);
-    gl_FragColor = vec4(col, m * mix(0.72, 1.0, hot) * fade);
+    // fades the whole time after the flash (user: "fade slowly"), and dries out like ink: blotchy
+    // patches vanish first, the stroke breaks apart before it is gone
+    float life = clamp((age - ${HOT.toFixed(2)}) / ${(LIFE - HOT).toFixed(2)}, 0.0, 1.0);
+    float fade = pow(1.0 - life, 1.4);
+    vec2 cell = floor(vUv * 9.0 + seed * 7.0);
+    float blot = fract(sin(dot(cell, vec2(12.9898, 78.233)) + seed) * 43758.5453);
+    float dry = smoothstep(life * 1.1 - 0.15, life * 1.1, blot * 0.9 + 0.1);
+    gl_FragColor = vec4(col, m * mix(0.72, 1.0, hot) * fade * mix(1.0, dry, step(0.001, life)));
   }
 `;
 
