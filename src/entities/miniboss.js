@@ -303,7 +303,8 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
       // white air and grey dust under its feet; it pulses once awake
       if ((s.aura -= dt) <= 0) {
         s.aura = s.awake ? 0.7 : 1.4;
-        mfx.aura(e.position, s.awake, e.dome);
+        // skipped while a sweep / storm is busy: its rings cluttered the move's own floor read
+        if (!(sweep?.busy || storm?.busy || m.sweepH || m.stormH || m.laneH)) mfx.aura(e.position, s.awake, e.dome);
       }
       for (const m of e.mats) m.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
       e.mesh.rotation.z = 0; // pose() adds its walk sway on top, so it must start level each step

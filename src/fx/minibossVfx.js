@@ -75,9 +75,11 @@ const SECTOR_FRAG = /* glsl */ `
       float arcs = (1.0 - smoothstep(0.0, 0.12, ph)) * 0.14 * smoothstep(0.15, 0.4, r) * inside;
       float fk = clamp((t - (uLife - uFlash)) / max(uFlash, 0.001), 0.0, 1.0);
       float pulse = 0.65 + 0.35 * sin(uTime * 38.0);
-      float fill = inside * (0.07 + 0.08 * p + fk * 0.32 * pulse);
-      airA = max(fill + arcs + wash, max(rim * (0.85 + 0.15 * fk), max(sideL * 0.7, line))) * fin;
-      inkA = (1.0 - inside * (1.0 - max(rim, sideL))) * 0.7 + inside * 0.12;
+      float fill = inside * (0.04 + 0.05 * p + fk * 0.2 * pulse); // light wash, not a sheet
+      airA = max(fill + arcs * 0.7 + wash * 0.7, max(rim * (0.85 + 0.15 * fk), max(sideL * 0.85, line))) * fin;
+      // ink outline round the whole sector (both straight edges + the arc), only a whisper inside
+      float edgeInk = max(rim, sideL);
+      inkA = (1.0 - inside) * 0.85 + inside * (edgeInk * 0.55 + 0.05);
       inkA *= fin;
       hot = max(rim, line) * 0.8 + fk * pulse * 0.6;
     } else {
@@ -321,11 +323,26 @@ export function createMinibossVfx(kit, scene) {
       const half = (cfg.angle * Math.PI) / 360;
       const yaw = Math.atan2(dir.z, dir.x); // world angle of dir; side is yaw + 90 deg, the wipe ends there
       const p = { x: at.x, y: 0.7, z: at.z };
-      glow.emit({ p, life: 0.1, w: 1.9, shape: DOT, color: WHITE, alpha: 0.95 });
-      glow.emit({ p, life: 0.24, w: 2.7, shape: DOT, color: AIR, alpha: 0.5 });
-      ink.emit({ p: { x: p.x, y: 0.35, z: p.z }, life: 0.4, w: 3, shape: DOT, color: SMOKE, alpha: 0.3, delay: 0.04 });
+      // everything stays inside the telegraphed sector in front: the flash sits ahead of the body
+      const fp = { x: at.x + dir.x * 1.2, y: 0.7, z: at.z + dir.z * 1.2 };
+      glow.emit({ p: fp, life: 0.1, w: 1.4, shape: DOT, color: WHITE, alpha: 0.9 });
+      ink.emit({ p: { x: fp.x, y: 0.35, z: fp.z }, life: 0.3, w: 1.8, shape: DOT, color: SMOKE, alpha: 0.25, delay: 0.04 });
       soundArcs(at, dir, R, AIR, half, 3, { gap: 0.06, life: 0.42, opacity: 0.95 });
-      soundArcs(at, dir, R * 0.55, AIR, half, 2, { gap: 0.05, life: 0.34, opacity: 0.8 });
+      soundArcs(at, dir, R * 0.55, AIR, half, 2, { gap: 0.03, life: 0.16, opacity: 0.6 }); // inner rings die fast
+      // the leading crescent: a bold smear spanning the sector radius, travelling toward side
+      const steps = n(12);
+      for (let j = 0; j < steps; j++) {
+        const k = j / (steps - 1);
+        const a = yaw - half + k * 2 * half;
+        const tan = { x: -Math.sin(a), z: Math.cos(a) }; // toward side
+        for (const f of [0.5, 0.68, 0.84, 1]) {
+          const r = R * f * (0.96 + 0.04 * Math.sin(k * Math.PI));
+          wind({ x: at.x + Math.cos(a) * r, y: 0.5 + f * 0.3, z: at.z + Math.sin(a) * r },
+            { x: tan.x * 6, y: 0, z: tan.z * 6 },
+            { white: f >= 0.84, w: 0.2 + f * 0.08, len: 1.3 + f * 0.6, life: 0.16, drag: 3, delay: k * 0.14 });
+        }
+        if (j % 3 === 0) bead({ x: at.x + Math.cos(a) * R * 0.92, y: 0.6, z: at.z + Math.sin(a) * R * 0.92 }, 0.5, 0.8, null, 0.14);
+      }
       // streaks laid across the sector, in the order the wipe passes, flying the way it wipes
       for (let i = 0, c = n(34); i < c; i++) {
         const k = i / c;
@@ -341,10 +358,10 @@ export function createMinibossVfx(kit, scene) {
         const a = yaw + f * half;
         const out = { x: Math.cos(a), z: Math.sin(a) };
         const rp = { x: at.x + out.x * R * 0.92, z: at.z + out.z * R * 0.92 };
-        blownDust(rp, 0.9, n(8), AIR, { arcDir: out, arcHalf: 0.8, swirl: 0.5 });
+        blownDust(rp, 0.9, n(8), AIR, { arcDir: out, arcHalf: Math.min(0.5, half * (1 - Math.abs(f))), swirl: 0.3 });
         dust(rp, n(2), 0.8);
       }
-      debris({ x: at.x, y: 0.3, z: at.z }, null, n(6), 1.2);
+      debris({ x: at.x + dir.x * R * 0.5, y: 0.3, z: at.z + dir.z * R * 0.5 }, null, n(6), 0.8);
       const m = marks.acquire(0.5);
       place(m, at.x, at.z, Math.atan2(dir.x, dir.z));
       scale(m, R, 1, R);
@@ -366,8 +383,7 @@ export function createMinibossVfx(kit, scene) {
       ring.u.uLife.value = Math.max(life, 0.001);
       ring.u.uR.value = r;
       ring.u.uOuter.value = outer;
-      rings.show(ring, true);
-      soundWaves(center, AIR, r, 1, { life: 0.6, opacity: 0.55, start: 0.2 });
+      rings.show(ring, true); // no air ring at the centre: under the kid it read as a second damage zone
       const trail = trails.acquire();
       trails.show(trail, false);
       const h = {
