@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
+import { SPECIALS } from '../src/config.js';
+import { SPECIAL_CASTS } from '../src/combat/specials.js';
+
+// Guitar specials are drawn by fx/guitarVfx.js (c.gfx); drum/flute keep fx/specialVfx.js (c.fx).
+
+function recorder(calls) {
+  const stub = { object: new THREE.Group(), update() {}, remove() {}, shatter() {} };
+  return new Proxy({}, {
+    get(_, name) {
+      if (name === 'calm') return false;
+      return (...args) => { calls.push(name); return stub; };
+    },
+  });
+}
+
+function fakeContext() {
+  const fxCalls = [];
+  const gfxCalls = [];
+  const pos = (x, z) => new THREE.Vector3(x, 0, z);
+  const enemies = {
+    list: [
+      { alive: true, radius: 0.4, hp: 99, position: pos(2, 0) },
+      { alive: true, radius: 0.4, hp: 99, position: pos(2.5, 0.5) },
+    ],
+  };
+  const player = { position: pos(0, 0), state: { moving: false, facing: 0 } };
+  const effects = [];
+  const c = {
+    player, enemies, scene: new THREE.Scene(), events: { emit() {} },
+    fx: recorder(fxCalls), gfx: recorder(gfxCalls), tint: 0xd9a35b, k: 1,
+    after: (_t, fn) => fn(),
+    pick: () => enemies.list[0],
+    dirTo: () => ({ x: 1, z: 0 }),
+    facing: () => ({ x: 1, z: 0 }),
+    spot: () => ({ at: { x: 2, z: 0 }, dir: { x: 1, z: 0 } }),
+    hit: () => {},
+    addEffect: (e) => effects.push(e),
+    setEncore() {}, encorePending: () => true,
+    setRangeBuff() {}, charging: () => false, setCharging() {}, kick() {},
+  };
+  const run = () => {
+    for (const e of effects) for (let i = 0; i < 2000 && e.update(0.016); i++);
+  };
+  return { c, run, fxCalls, gfxCalls };
+}
+
+const GUITAR = Object.keys(SPECIALS).filter((id) => SPECIALS[id].instrument === 'guitar');
+
+describe('guitar specials VFX', () => {
+  it('covers the 7 guitar specials', () => {
+    expect(GUITAR.sort()).toEqual(['chain', 'encore', 'feedback', 'power', 'serenade', 'snare', 'sustain']);
+  });
+
+  for (const id of GUITAR) {
+    it(`${id} draws only through gfx`, () => {
+      const { c, run, fxCalls, gfxCalls } = fakeContext();
+      SPECIAL_CASTS[id]({ ...SPECIALS[id].guitar, level: 1 }, c);
+      run();
+      expect(fxCalls).toEqual([]);
+      expect(gfxCalls.length).toBeGreaterThan(0);
+    });
+  }
+
+  it('drum specials still use fx', () => {
+    const { c, run, fxCalls, gfxCalls } = fakeContext();
+    SPECIAL_CASTS.pound({ ...SPECIALS.pound.drum, level: 1 }, c);
+    run();
+    expect(fxCalls.length).toBeGreaterThan(0);
+    expect(gfxCalls).toEqual([]);
+  });
+});

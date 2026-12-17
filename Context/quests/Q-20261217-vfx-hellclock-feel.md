@@ -44,3 +44,8 @@
 - skill `last-sound-vfx-style` บันทึกค่าใหม่เป็นต้นแบบที่ล็อก
 - Validation: node --check, vitest 117/117, เปิดเกม :5177 ไม่มี error; ยังไม่รัน vite build, ยังไม่ให้คะแนน vfx-review
 - 2026-12-17: เพิ่มคอนทราสต์ตามผู้ใช้ (`punch()` ใน mark shaders, brush branch ใน particles FRAG, scars alpha 0.72)
+
+**2026-12-17: special กีตาร์ 7 ท่า (branch `guitar-specials-vfx`)**
+- design `docs/superpowers/specs/2026-12-17-guitar-specials-vfx-design.md`, plan `docs/superpowers/plans/2026-12-17-guitar-specials-vfx.md`
+- ใหม่ `src/fx/guitarVfx.js`; `vfx.kit` + `vfx.guitar`; `c.gfx` ใน combat; castIn ของกีตาร์เป็นสีส้ม
+- Validation: vitest 126/126, vite build ผ่าน, ยิงครบ 7 ท่าในเกมด้วย `__game.combat.debugCast` ไม่มี console error, Ground Pound (กลอง) ยังเหมือนเดิม

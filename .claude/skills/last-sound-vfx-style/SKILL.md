@@ -36,6 +36,13 @@ description: Use whenever making, changing, tuning or reviewing ANY combat VFX i
 - `particles.js` option `brush` (`uBrush`): shard ขอบหยัก หางแห้ง วาบขาวตอนเกิด ค้างความยาวเดิมขณะช้าลง แล้วตัดที่ age 0.75–1 เปิดเฉพาะเลเยอร์ของ `vfx.js`; `specialVfx.js` ยังใช้ `brush: false` (special ยังล็อกแบบเดิม)
 - ชั้นซ้อนใหม่: `src/fx/scars.js` (รอยไหม้ค้างบนพื้น) + `HIT_FEEL` และ `vfx.death()` ตอน kill ใน `main.js`
 
+## ปลดล็อกครั้งที่ 2 (2026-12-17, ผู้ใช้สั่งในแชท): special กีตาร์
+
+- special กีตาร์ 7 ท่าย้ายไปวาดที่ `src/fx/guitarVfx.js` (ใช้ `vfx.kit` ชุดเดียวกับการโจมตีปกติ สีส้ม `0xff9a3c` + แกนขาว + ขอบหมึก + รอยไหม้) ไฟล์นี้คือต้นแบบที่ล็อกใหม่ของ special กีตาร์
+- recipe กีตาร์ใน `specials.js` วาดผ่าน `c.gfx` เท่านั้น (เทสต์ `tests/guitarVfx.test.js`)
+- `specialVfx.js`, `TINT`, `specialTint()` ยังล็อกสำหรับกลองและขลุ่ย
+- ท่าค้างนานห้ามยิง `kit.ring` เต็มชุดทุก tick (รก): ใช้คลื่น `soundWaves` แล้วแตก shard เฉพาะตอนสถานะเปลี่ยน
+
 ## แนวคิด: เสียง = แสงสี, ความเงียบ = หมึกดำ
 
 | ใคร | สี | ลักษณะ |

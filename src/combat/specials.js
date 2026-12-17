@@ -79,12 +79,11 @@ export const SPECIAL_CASTS = {
     let from = xz(c.player.position);
     let target = c.pick('nearest', spec.range);
     const dir = target ? c.dirTo(target) : c.facing();
-    if (!target) c.fx.bolt(from, { x: from.x + dir.x * 3, z: from.z + dir.z * 3 }, { color: c.tint, width: 0.05, life: 0.2, opacity: 0.5 * c.k });
+    if (!target) c.gfx.chainMiss(from, dir, c.k);
     let damage = spec.damage;
     for (let i = 0; target && i < spec.jumps; i++) {
       const to = xz(target.position);
-      c.fx.bolt(from, to, { color: c.tint, width: 0.04 + 0.04 * c.k, life: 0.2, opacity: 0.4 + 0.45 * c.k, jitter: 0.3 });
-      c.fx.spark(to, c.tint, c.k);
+      c.gfx.chainJump(from, to, c.k, i);
       done.add(target);
       c.hit(target, { ...spec, damage }, from);
       damage *= spec.falloff;
@@ -98,28 +97,19 @@ export const SPECIAL_CASTS = {
 
   sustain(spec, c) {
     const at = xz(c.player.position);
-    const ghost = prop(c.scene, [
-      [geos.body, c.tint, 0.35 + 0.2 * c.k, (m) => { m.position.y = 0.55; m.scale.set(1, 1.15, 0.4); }],
-      [geos.neck, c.tint, 0.35 + 0.2 * c.k, (m) => { m.position.y = 1.15; }],
-    ]);
-    ghost.object.position.set(at.x, 0, at.z);
-    ghost.object.rotation.z = 0.18;
-    c.fx.puff(at, { n: 8, k: c.k, radius: 0.8 });
-    const notes = c.fx.orbit(c.tint, { n: 3, radius: 0.65 });
+    const ghost = c.gfx.sustainProp(at, c.k);
     const shoot = ticker(spec.tick);
     c.addEffect(lasting(spec.duration, (dt, age) => {
-      const ending = spec.duration - age < 1;
-      ghost.object.visible = !ending || Math.floor(age * 8) % 2 === 0; // blinks near the end
-      notes.update(dt, at, ghost.object.visible ? 1 : 0.3);
+      ghost.update(dt, spec.duration - age < 1, age); // blinks near the end
       shoot(dt, () => {
         const t = c.enemies.list
           .filter((e) => e.alive && dist(e.position, at) <= spec.range + e.radius)
           .sort((a, b) => dist(a.position, at) - dist(b.position, at))[0];
         if (!t) return;
-        c.fx.seg(at, xz(t.position), { color: c.tint, width: 0.05, life: 0.12, opacity: 0.35 + 0.35 * c.k, y: 0.8 });
+        c.gfx.sustainShot(at, xz(t.position), c.k);
         c.hit(t, spec, at);
       });
-    }, () => ghost.remove()));
+    }, () => { c.gfx.sustainEnd(at, c.k); ghost.remove(); }));
     return null;
   },
 
@@ -131,23 +121,21 @@ export const SPECIAL_CASTS = {
       return { x: at.x + Math.sin(a) * spec.radius, z: at.z + Math.cos(a) * spec.radius };
     });
     const sides = pts.map((p, i) => [p, pts[(i + 1) % 3]]);
-    const lines = sides.map(([a, b]) => c.fx.seg(a, b, {
-      color: c.tint, width: 0.05, life: spec.duration, opacity: 0.35 + 0.35 * c.k, y: 0.35,
-      tick: (m) => { m.position.y = 0.35 + (c.fx.calm ? 0 : Math.sin(performance.now() / 25) * 0.015); },
-    }));
-    for (const p of pts) c.fx.puff(p, { n: 4, k: c.k, radius: 0.4 });
+    const strings = c.gfx.snareStrings(pts, c.k);
     const caught = new Set();
-    c.addEffect(lasting(spec.duration, () => {
+    c.addEffect(lasting(spec.duration, (dt) => {
+      strings.update(dt);
       for (const e of c.enemies.list) {
         if (!e.alive || e.static || caught.has(e)) continue;
         // inside the strings or touching one
-        if (!sides.some(([a, b]) => segDist(e.position, a, b) <= e.radius + 0.15)) continue;
+        const side = sides.find(([a, b]) => segDist(e.position, a, b) <= e.radius + 0.15);
+        if (!side) continue;
         caught.add(e);
         e.root = Math.max(e.root || 0, spec.rootTime * (e.boss ? 0.3 : 1));
-        c.fx.spark(e.position, c.tint, c.k);
+        c.gfx.snareCatch(xz(e.position), side[0], side[1], c.k);
         c.hit(e, spec, at);
       }
-    }, () => lines.forEach((l) => l.remove())));
+    }, () => strings.remove()));
     return dir;
   },
 
@@ -156,14 +144,11 @@ export const SPECIAL_CASTS = {
     const t = c.pick('nearest', spec.range);
     const dir = t ? c.dirTo(t) : c.facing();
     const end = { x: o.x + dir.x * spec.range, z: o.z + dir.z * spec.range };
-    c.fx.seg(o, end, { color: c.tint, width: spec.width * 0.75, life: 0.35, opacity: 0.2 + 0.25 * c.k, y: 0.55 });
-    c.fx.seg(o, end, { color: 0xf3e6cc, width: spec.width * 0.25, life: 0.28, opacity: 0.35 + 0.45 * c.k, y: 0.57 });
+    c.gfx.power(o, dir, spec.range, spec.width, c.k);
     for (let i = 1; i <= 4; i++) {
       const p = { x: o.x + (dir.x * spec.range * i) / 4.5, z: o.z + (dir.z * spec.range * i) / 4.5 };
-      c.after(i * 0.03, () => c.fx.ring(p, spec.width, { color: c.tint, life: 0.3, opacity: 0.25 + 0.3 * c.k, y: 0.55 }));
+      c.after(i * 0.03, () => c.gfx.powerRing(p));
     }
-    c.fx.puff(end, { n: 14, k: c.k, color: c.tint, radius: 1.4, alpha: 0.25, y: 0.5 });
-    c.fx.motes(end, { n: 14, k: c.k, color: c.tint });
     for (const e of hitsLine(c.enemies.list, o, dir, spec.range, spec.width)) c.hit(e, spec, o);
     return dir;
   },
@@ -179,9 +164,7 @@ export const SPECIAL_CASTS = {
         const at = xz(c.player.position);
         const n = c.player.state.moving ? 1 : stacks;
         const radius = spec.radius + (n - 1) * spec.stackRadius;
-        for (let i = 0; i < n; i++) {
-          c.fx.ring(at, radius - i * 0.45, { color: c.tint, r0: radius - i * 0.45 - 0.2, life: spec.tick, opacity: 0.2 + 0.25 * c.k });
-        }
+        c.gfx.feedbackPulse(at, radius, n, c.k);
         for (const e of hitsRing(c.enemies.list, at, radius)) c.hit(e, { ...spec, damage: spec.damage * (1 + 0.35 * (n - 1)) }, at);
       });
     }));
@@ -191,9 +174,8 @@ export const SPECIAL_CASTS = {
   serenade(spec, c) {
     const o = xz(c.player.position);
     const charmed = c.enemies.list.filter((e) => controllable(e) && dist(e.position, o) <= spec.radius);
-    c.fx.ring(o, spec.radius, { color: c.tint, life: 0.5, opacity: 0.25 + 0.3 * c.k });
-    c.fx.motes(o, { n: 16, k: c.k, color: c.tint, radius: 1.5, rise: 1.6 });
-    const notes = new Map(charmed.map((e) => [e, c.fx.orbit(c.tint, { n: 2, radius: 0.4, y: e.radius * 2 + 0.5 })]));
+    c.gfx.serenadeCast(o, spec.radius, c.k);
+    const notes = new Map(charmed.map((e) => [e, c.gfx.serenadeNotes(e, c.k)]));
     const bite = ticker(0.6);
     c.addEffect(lasting(spec.duration, (dt) => {
       const fights = [];
@@ -209,7 +191,11 @@ export const SPECIAL_CASTS = {
         if (other && dist(other.position, e.position) <= e.radius + other.radius + 0.3) fights.push([e, other]);
       }
       bite(dt, () => {
-        for (const [e, other] of fights) if (other.alive) c.hit(other, spec, xz(e.position));
+        for (const [e, other] of fights) {
+          if (!other.alive) continue;
+          c.gfx.serenadeBite(xz(e.position), xz(other.position), c.k);
+          c.hit(other, spec, xz(e.position));
+        }
       });
     }));
     return null;
@@ -217,15 +203,12 @@ export const SPECIAL_CASTS = {
 
   encore(spec, c) {
     c.setEncore(spec.duration);
-    const pick = prop(c.scene, [[new THREE.ConeGeometry(0.16, 0.3, 3), c.tint, 0.55 + 0.35 * c.k, (m) => { m.rotation.x = Math.PI; }]]);
+    const pick = c.gfx.encorePick(c.k);
     c.addEffect(lasting(spec.duration, (dt, age) => {
       if (!c.encorePending()) return false;
-      const p = c.player.position;
-      pick.object.position.set(p.x - 0.55, 1.6 + Math.sin(age * 4) * 0.07, p.z);
-      pick.object.rotation.y = c.fx.calm ? 0 : age * 3;
+      pick.update(age, c.player.position, dt);
     }, () => {
-      c.fx.spark(pick.object.position, c.tint, c.k); // shatters on use
-      c.fx.debris(pick.object.position, { n: 5, k: c.k, radius: 0.1 });
+      pick.shatter(); // shatters on use (or when it runs out)
       pick.remove();
     }));
     return null;
