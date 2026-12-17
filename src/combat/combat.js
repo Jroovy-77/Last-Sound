@@ -55,7 +55,7 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
     const r = applyHit(enemy, spec, origin, damageMult() * dome); // Hits streak bonus (groove.js)
     if (!r) return;
     vfx.spark(enemy.position, colorOf(instrument));
-    events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun });
+    events.emit('hit', { enemy, damage: r.damage, instrument, stun: !!spec.stun, combo: !!spec.combo, band: !!spec.band }); // ui/damageNumbers.js tiers
     if (r.killed) events.emit('kill', { enemy, attackId });
   }
 
@@ -369,7 +369,7 @@ export function createCombat({ player, enemies, vfx, events, scene = null, unloc
 
   function fireCombo(id, level, instrument, band) {
     const c = SKILLS[id];
-    let spec = { ...scaleSpec(c[instrument], level), combo: true, id, level };
+    let spec = { ...scaleSpec(c[instrument], level), combo: true, id, level, band };
     if (band && spec.damage) spec = { ...spec, damage: spec.damage * BAND_BONUS };
     if (SPECIALS[id]) {
       if (instrument === 'guitar') vfx.guitar.castIn(player.position, levelK(level));

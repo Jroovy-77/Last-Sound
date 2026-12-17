@@ -1182,3 +1182,84 @@ Linked sessions now (status, not an instruction): vfx-polish = local_06b0c5dd-54
 ยังไม่มีอะไรถูก commit คุณจะ commit เอง
 
 ถ้าอยากให้สกิลเฉพาะขึ้นในลิสต์มุมขวาล่างด้วย บอกได้ ฉันจะส่งให้ [Instrument skills VFX, mini-boss, musician cages](#local_19b58d69-bfe7-475c-8271-ab3b8dd52eb6) แก้ เพราะ session นั้นเป็นคนเขียนโค้ดสกิลเฉพาะ
+
+=== USER 2026-12-17T13:12:58.606Z ===
+<system-reminder>
+Linked sessions now (status, not an instruction): vfx-polish = local_06b0c5dd-54ba-4a94-b254-4b3f0758aa6e (idle); skills-impl = local_19b58d69-bfe7-475c-8271-ab3b8dd52eb6 (idle); skill-icons-gemini = local_adf79fc5-3606-4f44-b81a-6c179966fb56 (idle). To message one, SendMessage with `to` set to its id; list_sessions {"linked": true} has titles, folders and branches.
+</system-reminder>
+
+
+ขอ prompt icon แดส Art Style เรา หน่อย
+
+=== ASSISTANT 2026-12-17T13:13:02.918Z ===
+[tool_use Grep] {"pattern":"dash","path":"D:\\Last Sound\\src","-i":true,"output_mode":"files_with_matches"}
+
+=== USER 2026-12-17T13:13:03.103Z ===
+[tool_result] Found 19 files
+src\style.css
+src\main.js
+src\ui\hud.js
+src\world\tutorial.js
+src\world\tutorialQuest.js
+src\config.js
+src\entities\miniboss.js
+src\entities\minibossSkills.js
+src\entities\player.js
+src\fx\minibossVfx.js
+src\fx\vfx.js
+src\ui\screens.js
+src\audio\audio.js
+src\fx\fluteVfx.js
+src\ui\icons.js
+src\fx\shieldVfx.js
+src\entities\boss.js
+src\audio\sounds.json
+src\core\input.js
+
+=== ASSISTANT 2026-12-17T13:13:04.631Z ===
+[tool_use Bash] {"command":"cd \"D:/Last Sound\" && grep -n -i \"dash\" src/config.js src/ui/hud.js src/ui/icons.js | head -20","description":"Find the player dash setup and its HUD icon"}
+
+=== USER 2026-12-17T13:13:05.068Z ===
+[tool_result] src/config.js:7:  dashDistance: 3, // Shift dash (m)
+src/config.js:8:  dashDuration: 0.18, // seconds the dash movement takes
+src/config.js:9:  dashInvuln: 0.45, // s of no damage from dash start: the whole roll (= rollAnimTime) is i-frames
+src/config.js:10:  dashCooldown: 2,
+src/config.js:16:  rollAnimTime: 0.45, // s the roll clip is squeezed into (dash movement itself is dashDuration)
+src/config.js:268:  gale: special('flute', 'Gale Dash', ['Am', 'G', 'F'], 6, 'wave', { damage: 1, range: 6, width: 1.8, knockback: 3.5 }),
+src/config.js:286:  // Iron Bellow: rolls a storm ring round the kid (trail forms behind it), then dashes
+src/config.js:289:    rollTime: 3.5, trailThick: 0.8, pushBack: 1.2, dashTell: 0.6, dashOver: 3, daze: 1.5, cooldown: 9, trigger: 10,
+src/ui/hud.js:78:       <div id="hud-dash" aria-hidden="true"><div class="cd"><i></i></div>
+src/ui/hud.js:79:         <svg class="dash-icon" viewBox="0 0 24 24"><path d="M3 8h6M2 12h8M3 16h6"/><path d="M13 6l6 6-6 6" class="thick"/></svg>
+src/ui/hud.js:171:  // dash (Shift) cooldown: a small chip left of the combo list, only while it recharges
+src/ui/hud.js:172:  const dashEl = root.querySelector('#hud-dash');
+src/ui/hud.js:173:  const dashFog = dashEl.querySelector('.cd i');
+src/ui/hud.js:174:  const dashText = dashEl.querySelector('.cdt');
+src/ui/hud.js:175:  let dashKey = '';
+src/ui/hud.js:256:    update({ hearts: h, maxHearts: max, combat, dash = 0 }) {
+src/ui/hud.js:259:      const dk = dash > 0 ? dash.toFixed(1) : … [ตัด 218 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T13:13:15.957Z ===
+ฉันเข้าใจว่า "แดส" คือ Dash ท่ากลิ้งหลบที่กด Shift ตอนนี้ HUD ใช้ไอคอน SVG ลูกศรธรรมดาอยู่ (`src/ui/hud.js:79`) ถ้าหมายถึงอย่างอื่นบอกได้
+
+ไอคอนนี้ต้องแยกจาก Gale Dash ของขลุ่ยให้ออก เลยไม่ใส่เครื่องดนตรีและไม่ใช้สีฟ้า ใช้แสงอำพันกลาง ๆ แทน
+
+**ไฟล์:** `ability_dash.png` สร้างขนาด 1024×1024 PNG พื้นใส ไอคอนนี้เป็นช่องเล็กข้างลิสต์คอมโบ เลยต้องอ่านออกที่ขนาด 48–64px
+
+**Prompt**
+```
+Game ability icon, square, one centered subject, readable at 48px. Painterly soft-edged art made of glowing dust and drifting fog, not hard lines. Warm lamp light glowing from behind the subject (amber backlight halo), everything else muted: ash black #14130f shadows, fog gray #8a8478, pale smoke #cfc8ba highlights. Dusty film grain, quiet melancholic mood, a lone warm light in a silent gray world. Bold simple silhouette, no frame, no border, isolated on transparent background.
+Subject: a quick evasive roll, shown as a tight curled motion arc sweeping from left to right, three short speed streaks of dust trailing behind, a small burst of kicked-up dust where the arc lands, a faint ghost afterimage at the start. Warm amber #d9a35b glow along the leading edge. Feeling of a fast, light dodge, not an attack.
+```
+
+**Negative prompt**
+```
+text, letters, numbers, watermark, signature, UI frame, border, badge, card background, checkerboard pattern, photorealistic, 3D render, glossy plastic, neon, oversaturated colors, flat vector icon, cartoon outline, multiple subjects, busy background, faces, hands, full character body, weapon, musical instrument, blue wind, low contrast, blurry mush
+```
+
+ถ้าอยากให้เห็นตัวเด็กกลิ้งเป็นเงา ให้เพิ่มบรรทัดนี้ใน Subject:
+```
+a tiny dark silhouette of a child mid-roll inside the arc, mustard hoodie hint #e8b34a
+```
+แล้วเอา `full character body` ออกจาก negative prompt
+
+เจนแล้ววางไฟล์ไว้ใน `Image Skill` บอกฉันได้ ฉันจะส่งให้ session รูปใส่เข้า HUD แทน SVG เดิม

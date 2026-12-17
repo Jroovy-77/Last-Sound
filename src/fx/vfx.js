@@ -1018,6 +1018,8 @@ export function createVfx(scene) {
       }
     },
 
+    /** A skill's VFX still on screen (the tutorial waits for it before its next step). */
+    get busy() { return special.busy; },
     update(dt) {
       waveBudget = WAVE_BUDGET;
       orbTime.value += dt;

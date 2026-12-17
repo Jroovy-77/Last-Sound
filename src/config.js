@@ -156,6 +156,21 @@ export const GROOVE = {
 };
 
 /**
+ * Starting quest's forced steps (world/tutorial.js): the world holds still (black and white) until the shown
+ * key is pressed. The bar teaches the 4 chords, each on a group placed in reach of its attack (formSpeed m/s;
+ * crawlLeft: s of a group's crawl out of the ground still to go when the world stops). zoom: camera on the bar's first
+ * stop (zoom < 1 = closer, world/camera.js) · gateZoom: camera on later forced steps · releaseTime: real s back
+ * to full speed · foeHp: the quest's monsters' hp (any hit kills) · colorRadius: m of colour left around the kid
+ * while the world is black and white · startDelay: real s of play before the first step · barGap / barMax: real s
+ * between one chord's kills and the next chord's stop (at least / at most, longer while deaths or VFX still play)
+ * · stepGap / stepMax: the same for a new step (hint, card) · barEnemies: tutorialQuest.js default only.
+ */
+export const TUTORIAL_OPENING = {
+  barEnemies: 4, formSpeed: 1.2, crawlLeft: 0.3, foeHp: 0.1, colorRadius: 1, zoom: 0.55, gateZoom: 0.85, releaseTime: 0.25,
+  startDelay: 0.3, barGap: 0.6, barMax: 1, stepGap: 1.5, stepMax: 3,
+};
+
+/**
  * Sound (entities/soundDrops.js, ui/levelUp.js): killed enemies drop Sound (ENEMIES[kind].song);
  * the kid pulls it in from magnet m. A full bar (need(level) Sound) opens 3 upgrade cards.
  */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MINIBOSS, SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE } from './config.js';
+import { MINIBOSS, SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE, TUTORIAL_OPENING, INSTRUMENTS } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -33,6 +33,7 @@ import { createGroove } from './combat/groove.js';
 import { createSoundDrops } from './entities/soundDrops.js';
 import { createLevelUp } from './ui/levelUp.js';
 import { createDamageNumbers } from './ui/damageNumbers.js';
+import { createSlowmo } from './core/slowmo.js';
 import { createAudio } from './audio/audio.js';
 
 // Keyboard-only game: warn on touch-only devices (design: mobile shows a warning).
@@ -304,9 +305,41 @@ const edgeMarks = createEdgeMarkers(document.getElementById('ui')); // off-scree
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const heartGain = createHeartGain(document.getElementById('ui'), events, { camera: iso.camera, player }); // muffler/rammer kill: light flies to a HUD heart
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
+// The starting quest's forced steps (keepDetail 3.1): the world holds still until the shown key is pressed
+// (sim time scale 0; the music runs on audio time, so it keeps playing).
+const slowmo = createSlowmo();
+// ...and the tutorial's camera shots: a push-in (followed like a boss camera) and the world in black and white
+// except a ring of colour around the kid (a backdrop-filter veil over the 3D view, under the HUD)
+let focusCam = null;
+const veil = document.createElement('div');
+veil.id = 'cinema-veil';
+canvas.after(veil);
+const setCinema = ({ gray = false, cam = null } = {}) => {
+  focusCam = cam;
+  veil.classList.toggle('on', gray);
+};
+const veilA = new THREE.Vector3();
+const veilB = new THREE.Vector3();
+/** Per frame after the camera moved: keep the veil's hole of colour on the kid, colorRadius m wide. */
+function updateVeil() {
+  if (!veil.classList.contains('on')) return;
+  const p = player.position;
+  veilA.set(p.x, 0.5, p.z).project(iso.camera);
+  veilB.setFromMatrixColumn(iso.camera.matrixWorld, 0).multiplyScalar(TUTORIAL_OPENING.colorRadius).add(veilA.set(p.x, 0.5, p.z)).project(iso.camera);
+  veilA.set(p.x, 0.5, p.z).project(iso.camera);
+  const x = (veilA.x + 1) / 2 * innerWidth;
+  const y = (1 - veilA.y) / 2 * innerHeight;
+  const r = Math.hypot((veilB.x + 1) / 2 * innerWidth - x, (1 - veilB.y) / 2 * innerHeight - y);
+  veil.style.setProperty('--x', `${x.toFixed(1)}px`);
+  veil.style.setProperty('--y', `${y.toFixed(1)}px`);
+  veil.style.setProperty('--r', `${r.toFixed(1)}px`);
+}
 // Starting quest (fenced, New game) + first-time hints (stage goal, minimap, exit): world/tutorial.js
 const tutorial = createTutorial({
   root: document.getElementById('ui'), events, scene, enemies, levelUp, combat,
+  slowmo,
+  setCinema,
+  fxBusy: () => vfx.busy,
   getQuest: () => (minibosses.length ? questText() : null),
   setQuestLine: (text) => minimap.setQuest(text),
   onQuestDone: () => {
@@ -476,8 +509,50 @@ function setPaused(v) {
   }
 }
 
+// Test keys (npm run dev only, gone from the build): F1 every skill + instrument · F2 next stage ·
+// F3 can't be hurt (toggle) · F4 +5 Hits. A small note on screen says what was done.
+const cheat = { god: false };
+const cheatNote = document.createElement('div');
+cheatNote.id = 'cheat-note';
+document.getElementById('ui').append(cheatNote);
+let cheatTimer = 0;
+function noteCheat(text) {
+  cheatNote.textContent = text;
+  cheatNote.classList.add('show');
+  clearTimeout(cheatTimer);
+  cheatTimer = setTimeout(() => cheatNote.classList.remove('show'), 1600);
+}
+const CHEATS = {
+  F1() {
+    Object.keys(SKILLS).forEach((id) => combat.skills.unlock(id));
+    for (const id of INSTRUMENTS) if (!combat.instruments.owned.includes(id)) combat.instruments.owned.push(id);
+    noteCheat('F1 · All skills + instruments');
+  },
+  F2() {
+    const next = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
+    if (!next || leaving) return noteCheat('F2 · No next stage');
+    noteCheat(`F2 · ${ZONES[next].name}`);
+    leaveZone(next);
+  },
+  F3() {
+    cheat.god = !cheat.god;
+    noteCheat(`F3 · Invincible ${cheat.god ? 'ON' : 'OFF'}`);
+  },
+  F4() {
+    for (let i = 0; i < 5; i++) groove.cast(combat.now());
+    hitsUi.onCast();
+    noteCheat(`F4 · Hits ${groove.hits}`);
+  },
+};
+
 window.addEventListener('keydown', (e) => {
+  const cheatKey = import.meta.env.DEV && CHEATS[e.code];
+  if (cheatKey) e.preventDefault(); // no browser help / find bar
   if (e.repeat) return;
+  if (cheatKey && !cutscene.active && !screens.isOpen && !dying) {
+    CHEATS[e.code]();
+    return;
+  }
   if (cutscene.active) {
     cutscene.handleKey(e);
     return;
@@ -531,7 +606,7 @@ function step(dt) {
   else if (dashWas) vfx.dashEnd(player.position, player.state.dashDir);
   dashWas = dashing;
   tutorial.stepQuest(dt); // starting quest: held inside its fence
-  player.state.minHearts = tutorial.questActive ? 1 : 0; // the starting quest can't be lost
+  player.state.minHearts = cheat.god ? Infinity : tutorial.questActive ? 1 : 0; // F3 / the starting quest can't be lost
   if (ZONES[zoneId].timed && !cages?.locked && !tutorial.questActive) {
     spawner.update(dt, player.position, level.colliders, level.bounds);
   }
@@ -561,7 +636,7 @@ function frame(now) {
     hitStop -= frameDt; // freeze sim and VFX on the cast flash frame
   } else if (!paused) {
     tutorial.update(frameDt);
-    const worldDt = frameDt;
+    const worldDt = frameDt * slowmo.update(frameDt); // 1, or 0 while a tutorial step waits for its key
     acc += worldDt;
     while (acc >= SIM.fixedDt) {
       step(SIM.fixedDt);
@@ -571,8 +646,9 @@ function frame(now) {
     vfx.shield.update(worldDt, player.position, player.state.shield);
     spirits.update(worldDt);
   }
-  const cam = boss?.camera; // boss cinematics aim the camera themselves
+  const cam = boss?.camera ?? focusCam; // boss cinematics (or a tutorial shot) aim the camera themselves
   iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp);
+  updateVeil();
   if (shake > 0 && !paused && !settings.shake) shake = 0;
   if (shake > 0 && !paused) {
     // small, fast camera kick on combo release (decays to 0; no lasting offset)
@@ -595,9 +671,10 @@ function frame(now) {
     hearts: player.state.hearts,
     maxHearts: PLAYER.maxHearts,
     combat,
+    dash: player.state.dashCooldown,
   });
   minimap.update({ player, enemies, iso, exit: openExit(), cages: cages?.list });
-  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, hidden: paused });
+  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, hidden: paused || dying, player: player.position });
   // dash, shield, Muffler dome, exit hum, far-off city; camera pans enemy sounds by their place on screen
   audio.update({ player, exit: openExit(), paused, camera: iso.camera, enemies });
   const p = player.position;
