@@ -24,8 +24,9 @@ export function createHeartGain(root, events, { camera, player }) {
   }
 
   function fly(from, delay) {
-    const slot = player.state.hearts + inFlight;
-    if (slot >= PLAYER.maxHearts) return; // full: no light
+    const fill = player.state.hearts + inFlight;
+    if (fill >= PLAYER.maxHearts) return; // full: no light
+    const slot = Math.floor(fill); // a half heart is filled first
     inFlight++;
     const to = target(slot);
     const el = document.createElement('div');

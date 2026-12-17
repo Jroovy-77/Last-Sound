@@ -172,14 +172,18 @@ export function createHud(root, events) {
       maxHearts = max;
     }
     const els = heartsEl.querySelectorAll('.heart');
+    // fill of heart i: 1 full, 0.5 half (PLAYER.hitDamage), 0 empty
+    const fill = (v, i) => Math.min(1, Math.max(0, v - i));
     for (let i = 0; i < max; i++) {
-      const full = i < h;
-      els[i].classList.toggle('empty', !full);
-      if (!full && i < hearts) replay(els[i], 'break'); // this heart was just lost
-      if (full && hearts >= 0 && i >= hearts) replay(els[i], 'regain');
+      const now = fill(h, i);
+      const was = hearts >= 0 ? fill(hearts, i) : now;
+      els[i].classList.toggle('empty', now === 0);
+      els[i].classList.toggle('half', now > 0 && now < 1);
+      if (now < was) replay(els[i], 'break'); // this heart was just hit
+      if (now > was) replay(els[i], 'regain');
     }
-    heartsEl.classList.toggle('low', h === 1);
-    hurtEl.classList.toggle('low', h === 1);
+    heartsEl.classList.toggle('low', h <= 1);
+    hurtEl.classList.toggle('low', h <= 1);
     heartsEl.setAttribute('aria-label', `Hearts ${h} of ${max}`);
     hearts = h;
   }

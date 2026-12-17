@@ -24,6 +24,7 @@ import { createPortal } from './fx/portal.js';
 import { readSave, writeSave, clearSave } from './core/save.js';
 import { createMinimap } from './ui/minimap.js';
 import { createEnemyBars } from './ui/enemyBars.js';
+import { createEdgeMarkers } from './ui/edgeMarkers.js';
 import { createScreens } from './ui/screens.js';
 import { createCutscene } from './ui/cutscene.js';
 import { loadSettings, saveSettings } from './ui/settings.js';
@@ -102,6 +103,7 @@ function loadZone(id) {
     level.dispose();
     enemies.clear();
     enemyBars.clear();
+    edgeMarks.clear();
     drops.clear();
     heartGain.clear();
     dmgNums.clear();
@@ -229,46 +231,6 @@ function die() {
   }, DEATH_FALL_MS);
 }
 
-// Dev shortcuts: U never lose a heart, I +3 Hits (one music
-// layer), O unlock every skill and instrument (again: every skill +1 level), P skip to the next
-// stage (boss room: the ending).
-const cheat = { god: false };
-const cheatEl = document.createElement('div');
-cheatEl.id = 'cheat-toast';
-document.getElementById('ui').appendChild(cheatEl);
-let cheatTimer = 0;
-function cheatToast(text) {
-  cheatEl.textContent = text;
-  cheatEl.classList.add('on');
-  clearTimeout(cheatTimer);
-  cheatTimer = setTimeout(() => cheatEl.classList.remove('on'), 1400);
-}
-function runCheat(code) {
-  if (code === 'KeyU') {
-    cheat.god = !cheat.god;
-    if (cheat.god) player.state.hearts = PLAYER.maxHearts;
-    cheatToast(cheat.god ? 'God mode ON' : 'God mode OFF');
-  } else if (code === 'KeyI') {
-    for (let i = 0; i < 3; i++) groove.cast(combat.now()); // one music layer
-    hitsUi.onCast();
-    cheatToast(`Hits ${groove.hits}`);
-  } else if (code === 'KeyO') {
-    const { skills, instruments } = combat;
-    const locked = skills.lockedIds();
-    for (const inst of Object.keys(INSTRUMENT_INFO)) if (!instruments.owned.includes(inst)) instruments.owned.push(inst);
-    if (locked.length) locked.forEach((id) => skills.unlock(id));
-    else skills.ids.forEach((id) => skills.upgrade(id));
-    cheatToast(locked.length ? 'All skills unlocked' : 'All skills +1 level');
-  } else if (code === 'KeyP') {
-    if (leaving || dying) return;
-    const next = ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1];
-    if (next) { cheatToast(`Skip to ${ZONES[next].name}`); leaveZone(next); }
-    else if (boss) { cheatToast('Skip boss'); events.emit('bossDefeated', {}); }
-    else return;
-  } else return;
-  return true;
-}
-
 let leaving = false; // freezes the sim and blocks menus while the exit transition runs
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -318,11 +280,10 @@ const combat = createCombat({
   damageMult: () => groove.mult * levelUp.damage,
 });
 const spirits = createSpirits(scene, player, combat, events);
-const takeHitRaw = player.takeHit;
-player.takeHit = (...a) => (cheat.god ? null : takeHitRaw(...a)); // U god mode
 const hud = createHud(document.getElementById('ui'), events);
 const minimap = createMinimap(document.getElementById('ui'));
 const enemyBars = createEnemyBars(document.getElementById('ui'));
+const edgeMarks = createEdgeMarkers(document.getElementById('ui')); // off-screen cages / mini-bosses on the screen edge
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const heartGain = createHeartGain(document.getElementById('ui'), events, { camera: iso.camera, player }); // muffler/rammer kill: light flies to a HUD heart
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
@@ -496,16 +457,11 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.code === 'Escape' && !dying && !leaving) { setPaused(true); screens.open('pause'); }
-  if (/^Key[UIOP]$/.test(e.code) && runCheat(e.code)) { e.preventDefault(); return; }
-  if (e.code === 'F3') {
-    e.preventDefault();
-    debugEl.hidden = !debugEl.hidden;
-  }
 });
 // Auto-pause when the tab loses focus.
 window.addEventListener('blur', () => { if (!screens.isOpen && !cutscene.active && !leaving) { setPaused(true); screens.open('pause'); } });
 
-// Dev readout: hidden by default so it does not cover the HUD; F3 or ?debug shows it.
+// Dev readout: hidden by default so it does not cover the HUD; ?debug shows it.
 const debugEl = document.getElementById('debug');
 debugEl.hidden = !params.has('debug');
 // Boss beaten from inside the belly: a beat of quiet, then the ending, then back to the title.
@@ -609,6 +565,7 @@ function frame(now) {
     combat,
   });
   minimap.update({ player, enemies, iso, exit: openExit(), cages: cages?.list });
+  edgeMarks.update({ camera: iso.camera, enemies, cages: cages?.list, hidden: paused });
   // dash, shield, Muffler dome, exit hum, far-off city; camera pans enemy sounds by their place on screen
   audio.update({ player, exit: openExit(), paused, camera: iso.camera, enemies });
   const p = player.position;

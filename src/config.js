@@ -9,6 +9,7 @@ export const PLAYER = {
   dashInvuln: 0.45, // s of no damage from dash start: the whole roll (= rollAnimTime) is i-frames
   dashCooldown: 2,
   maxHearts: 5,
+  hitDamage: 0.5, // hearts lost per hit (the HUD shows half hearts)
   hitInvuln: 1, // seconds of no damage after losing a heart
   color: 0xe8b34a, // mustard hoodie: the kid is the only colored thing
   modelHeight: 1.3, // m, kid.glb is scaled to this
@@ -356,7 +357,7 @@ export const ENEMIES = {
 
 /**
  * Who spawns where (by stage time t, seconds). Stalkers are the base swarm of every timed stage:
- * `trickle` = one every N s by time band, `pack` = 5 at once every N s (0 = none).
+ * `trickle` = one every N s (eased over time), `pack` = 5 at once every N s (0 = none yet).
  * `special` = extra kinds: from `after` s, one every `every` s, at most `max` alive.
  * The boss room has no swarm: the boss summons its own (BOSS.summon).
  */
@@ -372,20 +373,26 @@ export const STAGE_ROSTER = {
 };
 
 export const SPAWN_TABLE = {
+  // Ramps ease linearly between points (entities/spawner.js bandAt); the last point is the stage's
+  // ceiling. `cap` = most alive at once, never above PROTO_SPAWNER.maxOnScreen.
+  // Stage 1 is the gentlest, stage 3 the harshest.
   stage1: {
-    trickle: [[0, 3], [60, 2.2], [120, 1.5]],
-    pack: [[0, 0], [60, 40], [120, 30]],
+    trickle: [[0, 3.5], [180, 2]],
+    pack: [[0, 0], [90, 45], [180, 36]],
+    cap: [[0, 10], [180, 20]],
     special: [{ kind: 'muffler', after: 45, every: 45, max: 1 }],
   },
   stage2: {
     swarm: 'sludge', // no Stalkers in the subway
-    trickle: [[0, 3.2], [60, 2.4], [120, 1.7]],
-    pack: [[0, 0], [60, 44], [120, 32]],
+    trickle: [[0, 3.2], [180, 1.9]],
+    pack: [[0, 0], [75, 42], [180, 34]],
+    cap: [[0, 12], [180, 26]],
     special: [{ kind: 'rammer', after: 40, every: 40, max: 1 }],
   },
   stage3: {
-    trickle: [[0, 2.8], [60, 2], [120, 1.4]],
-    pack: [[0, 0], [60, 40], [120, 28]],
+    trickle: [[0, 2.8], [150, 1.4]],
+    pack: [[0, 0], [50, 40], [150, 28]],
+    cap: [[0, 16], [150, 32]],
     special: [
       { kind: 'sludge', after: 15, every: 18, max: 2 },
       { kind: 'muffler', after: 30, every: 40, max: 1 },
