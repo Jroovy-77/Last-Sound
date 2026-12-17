@@ -1142,8 +1142,6 @@ body {
 
 /* skill icons (ui/icons.js) */
 #levelup .lu-card .skill-icon { width: 7em; height: 7em; }
-/* card_louder art has a dark square and frame baked in: fade its edges into the fog */
-#levelup .lu-card .skill-icon.framed { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 90%); mask-image: radial-gradient(closest-side, #000 55%, transparent 90%); }
 .combo .skill-icon { width: 2em; height: 2em; flex: none; }
 .combo.locked .skill-icon { visibility: hidden; }
 .combo.cooling .skill-icon { opacity: 0.5; }

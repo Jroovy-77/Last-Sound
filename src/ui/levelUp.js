@@ -62,7 +62,7 @@ export function createLevelUp(root, events, combat) {
     for (const inst of INSTRUMENTS) {
       if (instruments.owned.includes(inst)) continue;
       out.push({
-        kind: 'inst', color: UI_COLOR[inst], glow: backGlow(UI_RGB[inst]), title: `New instrument: ${INSTRUMENT_INFO[inst].name}`,
+        kind: 'inst', id: inst, color: UI_COLOR[inst],glow: backGlow(UI_RGB[inst]), title: `New instrument: ${INSTRUMENT_INFO[inst].name}`,
         desc: 'Q / E to switch', apply: () => instruments.owned.push(inst),
       });
     }

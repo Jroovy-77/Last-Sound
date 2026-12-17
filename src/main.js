@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE } from './config.js';
+import { MINIBOSS, SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE } from './config.js';
 import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
@@ -74,10 +74,13 @@ const EXIT_RADIUS = 2.5;
 let level = null;
 let activeExit = -1;
 let boss = null; // theater zone only (entities/boss.js)
-let miniboss = null; // stage goals (stages 1-3): kill it to open the exit
+let minibosses = []; // stage goals (stages 1-3): kill them all to open the exit
 let cages = null;
 let exitOpen = false;
-const questText = (n) => `Defeat the ${miniboss?.kind === 'rammer' ? 'Rammer' : 'Muffler'} ${n}/1`;
+const questText = () => {
+  const name = minibosses.length > 1 ? 'bosses' : minibosses[0]?.kind === 'rammer' ? 'Rammer' : 'Muffler';
+  return `Defeat the ${name} ${minibosses.filter((m) => m.dead).length}/${minibosses.length}`;
+};
 const camTarget = new THREE.Vector3();
 const BOSS_ZOOM = BOSS.zoom; // boss room: camera farther so the 7 m boss and the arena fit
 
@@ -123,12 +126,16 @@ function loadZone(id) {
     : null;
   cages?.dispose();
   const hasGoals = !!level.map && !level.boss && ZONES[id].timed;
-  miniboss = hasGoals ? createMiniboss({ level, enemies, player, events, vfx, zone: id }) : null;
+  minibosses = [];
+  for (const kind of (hasGoals && MINIBOSS.kinds[id]) || []) {
+    const m = createMiniboss({ level, enemies, player, events, vfx, zone: id, kind, others: minibosses });
+    if (m) minibosses.push(m);
+  }
   const freeSpots = CAGES.freeSpots[id];
   cages = hasGoals || freeSpots
     ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, freeSpots }) : null;
-  setExitOpen(!miniboss);
-  minimap.setQuest(miniboss ? questText(0) : null);
+  setExitOpen(!minibosses.length);
+  minimap.setQuest(minibosses.length ? questText() : null);
   player.position.copy(level.spawn);
   player.state.hearts = PLAYER.maxHearts; // design: hearts refill at the start of every stage
   player.state.downTime = 0; // back on its feet after a lost run
@@ -153,7 +160,7 @@ function applyStageLook(env) {
 }
 
 function setExitOpen(open) {
-  if (open && !exitOpen && miniboss) tutorial?.exitOpened(); // a stage exit opened (first time: hint)
+  if (open && !exitOpen && minibosses.length) tutorial?.exitOpened(); // a stage exit opened (first time: hint)
   exitOpen = open;
   level.setActiveExit?.(open ? activeExit : -1);
   level.exitMarkers?.forEach((m, i) => m.material.color.set(open && i === activeExit ? 0xfff1c8 : 0x6a6a6a));
@@ -280,7 +287,7 @@ const enemyBars = createEnemyBars(document.getElementById('ui'));
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
 // First-time hints (beat keys, quest, minimap, exit, cards, first skill): world/tutorial.js
-const tutorial = createTutorial({ root: document.getElementById('ui'), events, skills: combat.skills, getQuest: () => (miniboss ? questText(0) : null),
+const tutorial = createTutorial({ root: document.getElementById('ui'), events, skills: combat.skills, getQuest: () => (minibosses.length ? questText() : null),
   blocked: () => screens.isOpen || levelUp.isOpen || cutscene.active, player, camera: iso.camera });
 const dmgNums = createDamageNumbers(document.getElementById('ui'), events);
 const audio = createAudio(events); // synthesizes all sounds in the background; plays after the first key press
@@ -288,9 +295,10 @@ const audio = createAudio(events); // synthesizes all sounds in the background; 
 if (import.meta.env.DEV && params.has('sfx')) import('./audio/devPanel.js').then((m) => m.createSoundPanel(audio, events, () => player));
 
 events.on('kill', ({ enemy }) => {
-  if (!miniboss || enemy !== miniboss.enemy) return;
-  setExitOpen(true);
-  minimap.setQuest(questText(1), true);
+  if (!minibosses.some((m) => m.enemy === enemy)) return;
+  const cleared = minibosses.every((m) => m.dead);
+  if (cleared) setExitOpen(true);
+  minimap.setQuest(questText(), cleared);
 });
 events.on('clearAir', ({ at, radius }) => minimap.reveal(at, radius));
 
@@ -485,7 +493,7 @@ function step(dt) {
   groove.update(combat.now());
   drops.update(dt, player);
   boss?.update(dt, input);
-  miniboss?.update(dt);
+  for (const m of minibosses) m.update(dt);
   cages?.update(dt);
   if (player.state.hearts <= 0 && !dying) die();
   checkExit();
@@ -563,7 +571,7 @@ if (import.meta.env.DEV) window.__game = {
     get activeExit() { return activeExit; },
     get paused() { return paused; },
     get boss() { return boss; },
-    get miniboss() { return miniboss; },
+    get minibosses() { return minibosses; },
     get cages() { return cages; },
     get exitOpen() { return exitOpen; },
   };

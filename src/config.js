@@ -274,7 +274,7 @@ export const SKILLS = { ...COMBOS, ...SPECIALS };
 /** Muted instrument tints for the special VFX and UI (docs/ui-design.md §2). */
 export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 
-/** Mini-boss "ผู้คุมเงียบ" (one per stage). Kill it to open the exit (entities/miniboss.js). */
+/** Mini-boss "ผู้คุมเงียบ" (one per stage, two in stage 3). Kill them all to open the exit (entities/miniboss.js). */
 export const MINIBOSS = {
   charge: { trigger: 14, length: 14, width: 2.6, cooldown: 2.5 },
   name: 'ผู้คุมเงียบ',
@@ -283,8 +283,9 @@ export const MINIBOSS = {
   slam: { every: 5, windup: 1, radius: 4, slow: 0.45, slowTime: 2.5 },
   summon: { count: 4 }, // once, at half hp; kind = the stage's common monster (STAGE_ROSTER[0])
   // body per stage; the exhaust-pipe brute (rammer) rams instead of slamming
-  kind: { stage1: 'muffler', stage2: 'rammer', stage3: 'muffler' },
+  kinds: { stage1: ['muffler'], stage2: ['rammer'], stage3: ['muffler', 'rammer'] },
   minSpawnDist: 28,
+  minGap: 30, // metres between two mini-bosses at spawn, so they are met one at a time
 };
 
 /** Musician cages (entities/cages.js): clear the guards, break the cage, pick a special. */

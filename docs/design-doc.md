@@ -284,7 +284,7 @@ Last Sound เป็นเกม action แนว survivors 3D บนเบร�
 | --- | --- | --- | --- |
 | ด่าน 1 | Stalker, Muffler | Stalker (ยามกรงทุกตัวที่ 4 เป็น Muffler) · Muffler โผล่หลัง 0:45 | Muffler ตัวใหญ่ |
 | ด่าน 2 | Rammer, Sludge | Sludge เป็นฝูงแทน Stalker (ยามกรงทุกตัวที่ 4 เป็น Rammer) · Rammer โผล่ทุก 20 วิ มีพร้อมกันไม่เกิน 3 ตัว | Rammer ตัวใหญ่ ไม่มีโดมกันเสียง (โดมเป็นของ Muffler) ข้อความเควสเป็น "กำจัด Rammer" |
-| ด่าน 3 | Stalker, Muffler, Rammer, Sludge | Stalker (ยามกรงทุกตัวที่ 4 เป็น Muffler) · Sludge, Muffler, Rammer โผล่เป็นตัวพิเศษ | **[แผน ยังไม่ทำ]** มินิบอส 2 ตัว: Muffler ตัวใหญ่ และ Rammer ตัวใหญ่ ต้องกำจัดครบทั้ง 2 ตัวทางออกจึงเปิด (ตอนนี้ในโค้ดยังเป็น Muffler ตัวเดียว) |
+| ด่าน 3 | Stalker, Muffler, Rammer, Sludge | Stalker (ยามกรงทุกตัวที่ 4 เป็น Muffler) · Sludge, Muffler, Rammer โผล่เป็นตัวพิเศษ | มินิบอส 2 ตัว: Muffler ตัวใหญ่ และ Rammer ตัวใหญ่ เกิดห่างกัน ต้องกำจัดครบทั้ง 2 ตัวทางออกจึงเปิด |
 | ห้องบอส | ผู้กลืนเสียง (บอส), Leaker, Woofer | Leaker และ Woofer เกิดจากบอสเสกเท่านั้น | - |
 
 ### ศัตรูทั่วไป

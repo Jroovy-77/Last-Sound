@@ -3,16 +3,17 @@ import { resolveCircleVsBoxes } from '../world/level.js';
 import { randomSpot } from '../world/spots.js';
 import { RUST } from '../fx/specialVfx.js';
 
-// "ผู้คุมเงียบ": one oversized Muffler per stage. It wanders on its own and ignores the kid until
+// "ผู้คุมเงียบ": one oversized monster per entry in MINIBOSS.kinds. It wanders on its own and ignores the kid until
 // hit, then roars and chases: a ground slam that slows every few seconds, stalkers at half hp, and
 // a silence dome that halves normal attacks. It is a `static` enemy (boss AI, not the swarm's).
 
-export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
-  const kind = MINIBOSS.kind[zone] ?? 'muffler';
+export function createMiniboss({ level, enemies, player, events, vfx, zone, kind = 'muffler', others = [] }) {
   const minion = STAGE_ROSTER[zone]?.[0] ?? 'stalker';
   const charge = kind === 'rammer' ? { ...ENEMIES.rammer.attack, ...MINIBOSS.charge } : null;
-  const spot = randomSpot(level, MINIBOSS.radius,
-    (x, z) => Math.hypot(x - level.spawn.x, z - level.spawn.z) >= MINIBOSS.minSpawnDist)
+  const farFromSpawn = (x, z) => Math.hypot(x - level.spawn.x, z - level.spawn.z) >= MINIBOSS.minSpawnDist;
+  const spot = randomSpot(level, MINIBOSS.radius, (x, z) => farFromSpawn(x, z)
+    && others.every((o) => Math.hypot(x - o.enemy.position.x, z - o.enemy.position.z) >= MINIBOSS.minGap))
+    ?? randomSpot(level, MINIBOSS.radius, farFromSpawn)
     ?? randomSpot(level, MINIBOSS.radius);
   if (!spot) return null;
 
@@ -152,6 +153,7 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone }) {
         if (s.awake && e.dome) fx.ring(e.position, MINIBOSS.dome, { color: RUST, r0: MINIBOSS.dome * 0.96, life: s.aura, opacity: 0.2 });
       }
       for (const m of e.mats) m.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
+      e.mesh.rotation.z = 0; // pose() adds its walk sway on top, so it must start level each step
       enemies.animate(e, dt);
     },
   };
