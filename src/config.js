@@ -111,33 +111,33 @@ export const NORMAL_ATTACKS = {
   C: {
     role: 'single target, hardest hit',
     target: 'nearest',
-    guitar: { shape: 'line', range: 5, width: 0.9, damage: 1, maxHits: 1 },
-    drum: { shape: 'quake', range: 6, radius: 1.3, delay: 0.15, damage: 1.4, stun: 0.5 },
-    flute: { shape: 'line', range: 14, width: 0.6, damage: 0.9, pierce: true, piercesDome: true },
+    guitar: { shape: 'line', range: 5, width: 0.9, damage: 10, maxHits: 1 },
+    drum: { shape: 'quake', range: 6, radius: 1.3, delay: 0.15, damage: 14, stun: 0.5 },
+    flute: { shape: 'line', range: 14, width: 0.6, damage: 9, pierce: true, piercesDome: true },
   },
   G: {
     role: 'hits a crowd',
     target: 'densest',
-    guitar: { shape: 'cone', range: 4, angle: 90, damage: 0.6 },
-    drum: { shape: 'quake', range: 8, radius: 2.6, delay: 0.25, damage: 0.8, stun: 0.6 },
-    flute: { shape: 'line', range: 10, width: 0.5, damage: 0.5, count: 3, spread: 30, pierce: true },
+    guitar: { shape: 'cone', range: 4, angle: 90, damage: 6 },
+    drum: { shape: 'quake', range: 8, radius: 2.6, delay: 0.25, damage: 8, stun: 0.6 },
+    flute: { shape: 'line', range: 10, width: 0.5, damage: 5, count: 3, spread: 30, pierce: true },
   },
   Am: {
     role: 'self-defense, push / slow',
     target: 'self',
-    guitar: { shape: 'ring', radius: 2, damage: 0.5, knockback: 3 },
-    drum: { shape: 'ring', radius: 3.5, damage: 0.6, knockback: 4, stun: 1 },
+    guitar: { shape: 'ring', radius: 2, damage: 5, knockback: 3 },
+    drum: { shape: 'ring', radius: 3.5, damage: 6, knockback: 4, stun: 1 },
     flute: {
-      shape: 'line', range: 4, width: 0.7, damage: 0.3, count: 4, spread: 360, pierce: true,
+      shape: 'line', range: 4, width: 0.7, damage: 3, count: 4, spread: 360, pierce: true,
       knockback: 2, slow: 0.5, slowTime: 2,
     },
   },
   F: {
     role: 'long range',
     target: 'farthest',
-    guitar: { shape: 'projectile', range: 10, damage: 0.8, speed: 14, radius: 0.35 },
-    drum: { shape: 'quakeLine', range: 9, count: 4, radius: 1.1, interval: 0.08, delay: 0.1, damage: 0.7, stun: 0.8 },
-    flute: { shape: 'line', range: 18, width: 0.5, damage: 0.8, pierce: true, piercesDome: true, slow: 0.4, slowTime: 1 },
+    guitar: { shape: 'projectile', range: 10, damage: 8, speed: 14, radius: 0.35 },
+    drum: { shape: 'quakeLine', range: 9, count: 4, radius: 1.1, interval: 0.08, delay: 0.1, damage: 7, stun: 0.8 },
+    flute: { shape: 'line', range: 18, width: 0.5, damage: 8, pierce: true, piercesDome: true, slow: 0.4, slowTime: 1 },
   },
 };
 
@@ -166,7 +166,7 @@ export const GROOVE = {
  * · stepGap / stepMax: the same for a new step (hint, card) · barEnemies: tutorialQuest.js default only.
  */
 export const TUTORIAL_OPENING = {
-  barEnemies: 4, formSpeed: 1.2, crawlLeft: 0.3, foeHp: 0.1, colorRadius: 1, zoom: 0.55, gateZoom: 0.85, releaseTime: 0.25,
+  barEnemies: 4, formSpeed: 1.2, crawlLeft: 0.3, foeHp: 1, colorRadius: 1, zoom: 0.55, gateZoom: 0.85, releaseTime: 0.25,
   startDelay: 0.3, barGap: 0.6, barMax: 1, stepGap: 1.5, stepMax: 3,
 };
 
@@ -199,11 +199,11 @@ export const COMBOS = {
     keys: ['C', 'G', 'C'],
     cooldown: 4,
     target: 'nearest',
-    guitar: { shape: 'cone', range: 6, angle: 120, damage: 2, knockback: 5 },
+    guitar: { shape: 'cone', range: 6, angle: 120, damage: 20, knockback: 5 },
     // drum: 3 shockwaves rolling out from the kid (each enemy is hit once per cast)
-    drum: { shape: 'pulse', count: 3, radius: 5.5, interval: 0.22, damage: 1.8, knockback: 3, stun: 1.5 },
+    drum: { shape: 'pulse', count: 3, radius: 5.5, interval: 0.22, damage: 18, knockback: 3, stun: 1.5 },
     // flute: one wide gust beam
-    flute: { shape: 'line', range: 14, width: 3, damage: 1.5, knockback: 8, pierce: true, slow: 0.5, slowTime: 1.5 },
+    flute: { shape: 'line', range: 14, width: 3, damage: 15, knockback: 8, pierce: true, slow: 0.5, slowTime: 1.5 },
   },
   shield: {
     name: 'Lullaby Shield',
@@ -214,12 +214,12 @@ export const COMBOS = {
     // drum: war-drum aura pulses around the kid while the shield lasts
     drum: {
       shape: 'shield', duration: 6, blocks: 1, stunAttacker: 2,
-      aura: { radius: 2.8, tick: 1, damage: 0.6, stun: 0.6 },
+      aura: { radius: 2.8, tick: 1, damage: 6, stun: 0.6 },
     },
     // flute: 2 short beams spin around the kid like a fan
     flute: {
       shape: 'shield', duration: 6, blocks: 1,
-      sweep: { count: 2, range: 4, width: 0.6, spin: 4, tick: 0.1, damage: 0.5, knockback: 2, hitCooldown: 0.4 },
+      sweep: { count: 2, range: 4, width: 0.6, spin: 4, tick: 0.1, damage: 5, knockback: 2, hitCooldown: 0.4 },
     },
   },
   echo: {
@@ -227,12 +227,12 @@ export const COMBOS = {
     keys: ['C', 'Am', 'F'],
     cooldown: 6,
     target: 'nearest',
-    guitar: { shape: 'projectile', count: 5, spread: 100, range: 12, damage: 1.5, speed: 13, radius: 0.3, homing: true },
+    guitar: { shape: 'projectile', count: 5, spread: 100, range: 12, damage: 15, speed: 13, radius: 0.3, homing: true },
     // drum: a drum roll of quakes on random enemies around the kid
-    drum: { shape: 'quakeRain', count: 6, range: 10, radius: 2, interval: 0.2, delay: 0.15, damage: 1.8, stun: 1 },
+    drum: { shape: 'quakeRain', count: 6, range: 10, radius: 2, interval: 0.2, delay: 0.15, damage: 18, stun: 1 },
     // flute: an 8-beam star, echoed 0.3 s later rotated half a step
     flute: {
-      shape: 'line', count: 8, spread: 360, range: 12, width: 0.5, damage: 1, pierce: true,
+      shape: 'line', count: 8, spread: 360, range: 12, width: 0.5, damage: 10, pierce: true,
       slow: 0.5, slowTime: 1.5, echo: 0.3,
     },
   },
@@ -241,12 +241,12 @@ export const COMBOS = {
     keys: ['F', 'G', 'C'],
     cooldown: 15,
     target: 'densest',
-    guitar: { shape: 'cone', range: 7, angle: 150, damage: 4 },
+    guitar: { shape: 'cone', range: 7, angle: 150, damage: 40 },
     // drum: suck the crowd into one spot, then one huge slam
-    drum: { shape: 'quake', range: 10, radius: 6, delay: 0.6, pullRadius: 8, pull: 4, damage: 5, stun: 3 },
+    drum: { shape: 'quake', range: 10, radius: 6, delay: 0.6, pullRadius: 8, pull: 4, damage: 50, stun: 3 },
     // flute: one long held note: a huge beam for 2 s that turns to follow the crowd
     flute: {
-      shape: 'beam', range: 20, width: 2.5, duration: 2, tick: 0.25, turn: 2.5, damage: 0.7,
+      shape: 'beam', range: 20, width: 2.5, duration: 2, tick: 0.25, turn: 2.5, damage: 7,
       pierce: true, piercesDome: true,
     },
   },
@@ -264,26 +264,26 @@ const special = (instrument, name, keys, cooldown, sound, cfg) =>
 
 export const SPECIALS = {
   // guitar
-  chain: special('guitar', 'Chain Strum', ['C', 'G', 'Am'], 6, 'echo', { damage: 2.4, range: 8, jumps: 5, jumpRange: 4.5, falloff: 0.8 }),
-  sustain: special('guitar', 'Sustain', ['C', 'C', 'G'], 10, 'wave', { damage: 0.8, range: 7, duration: 4, tick: 0.5 }),
-  snare: special('guitar', 'String Snare', ['G', 'Am', 'C'], 9, 'wave', { damage: 1, radius: 2.4, duration: 5, rootTime: 2 }),
-  power: special('guitar', 'Power Chord', ['G', 'G', 'C'], 8, 'finale', { damage: 7, range: 12, width: 1.4, shake: true }),
-  feedback: special('guitar', 'Feedback Loop', ['C', 'F', 'C'], 10, 'shield', { damage: 0.6, radius: 2, duration: 6, tick: 0.5, maxStacks: 3, stackTime: 1.1, stackRadius: 0.8 }),
-  serenade: special('guitar', 'Serenade', ['Am', 'C', 'G'], 12, 'echo', { damage: 1.2, radius: 5.5, duration: 3 }),
+  chain: special('guitar', 'Chain Strum', ['C', 'G', 'Am'], 6, 'echo', { damage: 24, range: 8, jumps: 5, jumpRange: 4.5, falloff: 0.8 }),
+  sustain: special('guitar', 'Sustain', ['C', 'C', 'G'], 10, 'wave', { damage: 8, range: 7, duration: 4, tick: 0.5 }),
+  snare: special('guitar', 'String Snare', ['G', 'Am', 'C'], 9, 'wave', { damage: 10, radius: 2.4, duration: 5, rootTime: 2 }),
+  power: special('guitar', 'Power Chord', ['G', 'G', 'C'], 8, 'finale', { damage: 70, range: 12, width: 1.4, shake: true }),
+  feedback: special('guitar', 'Feedback Loop', ['C', 'F', 'C'], 10, 'shield', { damage: 6, radius: 2, duration: 6, tick: 0.5, maxStacks: 3, stackTime: 1.1, stackRadius: 0.8 }),
+  serenade: special('guitar', 'Serenade', ['Am', 'C', 'G'], 12, 'echo', { damage: 12, radius: 5.5, duration: 3 }),
   encore: special('guitar', 'Encore Riff', ['F', 'C', 'G'], 14, 'echo', { damage: 0, duration: 5 }),
   // drum
-  pound: special('drum', 'Ground Pound', ['G', 'G', 'G'], 7, 'finale', { damage: 2.2, radius: 3.6, stun: 2.5, shake: true }),
-  march: special('drum', 'Marching Beat', ['C', 'C', 'C'], 10, 'wave', { damage: 1, radius: 1.9, duration: 5, speed: 0.35, stepLength: 0.8 }),
-  tremor: special('drum', 'Tremor Line', ['F', 'F', 'C'], 7, 'wave', { damage: 2.2, range: 9, width: 1.8, stun: 1.2 }),
-  heartbeat: special('drum', 'Heartbeat', ['Am', 'Am', 'F'], 12, 'shield', { damage: 0.3, radius: 3.2, duration: 4, stun: 0.8, slow: 0.5, slowTime: 2 }),
-  totem: special('drum', 'War Drum Totem', ['F', 'F', 'F'], 14, 'echo', { damage: 1, radius: 2.4, tauntRadius: 7, duration: 6, tick: 1 }),
-  thunder: special('drum', 'Thunder Roll', ['G', 'F', 'G'], 10, 'echo', { damage: 1.2, range: 8, duration: 2, tick: 0.22 }),
-  crescendo: special('drum', 'Crescendo Slam', ['C', 'G', 'F'], 12, 'finale', { damage: 2.2, radius: 2.6, charge: 1.5, stun: 1.2, knockback: 2, shake: true }),
+  pound: special('drum', 'Ground Pound', ['G', 'G', 'G'], 7, 'finale', { damage: 22, radius: 3.6, stun: 2.5, shake: true }),
+  march: special('drum', 'Marching Beat', ['C', 'C', 'C'], 10, 'wave', { damage: 10, radius: 1.9, duration: 5, speed: 0.35, stepLength: 0.8 }),
+  tremor: special('drum', 'Tremor Line', ['F', 'F', 'C'], 7, 'wave', { damage: 22, range: 9, width: 1.8, stun: 1.2 }),
+  heartbeat: special('drum', 'Heartbeat', ['Am', 'Am', 'F'], 12, 'shield', { damage: 3, radius: 3.2, duration: 4, stun: 0.8, slow: 0.5, slowTime: 2 }),
+  totem: special('drum', 'War Drum Totem', ['F', 'F', 'F'], 14, 'echo', { damage: 10, radius: 2.4, tauntRadius: 7, duration: 6, tick: 1 }),
+  thunder: special('drum', 'Thunder Roll', ['G', 'F', 'G'], 10, 'echo', { damage: 12, range: 8, duration: 2, tick: 0.22 }),
+  crescendo: special('drum', 'Crescendo Slam', ['C', 'G', 'F'], 12, 'finale', { damage: 22, radius: 2.6, charge: 1.5, stun: 1.2, knockback: 2, shake: true }),
   // flute
-  gale: special('flute', 'Gale Dash', ['Am', 'G', 'F'], 6, 'wave', { damage: 1, range: 6, width: 1.8, knockback: 3.5 }),
-  frost: special('flute', 'Frost Note', ['Am', 'Am', 'Am'], 10, 'shield', { damage: 0.5, radius: 4.5, slow: 0.7, slowTime: 3 }),
-  whirl: special('flute', 'Whirlwind', ['F', 'Am', 'C'], 10, 'echo', { damage: 0.6, radius: 3, range: 9, duration: 4, tick: 0.5, pull: 1.1 }),
-  trill: special('flute', 'Piercing Trill', ['G', 'Am', 'G'], 7, 'finale', { damage: 4, range: 25, width: 0.4, pierce: true, piercesDome: true }),
+  gale: special('flute', 'Gale Dash', ['Am', 'G', 'F'], 6, 'wave', { damage: 10, range: 6, width: 1.8, knockback: 3.5 }),
+  frost: special('flute', 'Frost Note', ['Am', 'Am', 'Am'], 10, 'shield', { damage: 5, radius: 4.5, slow: 0.7, slowTime: 3 }),
+  whirl: special('flute', 'Whirlwind', ['F', 'Am', 'C'], 10, 'echo', { damage: 6, radius: 3, range: 9, duration: 4, tick: 0.5, pull: 1.1 }),
+  trill: special('flute', 'Piercing Trill', ['G', 'Am', 'G'], 7, 'finale', { damage: 40, range: 25, width: 0.4, pierce: true, piercesDome: true }),
   fog: special('flute', 'Fog Veil', ['F', 'C', 'Am'], 14, 'shield', { damage: 0, radius: 4.5, duration: 4 }),
   pied: special('flute', 'Pied Melody', ['Am', 'F', 'G'], 10, 'echo', { damage: 0, radius: 6.5, range: 8, duration: 3.5 }),
   clear: special('flute', 'Clear Air', ['G', 'F', 'Am'], 12, 'wave', { damage: 0, radius: 6, duration: 6, rangeBuff: 1.25 }),
@@ -304,7 +304,7 @@ export const MINIBOSS = {
     rollTime: 3.5, trailThick: 0.8, pushBack: 1.2, dashTell: 0.6, dashOver: 3, daze: 1.5, cooldown: 9, trigger: 10,
   },
   name: 'ผู้คุมเงียบ',
-  hp: 40, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
+  hp: 400, roamSpeed: 1.4, chaseSpeed: 2, scale: 2.8, radius: 1.2, dome: 4.5,
   ccResist: 0.35, // stun / knockback that gets through
   slam: { every: 5, windup: 1, radius: 4, slow: 0.45, slowTime: 2.5 },
   summon: { count: 4 }, // once, at half hp; kind = the stage's common monster (STAGE_ROSTER[0])
@@ -329,7 +329,7 @@ export const CAGES = {
   guards: [8, 12],
   reinforce: { every: 6, count: 2, max: 8 }, // while the kid fights here, until this many extra came
   aggro: 13, // guards wake when the kid is this close
-  hp: 10,
+  hp: 100,
   hearRange: 30, // faint music
 };
 
@@ -350,8 +350,8 @@ export const TARGETING = {
 export const ENEMIES = {
   // modelHeight: GLB height (m) when the Tripo model is used (scale applies to the placeholder only).
   // spawnTime: s the enemy crawls out of the ground (no moving, no damage) before it chases.
-  stalker: { hp: 2, speed: 3.2, radius: 0.35, scale: 0.6, color: 0x3a3a3e, song: 1, modelHeight: 0.5, spawnTime: 0.9 },
-  muffler: { hp: 12, speed: 1.4, radius: 0.9, scale: 2, color: 0x6b5f78, song: 5, domeRadius: 3, modelHeight: 2.6 },
+  stalker: { hp: 20, speed: 3.2, radius: 0.35, scale: 0.6, color: 0x3a3a3e, song: 1, modelHeight: 0.5, spawnTime: 0.9 },
+  muffler: { hp: 120, speed: 1.4, radius: 0.9, scale: 2, color: 0x6b5f78, song: 5, domeRadius: 3, modelHeight: 2.6 },
   // attack: ranged / special moves (spawn → chase → windup telegraph → act → recover).
   //   spit:   stop at `keep` m, lob a glob that lands where the kid stood (`radius` circle)
   //   charge: lane telegraph, then charge `length` m; hitting a wall stuns it `wallStun` s
@@ -359,22 +359,22 @@ export const ENEMIES = {
   //   cone:   stop at `keep` m, blow a cone (`angle`, `range`)
   // Enemies without `attack` hurt by contact (stalker, muffler).
   sludge: {
-    hp: 5, speed: 1.8, radius: 0.5, scale: 1, color: 0x4f5a3a, song: 2, model: 'slime', modelHeight: 0.95,
+    hp: 50, speed: 1.8, radius: 0.5, scale: 1, color: 0x4f5a3a, song: 2, model: 'slime', modelHeight: 0.95,
     attack: { type: 'spit', keep: 8, trigger: 10, windup: 0.6, flight: 0.9, radius: 1.6, cooldown: 3 },
   },
   rammer: {
-    hp: 10, speed: 1.6, radius: 0.9, scale: 2, color: 0x5a4a3a, song: 4, modelHeight: 1.9,
+    hp: 100, speed: 1.6, radius: 0.9, scale: 2, color: 0x5a4a3a, song: 4, modelHeight: 1.9,
     attack: { type: 'charge', trigger: 9, min: 1.5, windup: 1, length: 10, width: 1.4, speed: 14, wallStun: 1.5, cooldown: 3 },
   },
   leaker: {
-    hp: 4, speed: 2.2, radius: 0.5, scale: 1, color: 0x6a7a3a, song: 2, modelHeight: 0.95,
+    hp: 40, speed: 2.2, radius: 0.5, scale: 1, color: 0x6a7a3a, song: 2, modelHeight: 0.95,
     attack: { type: 'burst', trigger: 2.2, windup: 0.6, radius: 2.5, cooldown: 2.5 },
   },
   woofer: {
-    hp: 4, speed: 1.6, radius: 0.55, scale: 1.2, color: 0x2e2e34, song: 3, modelHeight: 1.15,
+    hp: 40, speed: 1.6, radius: 0.55, scale: 1.2, color: 0x2e2e34, song: 3, modelHeight: 1.15,
     attack: { type: 'cone', keep: 6, trigger: 7, windup: 0.8, angle: 60, range: 6.5, cooldown: 3 },
   },
-  dummy: { hp: 3, speed: 1.5, radius: 0.4, scale: 1, color: 0x9b8f7a, song: 1 },
+  dummy: { hp: 30, speed: 1.5, radius: 0.4, scale: 1, color: 0x9b8f7a, song: 1 },
 };
 
 /**
@@ -431,7 +431,7 @@ export const SPAWN_TABLE = {
  */
 export const BOSS = {
   modelHeight: 7,
-  heartHp: [38, 48], // phase 1, phase 2
+  heartHp: [380, 480], // phase 1, phase 2
   heartRadius: 1.4,
   comboMult: 3,
   heartOpen: 6, // s the heart stays open

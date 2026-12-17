@@ -7,8 +7,9 @@ describe('damage number tiers (keepDetail 3.3)', () => {
     expect(tierOf({ combo: false })).toBe('plain');
     expect(tierOf({})).toBe('plain');
   });
-  it('shows one decimal under 10, whole numbers above', () => {
-    expect(shownDamage(1.34)).toBe(1.3);
-    expect(shownDamage(12.6)).toBe(13);
+  it('shows whole numbers, never under 1', () => {
+    expect(shownDamage(5.75)).toBe(6);
+    expect(shownDamage(12.4)).toBe(12);
+    expect(shownDamage(0.3)).toBe(1);
   });
 });

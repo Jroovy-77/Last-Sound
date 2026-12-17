@@ -21,8 +21,8 @@ export function tierOf({ combo }) {
   return combo ? 'crit' : 'plain';
 }
 
-/** Digits shown: one decimal under 10, whole numbers above. */
-export const shownDamage = (d) => (d < 10 ? Math.round(d * 10) / 10 : Math.round(d));
+/** Digits shown: whole numbers, at least 1 (config damage is already in shown units: a basic hit is 10). */
+export const shownDamage = (d) => Math.max(1, Math.round(d));
 
 export function createDamageNumbers(root, events) {
   const layer = document.createElement('div');
@@ -38,8 +38,8 @@ export function createDamageNumbers(root, events) {
   function paint(d) {
     const big = d.tier === 'crit';
     d.el.textContent = `${d.fresh ? '▲' : ''}${shownDamage(d.total)}${big ? '!' : ''}`;
-    const base = big ? 1.5 + d.total * 0.12 : 0.9 + d.total * 0.25;
-    d.el.style.fontSize = `${Math.min(big ? 3.4 : 2.4, base * (d.band ? 1.2 : 1)).toFixed(2)}em`;
+    const base = big ? 1.7 + d.total * 0.01 : 1.25 + d.total * 0.02; // damage is in x10 units (a basic hit = 10)
+    d.el.style.fontSize = `${Math.min(big ? 2.9 : 1.9, base * (d.band ? 1.2 : 1)).toFixed(2)}em`;
   }
 
   events.on('hit', ({ enemy, damage, instrument, combo, band }) => {
@@ -56,7 +56,7 @@ export function createDamageNumbers(root, events) {
     const el = free.pop() || document.createElement('div');
     const isFresh = fresh.hits > 0 && clock < fresh.until;
     if (isFresh) fresh.hits--;
-    el.className = `dmg ${tier}${damage >= 5 && tier === 'plain' ? ' big' : ''}${isFresh ? ' fresh' : ''}${band ? ' band' : ''}`;
+    el.className = `dmg ${tier}${damage >= 50 && tier === 'plain' ? ' big' : ''}${isFresh ? ' fresh' : ''}${band ? ' band' : ''}`;
     el.style.setProperty('--c', tier === 'crit' ? css(INSTRUMENT_INFO[instrument]?.color ?? 0xd9a35b) : '');
     layer.appendChild(el);
     const d = {

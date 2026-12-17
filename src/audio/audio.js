@@ -559,11 +559,11 @@ export function createAudio(events) {
   // ---- combat (layer A) ----
   events.on('hit', ({ enemy, damage, stun }) => {
     const at = enemy?.position;
-    play(damage >= 2 ? 'hit_spark_heavy' : 'hit_spark', { at });
+    play(damage >= 20 ? 'hit_spark_heavy' : 'hit_spark', { at });
     if (stun) play('stun_ring', { at });
     // the demon cries out (a killing blow plays its death instead, from 'kill')
     const p = MONSTER_PREFIX[enemy?.kind];
-    if (p && enemy.alive !== false) play(`${p}_hurt`, { at, when: 0.015, gain: damage >= 2 ? 1 : 0.8 });
+    if (p && enemy.alive !== false) play(`${p}_hurt`, { at, when: 0.015, gain: damage >= 20 ? 1 : 0.8 });
   });
   events.on('enemySpawn', ({ enemy }) => {
     const p = MONSTER_PREFIX[enemy?.kind];
