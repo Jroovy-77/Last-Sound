@@ -670,33 +670,38 @@ export function createAudio(events) {
       const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
-    const brass = kind === 'rammer';
     let pan = 0;
     if (view.camera && at) pan = Math.max(-0.6, Math.min(0.6, new Vector3(at.x, 0, at.z).project(view.camera).x * 0.5));
     const t = ctx.currentTime;
     const out = ctx.createStereoPanner();
     out.pan.value = pan;
-    out.connect(sfxBus);
+    // straight to the master: a cinematic sting, not ducked under the narrator's tail or a dome
+    out.connect(master);
+    if (kind === 'rammer') roarBrass(t, out);
+    else roarFelt(t, out);
+  }
+
+  /** Iron Bellow: a brassy bellow (saws through a resonant low-pass that opens then closes). */
+  function roarBrass(t, out) {
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.Q.value = brass ? 6 : 1;
-    lp.frequency.setValueAtTime(brass ? 400 : 220, t);
-    lp.frequency.linearRampToValueAtTime(brass ? 1500 : 600, t + 0.25);
-    lp.frequency.exponentialRampToValueAtTime(brass ? 300 : 160, t + 1.6);
+    lp.Q.value = 6;
+    lp.frequency.setValueAtTime(400, t);
+    lp.frequency.linearRampToValueAtTime(1500, t + 0.25);
+    lp.frequency.exponentialRampToValueAtTime(300, t + 1.6);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(brass ? 0.32 : 0.36, t + 0.12);
+    g.gain.linearRampToValueAtTime(0.32, t + 0.12);
     g.gain.setTargetAtTime(0, t + 0.9, 0.3);
     lp.connect(g).connect(out);
-    const base = brass ? 82 : 62;
-    for (const f of [base, base * 1.012, base * 1.5]) {
+    for (const f of [82, 82 * 1.012, 123]) {
       const o = ctx.createOscillator();
       o.type = 'sawtooth';
       o.frequency.setValueAtTime(f * 1.25, t);
       o.frequency.exponentialRampToValueAtTime(f, t + 0.2);
       o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 1.8);
-      const vib = ctx.createOscillator(); // throat shake
-      vib.frequency.value = brass ? 7 : 11;
+      const vib = ctx.createOscillator();
+      vib.frequency.value = 7;
       const vg = ctx.createGain();
       vg.gain.value = f * 0.04;
       vib.connect(vg).connect(o.frequency);
@@ -704,21 +709,79 @@ export function createAudio(events) {
       o.start(t); vib.start(t);
       o.stop(t + 2.2); vib.stop(t + 2.2);
     }
-    // breath: noise through a band-pass, the rasp on top
+    breath(t, out, 1400, 500, 0.14, 0.7);
+  }
+
+  /**
+   * The Hush: a huge throat groaning through layers of felt. A sawtooth voice (95 Hz, sliding up into the
+   * groan, then sagging) through two vowel formants ("oh" to "uh") so it reads on small speakers, a sub
+   * under it for weight, a ragged growl (amplitude shake), and a long smothered exhale.
+   */
+  function roarFelt(t, out) {
+    const len = 2.2;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.55, t + 0.18);
+    g.gain.setValueAtTime(0.55, t + 1.1);
+    g.gain.linearRampToValueAtTime(0, t + len);
+    const rasp = ctx.createGain(); // growl: the level shakes ~24 times a second
+    rasp.gain.value = 0.7;
+    const shake = ctx.createOscillator();
+    shake.frequency.setValueAtTime(26, t);
+    shake.frequency.linearRampToValueAtTime(18, t + len);
+    const sg = ctx.createGain();
+    sg.gain.value = 0.3;
+    shake.connect(sg).connect(rasp.gain);
+    rasp.connect(g).connect(out);
+    const voice = ctx.createGain();
+    for (const [f0, f1, q, amp] of [[480, 360, 5, 1], [900, 650, 7, 0.55], [2400, 2000, 6, 0.12]]) { // "oh" -> "uh"
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, t);
+      bp.frequency.linearRampToValueAtTime(f1, t + len);
+      const a = ctx.createGain();
+      a.gain.value = amp * 3;
+      voice.connect(bp).connect(a).connect(rasp);
+    }
+    for (const f of [95, 95 * 1.015, 47.5]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * 0.85, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + 0.25);
+      o.frequency.exponentialRampToValueAtTime(f * 0.8, t + len);
+      o.connect(voice);
+      o.start(t);
+      o.stop(t + len + 0.1);
+    }
+    const sub = ctx.createOscillator(); // weight under it
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(50, t);
+    sub.frequency.exponentialRampToValueAtTime(40, t + len);
+    const subG = ctx.createGain();
+    subG.gain.value = 0.35;
+    sub.connect(subG).connect(g);
+    sub.start(t);
+    sub.stop(t + len + 0.1);
+    breath(t + 0.05, out, 900, 300, 0.22, 1.2);
+  }
+
+  /** Noise through a band-pass sweeping fromHz -> toHz: the breath / rasp on top of a roar. */
+  function breath(t, out, fromHz, toHz, level, hold) {
     const src = ctx.createBufferSource();
     src.buffer = noise;
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
     bp.Q.value = 0.9;
-    bp.frequency.setValueAtTime(brass ? 1400 : 700, t);
-    bp.frequency.exponentialRampToValueAtTime(brass ? 500 : 250, t + 1.5);
+    bp.frequency.setValueAtTime(fromHz, t);
+    bp.frequency.exponentialRampToValueAtTime(toHz, t + hold + 0.8);
     const ng = ctx.createGain();
     ng.gain.setValueAtTime(0, t);
-    ng.gain.linearRampToValueAtTime(brass ? 0.14 : 0.2, t + 0.08);
-    ng.gain.setTargetAtTime(0, t + 0.7, 0.3);
+    ng.gain.linearRampToValueAtTime(level, t + 0.08);
+    ng.gain.setTargetAtTime(0, t + hold, 0.3);
     src.connect(bp).connect(ng).connect(out);
     src.start(t);
-    src.stop(t + 2);
+    src.stop(t + hold + 1.5);
   }
 
   // ---- the boss draws a breath far away (main.js, LANDMARK.pull): a low growl and a long inhale
