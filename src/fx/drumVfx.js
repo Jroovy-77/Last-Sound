@@ -74,29 +74,32 @@ export function createDrumVfx(kit, scene) {
     // ---------------- Marching Beat ----------------
     /** Every step: a small red footprint burnt into the floor and a puff of dust. */
     marchStep(at, k) {
-      scars.splat(at, RED, 0.35 + 0.1 * k);
-      dust(at, 1, 0.4);
-      embers({ x: at.x, y: 0.15, z: at.z }, RED, 1, 0.4);
+      scars.splat(at, RED, 0.5 + 0.15 * k);
+      soundWaves(at, RED, 0.8, 1, { life: 0.22, opacity: 0.8, start: 0.4 }); // each step is a beat on the floor
+      dust(at, 2, 0.5);
+      embers({ x: at.x, y: 0.15, z: at.z }, RED, 2, 0.5);
     },
     /** Every 4th step (the downbeat): a stomp ring that hits, shards skimming out low. */
     marchBeat(at, radius, k) {
-      soundWaves(at, RED, radius, 1, { life: 0.3, opacity: 0.7 + 0.25 * k });
-      ringBurst(at, radius * 0.4, RED);
-      scars.splat(at, RED, 0.8);
-      dust(at, n(3, k), radius * 0.5);
+      impact(at, RED, 0.9 + 0.3 * k); // white flash under the boot
+      kit.ring(at, radius, RED);
+      soundWaves(at, RED, radius, 2, { gap: 0.06, life: 0.3, opacity: 0.85 + 0.15 * k });
+      ringBurst(at, radius * 0.45, RED);
+      scars.splat(at, RED, 1);
+      dust(at, n(4, k), radius * 0.5);
     },
     /** While boosted and moving: wind streaks peel off the kid and trail behind (speed feedback).
      *  dir = the way the kid is moving. Called every ~0.05 s, so keep it light. */
     marchWind(at, dir, k) {
       const side = { x: -dir.z, z: dir.x };
-      const c = kit.calm() ? 2 : 4;
+      const c = kit.calm() ? 2 : 5;
       for (let i = 0; i < c; i++) {
         const lat = rnd(-0.45, 0.45);
         const p = { x: at.x + side.x * lat - dir.x * 0.2, y: rnd(0.25, 1.2), z: at.z + side.z * lat - dir.z * 0.2 };
         const s = rnd(6, 10);
         const white = Math.random() < 0.35;
         shard(white ? WHITE : RED, p, { x: -dir.x * s, y: rnd(0, 0.4), z: -dir.z * s },
-          { life: rnd(0.22, 0.32), drag: 5, w: white ? 0.05 : 0.08 + 0.03 * k, len: rnd(0.7, 1.1), stretch: 0.09 });
+          { life: rnd(0.25, 0.35), drag: 5, w: white ? 0.07 : 0.13 + 0.04 * k, len: rnd(0.9, 1.4), stretch: 0.12 });
       }
       if (Math.random() < 0.3) kit.ink.emit({ p: { x: at.x - dir.x * 0.4, y: 0.2, z: at.z - dir.z * 0.4 },
         v: { x: -dir.x * 1.5, y: 0.4, z: -dir.z * 1.5 }, life: 0.5, drag: 3, w: rnd(0.4, 0.7), shape: 1, color: 0x3a3028, alpha: 0.25 });
@@ -137,17 +140,24 @@ export function createDrumVfx(kit, scene) {
     // ---------------- Heartbeat ----------------
     /** A red heart glowing over the kid's head while the block lasts, beating; burst when it ends. */
     heartGlow(k) {
-      const heart = layered(geos.heart, k, RED, (g) => g.scale.setScalar(1.4));
+      const heart = layered(geos.heart, k, RED, (g) => g.scale.setScalar(2.4));
       const prop = propGroup(scene, [heart]);
       let t = 0;
+      let last = 1;
       return {
         object: prop.object,
         update(dt, pos) {
           t += dt;
           const ph = (t % 1.2) / 1.2; // lub-dub every 1.2 s
+          if (ph < last && !kit.calm()) { // each beat: the block shows as a red rim round the kid and a halo on the heart
+            soundWaves(pos, RED, 1.1, 2, { gap: 0.12, life: 0.35, opacity: 0.85, start: 0.6 });
+            kit.glow.emit({ p: { x: pos.x, y: 2.05, z: pos.z }, life: 0.25, w: 1.4, shape: 1, color: RED, alpha: 0.5 });
+            kit.glow.emit({ p: { x: pos.x, y: 2.05, z: pos.z }, life: 0.12, w: 0.6, shape: 1, color: WHITE, alpha: 0.8 });
+          }
+          last = ph;
           const beat = Math.max(Math.exp(-ph * 30), 0.8 * Math.exp(-Math.abs(ph - 0.12) * 30));
           prop.object.position.set(pos.x, 2.05, pos.z); // above the head: at the chest the kid hid it
-          prop.object.scale.setScalar(1 + (kit.calm() ? 0 : beat * 0.6));
+          prop.object.scale.setScalar(1 + (kit.calm() ? 0 : beat * 0.8));
         },
         end(pos) {
           impact(pos, RED, 0.5 + 0.2 * k);
@@ -158,13 +168,16 @@ export function createDrumVfx(kit, scene) {
     },
     /** One heartbeat: a big "lub" wave and a smaller "dub" right after (delay handled by the caller). */
     heartLub(at, radius, k) {
-      soundWaves(at, RED, radius, 1, { life: 0.4, opacity: 0.85 + 0.15 * k });
-      ringBurst(at, radius * 0.45, RED);
+      impact(at, RED, 1 + 0.3 * k);
+      kit.ring(at, radius, RED);
+      soundWaves(at, RED, radius, 1, { life: 0.4, opacity: 0.9 + 0.1 * k });
+      ringBurst(at, radius * 0.5, RED);
       embers({ x: at.x, y: 1, z: at.z }, RED, n(6, k), 0.8);
       scars.splat(at, RED, 0.7);
     },
     heartDub(at, radius, k) {
-      soundWaves(at, RED, radius * 0.6, 1, { life: 0.3, opacity: 0.6 + 0.25 * k });
+      soundWaves(at, RED, radius * 0.7, 2, { gap: 0.05, life: 0.3, opacity: 0.8 + 0.2 * k });
+      ringBurst(at, radius * 0.3, RED);
       dust(at, n(3, k), radius * 0.4);
     },
     heartHit(pos, k) {
