@@ -181,9 +181,12 @@ export function createFluteVfx(kit) {
       for (let j = 0; j < steps; j++) {
         const t = (j + Math.random() * 0.5) / steps;
         const p = { x: o.x + dir.x * range * t, y: 0.72, z: o.z + dir.z * range * t };
-        shard(WHITE, p, { x: dir.x * 4, y: 0, z: dir.z * 4 },
-          { life: rnd(0.22, 0.3), drag: 8, w: 0.09 + 0.03 * k, len: (range / steps) * 1.3, stretch: 0.02, delay: t * 0.08 });
+        shard(WHITE, p, { x: dir.x * 4, y: 0, z: dir.z * 4 }, // shard() lays its ink twin under it: dark rim vs a pale target
+          { life: rnd(0.24, 0.32), drag: 8, w: 0.14 + 0.04 * k, len: (range / steps) * 1.3, stretch: 0.02, delay: t * 0.08 });
+        glow.emit({ p, v: { x: dir.x * 4, y: 0, z: dir.z * 4 }, life: 0.26, drag: 8, w: 0.3, len: (range / steps) * 1.3, stretch: 0.02,
+          color: BLUE, alpha: 0.6, delay: t * 0.08 }); // blue body round the white core
       }
+      soundWaves(o, BLUE, 1.4, 2, { gap: 0.06, opacity: 0.95 }); // the note leaves the kid
       const end = { x: o.x + dir.x * range, z: o.z + dir.z * range };
       glow.emit({ p: { x: end.x, y: 0.72, z: end.z }, life: 0.18, w: 1.6, shape: DOT, color: WHITE, alpha: 0.95, delay: 0.08 }); // tip flare
       impact(end, BLUE, 0.9 + 0.3 * k);
@@ -209,16 +212,16 @@ export function createFluteVfx(kit) {
           if ((drift -= dt) > 0) return;
           drift = kit.calm() ? 0.25 : 0.12;
           // banners of mist wrapping the kid at ~2x its radius, centre kept clear
+          // soft mist puffs drifting round the kid in a band (~1.2-1.8 m), centre kept clear; no blades
           for (let i = 0; i < 3; i++) {
             const a = rnd(0, TAU);
-            const r = rnd(1.2, 1.6);
-            const p = { x: at.x + Math.cos(a) * r, y: rnd(0.3, 1.2), z: at.z + Math.sin(a) * r };
-            const v = { x: -Math.sin(a) * 3.5, y: rnd(0, 0.3), z: Math.cos(a) * 3.5 };
-            shard(i ? PALE : BLUE, p, v, { life: rnd(0.4, 0.55), drag: 1.5, w: 0.16 + 0.04 * k, len: rnd(0.9, 1.3), stretch: 0.12 });
+            const r = rnd(1.2, 1.8);
+            const p = { x: at.x + Math.cos(a) * r, y: rnd(0.3, 0.9), z: at.z + Math.sin(a) * r };
+            const v = { x: -Math.sin(a) * 1.2, y: rnd(0, 0.2), z: Math.cos(a) * 1.2 };
+            ink.emit({ p: { x: p.x, y: p.y - 0.05, z: p.z }, v, life: 1, drag: 1, w: rnd(2, 2.6), shape: DOT, color: 0x16242e, alpha: 0.22 });
+            glow.emit({ p, v, life: 1, drag: 1, w: rnd(1.7, 2.3), shape: DOT, color: BLUE, alpha: 0.28 + 0.08 * k });
+            glow.emit({ p, v, life: 0.8, drag: 1, w: rnd(0.9, 1.2), shape: DOT, color: PALE, alpha: 0.3 });
           }
-          const a = rnd(0, TAU);
-          const p = { x: at.x + Math.cos(a) * 1.4, y: 0.5, z: at.z + Math.sin(a) * 1.4 };
-          glow.emit({ p, v: { x: -Math.sin(a), y: 0.2, z: Math.cos(a) }, life: 0.9, drag: 1, w: rnd(1.4, 2), shape: DOT, color: BLUE, alpha: 0.2 });
         },
       };
     },
@@ -248,6 +251,7 @@ export function createFluteVfx(kit) {
       let t = 0;
       let tick = 0;
       let call = 0;
+      let pull = 0;
       return {
         update(dt, led) {
           t += dt * 2;
@@ -258,14 +262,24 @@ export function createFluteVfx(kit) {
           }
           if ((tick -= dt) > 0) return;
           tick = 0.07;
-          for (let i = 0; i < 4; i++) {
-            const a = t + (i * TAU) / 4;
-            const np = { x: at.x + Math.cos(a) * 1.1, y: 1.3 + Math.sin(t * 3 + i) * 0.25, z: at.z + Math.sin(a) * 1.1 };
-            bead(np, k, 0.9); // note head
-            shard(WHITE, { x: np.x + 0.22, y: np.y + 0.15, z: np.z }, { x: 0, y: 0.01, z: 0 }, // stem
-              { life: 0.08, drag: 0, w: 0.07, len: 0.55, stretch: 0.55 });
+          for (let i = 0; i < 5; i++) {
+            const a = t + (i * TAU) / 5;
+            const np = { x: at.x + Math.cos(a) * 1.5, y: 1.6 + Math.sin(t * 3 + i) * 0.25, z: at.z + Math.sin(a) * 1.5 };
+            bead(np, k, 1.2); // note head: big, ink shell, white core
+            const stem = { x: np.x + 0.3, y: np.y + 0.45, z: np.z };
+            shard(BLUE, stem, { x: 0, y: 0.01, z: 0 }, { life: 0.08, drag: 0, w: 0.13, len: 0.9, stretch: 0.9 }); // stem
+            shard(BLUE, { x: stem.x + 0.18, y: stem.y + 0.4, z: stem.z }, { x: 0.01, y: -0.005, z: 0 }, // flag
+              { life: 0.08, drag: 0, w: 0.11, len: 0.35, stretch: 0.35 });
             glow.emit({ p: np, v: { x: Math.sin(a) * 2, y: 0, z: -Math.cos(a) * 2 }, life: 0.3, drag: 2, // trail behind the note
               w: 0.07, len: 0.35, stretch: 0.05, color: BLUE, alpha: 0.8 });
+          }
+          if ((pull -= 0.07) <= 0) { // thin pull-lines from each led monster to the spot
+            pull = 0.5;
+            for (const e of led) {
+              if (!e.alive) continue;
+              const { dir, d } = dirOf(e.position, at);
+              if (d > 0.8) kit.line(e.position, dir, d, 0.35, BLUE);
+            }
           }
           for (const e of led) {
             if (!e.alive || Math.random() > 0.5) continue;
