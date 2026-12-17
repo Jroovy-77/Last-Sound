@@ -2,13 +2,13 @@ import { INSTRUMENT_INFO } from '../config.js';
 
 // Flute specials VFX, same approach as guitarVfx.js / drumVfx.js: built only from the normal-attack
 // prototype kit (vfx.kit): brush shards with ink twins, flash then hold then cut, flute blue + white core.
-// Flute reads light and airy: long thin streaks that ride the wind, frost that clings, little on the floor.
+// Flute reads light and airy: long thin streaks that ride the wind; a hit bursts into wind (no ice: user, 2026-12-17).
 // Every lasting state shows the whole time it lasts (slowed, ghosted, range buff): user feedback.
 
 const BLUE = INSTRUMENT_INFO.flute.color;
 const WHITE = 0xffffff;
 const INK = 0x0b0910;
-const PALE = 0xcfefff; // frost / mist: never white on white
+const PALE = 0xcfefff; // mist only (never ice): never white on white
 const DOT = 1;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -25,33 +25,31 @@ export function createFluteVfx(kit) {
   /** A thin wind streak: blue (or white) shard with its ink twin, long and fast. */
   const streak = (p, v, k, white = false, life = rnd(0.2, 0.3)) =>
     shard(white ? WHITE : BLUE, p, v, { life, drag: 6, w: white ? 0.035 : 0.05 + 0.02 * k, len: rnd(0.5, 0.9), stretch: 0.08 });
-  /** A glowing dot with an ink shell and a white core (notes, frost flecks). */
+  /** A glowing dot with an ink shell and a white core (notes, slow marks). */
   const bead = (p, k, size = 0.26, a = 1, color = BLUE) => {
     ink.emit({ p, life: 0.18, w: size * 1.45, shape: DOT, color: INK, alpha: 0.55 * a });
     glow.emit({ p, life: 0.18, w: size + 0.05 * k, shape: DOT, color, alpha: a });
     glow.emit({ p, life: 0.18, w: size * 0.4, shape: DOT, color: WHITE, alpha: 0.9 * a });
   };
 
-  /** The flute's hit: wind turns to ice and shatters. A white flash as heavy as the drum's, short thick
-   *  crystal shards (pale blue / white, thrown along `dir` when given) and an ice mark on the floor. */
-  function iceShatter(pos, dir, k, power = 1) {
+  /** The flute's hit: a burst of wind. A white flash as heavy as the drum's, long blue/white streaks
+   *  flung out (along `dir` when given, else all round) and a blue wind scar on the floor. */
+  function windBurst(pos, dir, k, power = 1) {
     const p = { x: pos.x, y: 0.7, z: pos.z };
     glow.emit({ p, life: 0.1, w: 1.3 * power, shape: DOT, color: WHITE, alpha: 0.95 });
     impact(pos, BLUE, (0.7 + 0.35 * k) * power);
     const base = dir ? Math.atan2(dir.z, dir.x) : 0;
     for (let i = 0, c = n(8 * power, k); i < c; i++) {
-      const a = dir ? base + rnd(-0.9, 0.9) : rnd(0, TAU);
-      const s = rnd(5, 9) * (0.8 + 0.3 * power);
-      shard(i % 3 ? PALE : WHITE, p, { x: Math.cos(a) * s, y: rnd(1, 5), z: Math.sin(a) * s },
-        { life: rnd(0.24, 0.34), drag: 7, w: rnd(0.08, 0.12), len: rnd(0.15, 0.25), stretch: 0.02 });
+      const a = dir ? base + rnd(-0.8, 0.8) : rnd(0, TAU);
+      const s = rnd(8, 12) * (0.8 + 0.3 * power);
+      streak({ x: p.x, y: rnd(0.4, 1.1), z: p.z }, { x: Math.cos(a) * s, y: rnd(0, 1.5), z: Math.sin(a) * s }, k, i % 3 === 0);
     }
-    const m = dir ?? { x: 1, z: 0 };
-    scars.stroke(pos, m, PALE, 0.6 * power);
-    scars.stroke(pos, { x: -m.z, z: m.x }, PALE, 0.45 * power);
+    const m = dir ?? { x: Math.cos(base + 1), z: Math.sin(base + 1) };
+    scars.stroke(pos, m, BLUE, 0.7 * power);
   }
 
   return {
-    iceShatter,
+    windBurst,
     /** Every flute special starts with this: a light blue sound ring and wind peeling off the kid. */
     castIn(at, k) {
       soundWaves(at, BLUE, 1.4, 1, { life: 0.3, opacity: 0.6 + 0.3 * k });
@@ -75,7 +73,7 @@ export function createFluteVfx(kit) {
     },
     /** An enemy run through: flash, and streaks thrown the way the dash goes (it is knocked back). */
     galeHit(pos, dir, k) {
-      iceShatter(pos, dir, k);
+      windBurst(pos, dir, k);
       for (let i = 0, c = n(3, k); i < c; i++) {
         const a = Math.atan2(dir.z, dir.x) + rnd(-0.5, 0.5);
         streak({ x: pos.x, y: rnd(0.4, 1), z: pos.z }, { x: Math.cos(a) * rnd(7, 11), y: rnd(0, 2), z: Math.sin(a) * rnd(7, 11) }, k, i % 2 === 0);
@@ -86,7 +84,7 @@ export function createFluteVfx(kit) {
     },
 
     // ---------------- Frost Note ----------------
-    /** A cold ring rolls out; frost shards splinter outward and stick to the floor as pale scars. */
+    /** A cold gust rolls out in a ring: streaks fan outward, blue wind scars on the floor. */
     frost(at, radius, k) {
       impact(at, BLUE, 0.9 + 0.4 * k);
       soundWaves(at, BLUE, radius, 2, { gap: 0.08, opacity: 0.85 + 0.15 * k });
@@ -95,15 +93,15 @@ export function createFluteVfx(kit) {
         const a = (i / c) * TAU + rnd(-0.2, 0.2);
         const r = radius * rnd(0.5, 0.95);
         const p = { x: at.x + Math.cos(a) * r, z: at.z + Math.sin(a) * r };
-        scars.stroke(p, { x: Math.cos(a), z: Math.sin(a) }, PALE, rnd(0.4, 0.7)); // ice crystals
-        shard(WHITE, { x: p.x, y: 0.15, z: p.z }, { x: Math.cos(a) * 2, y: rnd(3, 5), z: Math.sin(a) * 2 },
-          { life: rnd(0.2, 0.3), drag: 8, w: 0.04, len: 0.25, stretch: 0.04, delay: r * 0.02 });
+        scars.stroke(p, { x: Math.cos(a), z: Math.sin(a) }, BLUE, rnd(0.4, 0.7));
+        streak({ x: at.x + Math.cos(a) * 0.4, y: rnd(0.3, 0.9), z: at.z + Math.sin(a) * 0.4 },
+          { x: Math.cos(a) * r * 6, y: 0, z: Math.sin(a) * r * 6 }, k, i % 3 === 0);
       }
     },
     frostHit(pos, k) {
-      iceShatter(pos, null, k, 0.8);
+      windBurst(pos, null, k, 0.8);
     },
-    /** A slowed enemy: frost flecks orbit it for as long as the slow lasts. */
+    /** A slowed enemy: a ring of wind beads orbits it for as long as the slow lasts. */
     frostMark(e, k) {
       let t = rnd(0, TAU);
       let tick = 0;
@@ -116,7 +114,7 @@ export function createFluteVfx(kit) {
           for (let i = 0; i < 3; i++) {
             const ang = t + (i * TAU) / 3;
             bead({ x: pos.x + Math.cos(ang) * r, y: (e.radius ?? 0.4) + 0.3 + Math.sin(t * 2 + i) * 0.2, z: pos.z + Math.sin(ang) * r },
-              k, 0.16, a, PALE);
+              k, 0.2, a, BLUE);
           }
         },
       };
@@ -129,10 +127,11 @@ export function createFluteVfx(kit) {
       let rim = 0;
       return {
         update(dt) {
-          if ((rim -= dt) <= 0) { // a faint rim at the edge: where the pull reaches
-            rim = 0.3;
-            soundWaves(at, BLUE, radius, 1, { life: 0.3, opacity: 0.35, start: 0.7 });
-            glow.emit({ p: { x: at.x, y: 0.5, z: at.z }, life: 0.3, w: 1.2, shape: DOT, color: BLUE, alpha: 0.3 }); // the eye
+          if ((rim -= dt) <= 0) { // the edge of the pull: a brush ring with its ink rim
+            rim = 0.5;
+            kit.ring(at, radius, BLUE);
+            glow.emit({ p: { x: at.x, y: 0.5, z: at.z }, life: 0.5, w: 1.4, shape: DOT, color: BLUE, alpha: 0.4 }); // the eye
+            glow.emit({ p: { x: at.x, y: 0.5, z: at.z }, life: 0.3, w: 0.5, shape: DOT, color: WHITE, alpha: 0.7 });
           }
           if ((spin -= dt) > 0) return;
           spin = kit.calm() ? 0.1 : 0.04;
@@ -155,7 +154,7 @@ export function createFluteVfx(kit) {
       soundWaves(at, BLUE, radius * 0.7, 1, { life: 0.3, opacity: 0.5 + 0.3 * k, start: 0.4 });
     },
     whirlHit(pos, k) {
-      iceShatter(pos, null, k, 0.5);
+      windBurst(pos, null, k, 0.5);
     },
     /** The vortex lets go: streaks fling outward. */
     whirlEnd(at, radius, k) {
@@ -182,25 +181,31 @@ export function createFluteVfx(kit) {
     },
     /** An enemy pierced (a dome shield shatters around it). */
     trillHit(pos, dir, dome, k) {
-      iceShatter(pos, dir, k, 1.2);
-      if (dome) { ringBurst(pos, dome * 0.6, PALE); soundWaves(pos, PALE, dome, 1, { life: 0.35 }); }
+      windBurst(pos, dir, k, 1.2);
+      if (dome) { ringBurst(pos, dome * 0.6, BLUE); soundWaves(pos, BLUE, dome, 1, { life: 0.35 }); }
     },
 
     // ---------------- Fog Veil ----------------
     /** Mist hangs around the kid while ghosted: pale drifting puffs and a dark rim; called every frame. */
     fog(radius, k) {
       let drift = 0;
+      let veil = 0;
       return {
         update(dt, at) {
+          if ((veil -= dt) <= 0) { // the edge of the veil: a soft ring the whole time (reviewer: "no mist ring")
+            veil = 0.35;
+            soundWaves(at, PALE, 1.5, 1, { life: 0.45, opacity: 0.55, start: 0.8 });
+          }
           if ((drift -= dt) > 0) return;
           drift = kit.calm() ? 0.2 : 0.09;
           for (let i = 0; i < 2; i++) {
             const a = rnd(0, TAU);
-            const r = rnd(0.7, 1.3); // mist hugs the kid (a ring around, never on top)
+            const r = rnd(1, 1.5); // mist hugs the kid (a ring around, never on top)
             const p = { x: at.x + Math.cos(a) * r, y: rnd(0.3, 1.1), z: at.z + Math.sin(a) * r };
             const v = { x: -Math.sin(a) * 1.4, y: rnd(0.1, 0.3), z: Math.cos(a) * 1.4 };
-            glow.emit({ p, v, life: 0.8, drag: 1, w: rnd(0.7, 1.1), shape: DOT, color: BLUE, alpha: 0.18 + 0.08 * k });
-            glow.emit({ p, v, life: 0.6, drag: 1, w: rnd(0.3, 0.5), shape: DOT, color: PALE, alpha: 0.3 });
+            ink.emit({ p: { x: p.x, y: p.y - 0.05, z: p.z }, v, life: 0.9, drag: 1, w: rnd(1.6, 2.2), shape: DOT, color: 0x1a2a36, alpha: 0.2 });
+            glow.emit({ p, v, life: 0.9, drag: 1, w: rnd(1.4, 2), shape: DOT, color: BLUE, alpha: 0.22 + 0.08 * k });
+            glow.emit({ p, v, life: 0.7, drag: 1, w: rnd(0.6, 0.9), shape: DOT, color: PALE, alpha: 0.35 });
           }
           // a thin wind band circling the kid: you are inside the veil
           const a = rnd(0, TAU);
@@ -243,13 +248,17 @@ export function createFluteVfx(kit) {
           t += dt * 2;
           if ((call -= dt) <= 0) { // the tune calling: a ring off the spot
             call = 0.6;
-            soundWaves(at, BLUE, 1.6, 1, { life: 0.4, opacity: 0.6 + 0.3 * k });
+            kit.ring(at, 1.3, BLUE); // the lure point on the floor, brush ring with ink rim
+            soundWaves(at, BLUE, 2.2, 1, { life: 0.4, opacity: 0.6 + 0.3 * k });
           }
           if ((tick -= dt) > 0) return;
           tick = 0.07;
           for (let i = 0; i < 4; i++) {
             const a = t + (i * TAU) / 4;
-            bead({ x: at.x + Math.cos(a) * 1.1, y: 1.3 + Math.sin(t * 3 + i) * 0.25, z: at.z + Math.sin(a) * 1.1 }, k, 0.6);
+            const np = { x: at.x + Math.cos(a) * 1.1, y: 1.3 + Math.sin(t * 3 + i) * 0.25, z: at.z + Math.sin(a) * 1.1 };
+            bead(np, k, 0.8);
+            glow.emit({ p: np, v: { x: Math.sin(a) * 2, y: 0, z: -Math.cos(a) * 2 }, life: 0.3, drag: 2, // trail behind the note
+              w: 0.07, len: 0.35, stretch: 0.05, color: BLUE, alpha: 0.8 });
           }
           for (const e of led) {
             if (!e.alive || Math.random() > 0.25) continue;
@@ -273,19 +282,12 @@ export function createFluteVfx(kit) {
     },
     /** While the range buff lasts: a slow blue rim of wind circling the kid at waist height. */
     clearAura(k) {
-      let t = 0;
-      let tick = 0;
+      let ring = 0;
       return {
         update(dt, at) {
-          t += dt * 4;
-          if ((tick -= dt) > 0) return;
-          tick = kit.calm() ? 0.15 : 0.07;
-          for (const off of [0, Math.PI]) { // two streaks chasing each other round the kid
-            const a = t + off;
-            const p = { x: at.x + Math.cos(a) * 0.85, y: 0.7, z: at.z + Math.sin(a) * 0.85 };
-            shard(off ? WHITE : BLUE, p, { x: -Math.sin(a) * 5, y: 0.2, z: Math.cos(a) * 5 },
-              { life: 0.28, drag: 3, w: off ? 0.05 : 0.08 + 0.02 * k, len: 0.7, stretch: 0.07 });
-          }
+          if ((ring -= dt) > 0) return;
+          ring = kit.calm() ? 0.6 : 0.4; // a thin double rim round the kid, pulsing, for as long as the buff lasts
+          soundWaves(at, BLUE, 1.3, 2, { gap: 0.1, life: 0.45, opacity: 0.55 + 0.15 * k, start: 0.75 });
         },
       };
     },
