@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { ENEMIES, MINIBOSS } from '../config.js';
+import { ENEMIES, MINIBOSS, HP_BARS } from '../config.js';
 
 // Enemy health bars: DOM overlay, one pooled bar per damaged enemy, pinned above its head.
-// Hidden until the enemy takes damage (hp < maxHp); fades out when it dies.
+// Shown once the enemy is hurt or comes within HP_BARS.near m of the kid (hard to read the crowd
+// otherwise; it hides again past near + HP_BARS.keep while unhurt); fades out when it dies.
 // Red fill drops at once, a pale "chip" trails behind it so the size of each hit reads.
 // Big enemies (Muffler) get a name plate and one tick per hit point.
 
@@ -56,18 +57,21 @@ export function createEnemyBars(root) {
   }
 
   /** Call once per rendered frame, after the camera moved. */
-  function update(enemies, camera, dt) {
+  function update(enemies, camera, dt, kid = null) {
+    const near = (e, r) => kid && Math.hypot(e.position.x - kid.x, e.position.z - kid.z) <= r;
     const w = window.innerWidth;
     const h = window.innerHeight;
     const now = performance.now();
     for (const e of enemies.list) {
       let bar = bars.get(e);
       if (!bar) {
-        if (e.noBar || !(e.alive && e.hp < e.maxHp)) continue; // never hit: no bar (boss heart has its own HUD)
+        if (e.noBar || !e.alive || e.spawning > 0) continue; // boss heart has its own HUD; a crawl-out waits
+        if (!(e.hp < e.maxHp) && !near(e, HP_BARS.near)) continue; // unhurt and far: no bar
         bar = make(e);
       }
       // Pooled enemy respawned at full hp: drop the old bar.
-      if (e.alive && e.hp >= e.maxHp && !bar.dead) { release(e, bar); continue; }
+      // (or unhurt and walked off out of range)
+      if (e.alive && e.hp >= e.maxHp && !bar.dead && !near(e, HP_BARS.near + HP_BARS.keep)) { release(e, bar); continue; }
       if (!e.alive && !bar.dead) {
         bar.dead = now;
         bar.el.classList.add('out');
