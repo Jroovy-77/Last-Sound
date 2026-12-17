@@ -402,7 +402,7 @@ export const SPAWN_TABLE = {
  */
 export const BOSS = {
   modelHeight: 7,
-  heartHp: [24, 30], // phase 1, phase 2
+  heartHp: [38, 48], // phase 1, phase 2
   heartRadius: 1.4,
   comboMult: 3,
   heartOpen: 6, // s the heart stays open
@@ -411,11 +411,11 @@ export const BOSS = {
   // recover then rest[phase] between skills. Every tell >= 1 s (wave 0.9 + its travel time).
   skills: {
     flash: 0.25,
-    recover: 0.6,
-    rest: [1.5, 1.0],
-    slam: { tell: [1.2, 1.0], radius: 3 }, // Golden Mic Slam on the kid's spot
-    wave: { tell: [1.0, 0.9], charge: 2.5, speed: 8, thick: 1, maxRadius: 24 }, // Sound Wave ring
-    suction: { tell: 1.0, pull: 2, pullSpeed: 2, radius: 3.5 }, // Mic Suction, phase 2 only
+    recover: 0.45,
+    rest: [1.1, 0.7],
+    slam: { tell: [1.0, 0.9], radius: 3 }, // Golden Mic Slam on the kid's spot
+    wave: { tell: [1.0, 0.9], charge: 2.5, speed: 9.5, thick: 1, maxRadius: 24 }, // Sound Wave ring
+    suction: { tell: 1.0, pull: 2, pullSpeed: 2.6, radius: 3.5 }, // Mic Suction, phase 2 only
   },
   walk: { speed: 0.9, minDist: 3 }, // slow walk toward the kid, stops this close
   zoom: 1.6, // camera distance multiplier in the boss room (the 7 m boss and the arena fit)
@@ -424,8 +424,8 @@ export const BOSS = {
   intro: { panTo: 1.0, crouch: 0.4, jump: 0.8, hold: 1.0, panBack: 0.8, jumpPeak: 4, landZ: -6 },
   // Minions per phase: count at once every `every` s, at most `max` alive (no Stalkers in here).
   summon: [
-    [{ kind: 'leaker', count: 3, every: 12, max: 6 }],
-    [{ kind: 'leaker', count: 3, every: 10, max: 6 }, { kind: 'woofer', count: 2, every: 15, max: 4 }],
+    [{ kind: 'leaker', count: 3, every: 10, max: 6 }],
+    [{ kind: 'leaker', count: 3, every: 8, max: 6 }, { kind: 'woofer', count: 2, every: 12, max: 4 }],
   ],
   // Phase 2 -> 3: the kid is sucked into the mouth over `time` s; the last `close` s the screen irises shut.
   suck: { time: 1.5, close: 0.6, mouthY: 5, zoomTo: 0.9 },

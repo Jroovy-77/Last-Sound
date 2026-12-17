@@ -42,7 +42,7 @@ describe('skill runner', () => {
     const r = createSkillRunner({ rng: () => 0 });
     const evs = simulate(r, 0, 3);
     const tell = evs.find((e) => e.ev.type === 'tell');
-    expect(tell.t).toBeCloseTo(1.5, 1);
+    expect(tell.t).toBeCloseTo(1.1, 1);
     expect(r.current).not.toBeNull();
   });
 
@@ -60,7 +60,7 @@ describe('skill runner', () => {
     expect(tell.id).toBe('slam');
     expect(tell.at).toEqual({ x: 4, z: 1 });
     expect(tell.radius).toBe(3);
-    expect(tell.life).toBe(1.0);
+    expect(tell.life).toBe(0.9);
     expect(hit.at).toEqual({ x: 4, z: 1 });
     expect(hit.radius).toBe(3);
   });
@@ -81,12 +81,12 @@ describe('skill runner', () => {
       const tells = simulate(r, phase, 120).filter((e) => e.ev.type === 'tell');
       expect(tells.length).toBeGreaterThan(10);
       for (const { ev } of tells) {
-        expect(ev.life).toBeGreaterThanOrEqual(ev.id === 'wave' ? 0.9 : 1.0);
+        expect(ev.life).toBeGreaterThanOrEqual(0.9);
       }
     }
   });
 
-  it('hits are at least 2.5 s apart', () => {
+  it('hits are at least 2 s apart', () => {
     for (const phase of [0, 1]) {
       const r = createSkillRunner({ rng: seeded(11 + phase) });
       const times = simulate(r, phase, 120)
@@ -95,7 +95,7 @@ describe('skill runner', () => {
       expect(times.length).toBeGreaterThan(10);
       for (let i = 1; i < times.length; i++) {
         // events land on frame ends, so allow one frame of quantization
-        expect(times[i] - times[i - 1]).toBeGreaterThan(2.5 - DT - 1e-6);
+        expect(times[i] - times[i - 1]).toBeGreaterThan(2.0 - DT - 1e-6);
       }
     }
   });
@@ -117,15 +117,15 @@ describe('skill runner', () => {
 
   it('wave radius grows at speed and ends at maxRadius', () => {
     const r = createSkillRunner({ rng: () => 0.9 }); // phase 0 pool [slam, wave] -> wave
-    const pre = simulate(r, 0, 2.6);
+    const pre = simulate(r, 0, 2.2);
     const tell = pre.find((e) => e.ev.type === 'tell');
     expect(tell.ev).toMatchObject({ id: 'wave', at: BOSS_AT, radius: 2.5, life: 1.0 });
     const rel = pre.find((e) => e.ev.type === 'release');
     expect(rel.ev).toMatchObject({ id: 'wave', at: BOSS_AT });
-    expect(rel.t).toBeCloseTo(2.5, 1);
+    expect(rel.t).toBeCloseTo(2.1, 1);
     // advance to exactly release + 1 s
-    simulate(r, 0, rel.t + 1 - 2.6, undefined, 2.6);
-    expect(r.wave.r).toBeCloseTo(8, 0);
+    simulate(r, 0, rel.t + 1 - 2.2, undefined, 2.2);
+    expect(r.wave.r).toBeCloseTo(9.5, 0);
     expect(r.wave.thick).toBe(1);
     expect(r.busy).toBe(true);
     let ended = false;
@@ -155,7 +155,7 @@ describe('skill runner', () => {
       if (!tell || hit) expect(r.pull).toBeNull();
       if (r.pull) {
         pullFrames++;
-        expect(r.pull.speed).toBe(2);
+        expect(r.pull.speed).toBe(2.6);
         expect(r.pull.to).toEqual(BOSS_AT);
       }
     }
@@ -182,7 +182,7 @@ describe('skill runner', () => {
     expect(s.pull).toBeNull();
     // starts over with rest[phase] before the next tell
     const evs = simulate(s, 1, 2);
-    expect(evs.find((e) => e.ev.type === 'tell').t).toBeCloseTo(1.0, 1);
+    expect(evs.find((e) => e.ev.type === 'tell').t).toBeCloseTo(0.7, 1);
   });
 
   it('uses BOSS.skills by default', () => {
@@ -252,5 +252,26 @@ describe('runner hardening', () => {
     const r = createSkillRunner({ rng: seeded(3) });
     const evs = simulate(r, 0, 40).map((e) => e.ev).filter((ev) => ev.at);
     for (let i = 1; i < evs.length; i++) expect(evs[i].at).not.toBe(evs[i - 1].at);
+  });
+});
+
+describe('boss buff (2026-12-17)', () => {
+  it('has more HP, shorter rests and faster skills', () => {
+    expect(BOSS.heartHp).toEqual([38, 48]);
+    expect(BOSS.skills.rest).toEqual([1.1, 0.7]);
+    expect(BOSS.skills.recover).toBe(0.45);
+    expect(BOSS.skills.slam.tell).toEqual([1.0, 0.9]);
+    expect(BOSS.skills.wave.speed).toBe(9.5);
+    expect(BOSS.skills.suction.pullSpeed).toBe(2.6);
+  });
+
+  it('summons minions more often', () => {
+    expect(BOSS.summon[0][0].every).toBe(10);
+    expect(BOSS.summon[1].map((s) => s.every)).toEqual([8, 12]);
+  });
+
+  it('keeps every tell at least 0.9 s', () => {
+    const tells = [...BOSS.skills.slam.tell, ...BOSS.skills.wave.tell, BOSS.skills.suction.tell];
+    expect(tells.every((t) => t >= 0.9)).toBe(true);
   });
 });
