@@ -806,8 +806,11 @@ function frame(now) {
     iso.camera.position.x += (Math.random() * 2 - 1) * a;
     iso.camera.position.z += (Math.random() * 2 - 1) * a;
   }
-  sun.position.copy(player.position).add(sunOffset);
-  sun.target.position.copy(player.position);
+  // the shadow map covers 36 m around this point: during a camera shot it follows what the camera looks
+  // at (user, 18 Dec: the mini-boss had no shadow 50 m from the kid), else the kid
+  const lit = cine.camera?.target ?? player.position;
+  sun.target.position.set(lit.x, player.position.y, lit.z); // on the ground: a lifted shot target (the Theater roof) would lift the shadow box off it
+  sun.position.copy(sun.target.position).add(sunOffset);
   // real maps: cutaway, beacon. During a stage-entry / exit shot the buildings fade around what the camera
   // looks at (a mini-boss under an awning), not around the kid
   level.update?.(frameDt, cine.camera?.target ?? player.position, iso.camera, renderer);

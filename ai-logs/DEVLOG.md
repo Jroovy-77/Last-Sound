@@ -391,3 +391,8 @@ None yet.
 ## 2026-12-18 — Instrument line fades out under a shot
 - User: instead of dimming, let the instrument narration fade out completely when the boss speaks. Mini-boss intro and exit shot now call `audio.stopVoice(CINEMATIC.voiceFade)` (1.2 s fade, then stop) before the shot; `dimVoice` / `undimVoice` / `keepDimmed` removed.
 - Checked in game by logging: guitar line (8.80 s) stop scheduled 1.2 s out, Hush name line (4.01 s) starts. vitest 267 passed, build passed. Not judged by ear.
+
+## 2026-12-18 — Shadows in camera shots
+- User: the map atmosphere looks weak, the mini-boss zoom shot looks cheap; "the boss has no shadow at all". Cause (checked): the sun's shadow box (±18 m) follows the kid only, and the stage-1 mini-boss stood 58 m away, so the shot had no shadows anywhere.
+- Fix: the sun and its target follow `cine.camera.target` during a shot (kept on the ground, since the Theater shot lifts its target 14 m), else the kid. Checked in game: the Hush, benches and trees cast shadows in the shot. vitest 267 passed, build passed.
+- Also proposed (not built, waiting for the user): set A for the shot (lower camera tilt on the hold, a key/rim light on the boss, a dark aura at its feet, quieter ghosted buildings) and set B for the whole map (moving cloud shadows, more light/dark contrast, flickering lamps and small moving details, lamp bloom).
