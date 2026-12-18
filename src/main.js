@@ -5,6 +5,7 @@ import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
 import { buildZone } from './world/level.js';
 import { gustFor } from './world/windPaper.js';
+import { REVEAL, flyTime } from './fx/chestReveal.js';
 import { ZONES, ZONE_ORDER } from './world/zones.js';
 import { createPlayer } from './entities/player.js';
 import { createEnemies } from './entities/enemies.js';
@@ -255,7 +256,8 @@ events.on('chestBurst', ({ at }) => {
   const C = CINEMATIC.chest;
   const v = clearView(at, level.map?.groups ?? [], { ...CINEMATIC.boss, ...C });
   audio.stopVoice(CINEMATIC.voiceFade);
-  cine.play([{ at, pan: C.pan, hold: C.hold, back: C.back, zoom: C.zoom, push: C.push, lift: C.lift, tilt: v.tilt, yaw: v.yaw, orbit: v.clear ? C.orbit : 0 }],
+  const back = flyTime(Math.hypot(player.position.x - at.x, player.position.z - at.z)) - 0.05; // rides back with the light
+  cine.play([{ at, pan: C.pan, hold: REVEAL.rise - C.pan, back, zoom: C.zoom, push: C.push, lift: C.lift, tilt: v.tilt, yaw: v.yaw, orbit: v.clear ? C.orbit : 0 }],
     player.position, { lead: 0 });
 });
 

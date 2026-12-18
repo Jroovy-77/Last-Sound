@@ -16,7 +16,9 @@ import { FX_LAYER } from './outline.js';
 const GOLD = 0xffc56a;
 const DEEP = 0xd9a35b; // the chest lamp colour (cages.js LAMP)
 const G = 12;
-export const REVEAL = { rise: 1.15, fly: 0.45 }; // s: page rising, notes flying to the kid
+export const REVEAL = { rise: 1.15 }; // s: page rising
+/** s the light takes to float from the chest to the kid `dist` m away (main.js matches its camera to it). */
+export const flyTime = (dist) => Math.min(1.5, 0.6 + dist / 16);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const easeOut = (k) => 1 - (1 - k) ** 3;
 
@@ -362,41 +364,54 @@ export function createChestReveal(scene, kit) {
       }
     }
     if (t < R) return false;
-    // 3. the page breaks into its notes, they fly into the kid
+    // 3. the page turns to light, shrinks and floats into the kid, wherever the kid stands (user, 18 Dec:
+    // the kid may be far off); the cards open only when it arrives
+    const to = s.player.position;
     if (!s.flown) {
       s.flown = true;
-      s.page.visible = false;
-      kit.glow.emit({ p: { x: s.at.x, y, z: s.at.z }, life: 0.14, w: 2.2, shape: 1, color: 0xffffff, alpha: 1 });
-      kit.glow.emit({ p: { x: s.at.x, y, z: s.at.z }, life: 0.3, w: 2.8, shape: 1, color: GOLD, alpha: 0.6 });
-      for (let i = 0; i < 12; i++) {
-        const a = rnd(0, Math.PI * 2);
-        kit.shard(DEEP, { x: s.at.x, y, z: s.at.z }, { x: Math.cos(a) * 5, y: rnd(-2, 3), z: Math.sin(a) * 5 },
-          { life: rnd(0.18, 0.3), drag: 9, w: 0.06, len: 0.22, stretch: 0.04 });
-      }
+      s.from = { x: s.at.x, y, z: s.at.z };
+      s.fly = flyTime(Math.hypot(to.x - s.at.x, to.z - s.at.z));
+      kit.glow.emit({ p: s.from, life: 0.16, w: 2, shape: 1, color: 0xffffff, alpha: 0.9 });
+      s.page.material.transparent = true;
+      s.page.material.needsUpdate = true;
     }
-    const f = Math.min(1, (t - R) / REVEAL.fly);
-    const fade = 1 - f;
-    s.halo.material.opacity *= fade;
-    s.rays.material.opacity *= fade;
-    s.pool.material.opacity *= fade;
-    const to = s.player.position;
+    const f = Math.min(1, (t - R) / s.fly);
+    const u = f * f * (3 - 2 * f); // ease in and out
+    const lift = Math.sin(f * Math.PI) * Math.min(1.6, 0.5 + s.fly); // a soft arc
+    const px = s.from.x + (to.x - s.from.x) * u;
+    const py = s.from.y + (1.1 - s.from.y) * u + lift;
+    const pz = s.from.z + (to.z - s.from.z) * u;
+    // the page whitens to gold light and folds away into it over the first half
+    const w = Math.min(1, f / 0.45);
+    s.page.position.set(px, py, pz);
+    s.page.material.color.setRGB(1 + w * 1.6, 0.96 + w * 1.1, 0.9 + w * 0.4);
+    s.page.scale.setScalar(Math.max(0.001, 1 - w));
+    s.page.rotation.z += dt * 6 * w;
+    s.page.visible = w < 1;
+    // the light ball: bright, shrinking as it nears the kid
+    s.halo.position.set(px, py, pz);
+    s.halo.material.opacity = 0.65 + 0.35 * w;
+    s.halo.scale.setScalar(2.3 - 1.5 * u);
+    s.rays.position.set(px, py, pz);
+    s.rays.material.opacity = 0.45 * (1 - w);
+    s.pool.material.opacity *= 1 - w;
+    if (Math.random() < dt * 40) { // a trail of gold sparks behind it
+      kit.glow.emit({ p: { x: px + rnd(-0.1, 0.1), y: py + rnd(-0.1, 0.1), z: pz + rnd(-0.1, 0.1) }, v: { x: 0, y: rnd(-0.2, 0.4), z: 0 },
+        life: rnd(0.35, 0.6), w: rnd(0.08, 0.14) * (1 - 0.5 * u), shape: 1, color: GOLD, alpha: 0.9 });
+    }
+    // its notes follow, circling tighter round it
     for (const [i, n] of s.notes.entries()) {
-      const ff = Math.min(1, f * (1 + i * 0.08)); // a short stagger
-      const arc = Math.sin(ff * Math.PI) * 0.8;
-      n.s.position.set(
-        n.from.x + (to.x - n.from.x) * ff * ff,
-        n.from.y + (1.1 - n.from.y) * ff + arc,
-        n.from.z + (to.z - n.from.z) * ff * ff,
-      );
-      n.s.scale.setScalar(0.34 * (1 - ff * 0.5));
-      if (ff >= 1) n.s.visible = false;
+      const a = n.a + t * (2 + 4 * u);
+      const r = n.r * (1 - 0.8 * u);
+      n.s.position.set(px + Math.cos(a) * r, py + n.dy * (1 - u), pz + Math.sin(a) * r);
+      n.s.scale.setScalar(0.34 * (1 - 0.6 * u));
     }
     if (f < 1) return false;
     const p = { x: to.x, y: 1, z: to.z };
-    kit.glow.emit({ p, life: 0.12, w: 1.6, shape: 1, color: 0xffffff, alpha: 1 });
-    kit.glow.emit({ p, life: 0.4, w: 2.4, shape: 1, color: GOLD, alpha: 0.6 });
-    kit.embers(p, GOLD, 8, 0.8);
-    s.onCards?.();
+    kit.glow.emit({ p, life: 0.14, w: 1.8, shape: 1, color: 0xffffff, alpha: 1 });
+    kit.glow.emit({ p, life: 0.45, w: 2.6, shape: 1, color: GOLD, alpha: 0.6 });
+    kit.embers(p, GOLD, 10, 0.9);
+    s.onCards?.(); // only now: the cards
     return true;
   }
 
