@@ -374,3 +374,7 @@ None yet.
 - `.ebar.quiet` is now a little sibling of the full bar: same slanted cut and gloss, slimmer (2.2em × 0.26em), split into 4 segments, with a soft ember drop-shadow glow on the parent (the track's clip-path would cut a box-shadow).
 - The appear animation now runs on the track, because `.ebar` is placed by an inline transform.
 - Checked in a temporary preview page at 3× and at actual size; the page was removed.
+
+## 2026-12-18 — Stale motes; tutorial before the mini-boss shot
+- User saw small white streaks floating under the quest list. Cause: the UI dust motes (`ui/motes.js`) around the minimap box; when the quest list got shorter, motes below the new box kept being drawn but only the box was cleared, leaving streaks. Fix: respawn motes that fall below the box, and clear the whole motes canvas once when any emitter box moves or resizes. Checked: 82 stuck pixels before, 0 after making the list tall then short.
+- User asked: on a new game, play the tutorial (opening quest) first, then pan to the stage-1 mini-boss. `spawnGoals({quest})` no longer plays the shot; `onQuestDone` calls `introAfterQuest()`, which waits for cards / pause / another shot, then `introMinibosses()`. Checked in game: no shot during the quest; the shot starts as the quest ends. vitest 267 passed.

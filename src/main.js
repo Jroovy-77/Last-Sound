@@ -188,8 +188,8 @@ function spawnGoals({ quest = false } = {}) {
   if (!quest) {
     setExitOpen(!minibosses.length);
     showGoal();
-  }
-  introMinibosses();
+    introMinibosses();
+  } // quest mode: the opening quest (tutorial) plays first; onQuestDone shows the mini-bosses after it
 }
 
 // Stage entry (judges' feedback: play with the camera): visit each mini-boss with its name card.
@@ -252,6 +252,13 @@ function exitShot() {
     onShot: () => vo && audio.voice(vo[0], pan),
     onEnd: () => audio.stopVoice(0.3),
   });
+}
+
+/** After the opening quest: wait for its last card / the menu to close, then show the mini-bosses. */
+function introAfterQuest() {
+  if (dying || leaving) return;
+  if (paused || levelUp.isOpen || cine.active) { setTimeout(introAfterQuest, 400); return; }
+  introMinibosses();
 }
 
 /** New game / restart mid-quest: the starting quest, fenced in at the stage spawn. */
@@ -443,10 +450,11 @@ const tutorial = createTutorial({
     player.state.hearts = PLAYER.maxHearts; // the stage really starts now: hearts refill as at every stage start
     drops.clear(); // notes left by the quest's monsters: the Sound bar starts the stage empty
     checkpoint = snapshot(); // Try again / Restart stage keep what the quest gave (level, skill, instrument)
-    setExitOpen(!minibosses.length); // the mini-bosses were already shown (and placed) before the quest
+    setExitOpen(!minibosses.length); // the mini-bosses were placed before the quest
     showGoal();
     hud.showBanner(ZONES[zoneId].name, zoneSubtitle(zoneId));
     tutorial.begin();
+    introAfterQuest(); // user (18 Dec): the tutorial first, then the camera finds the mini-bosses
   },
   blocked: () => screens.isOpen || levelUp.isOpen || cutscene.active, player, camera: iso.camera,
 });
