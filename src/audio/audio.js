@@ -1011,7 +1011,8 @@ export function createAudio(events) {
   };
   events.on('portalOpen', () => swell([261.63, 392, 523.25, 659.25], 0.12, 1.6));
   events.on('portalEnter', () => swell([196, 293.66, 392, 587.33], 0.05, 1.2, 2));
-  events.on('levelUp', () => play('levelup'));
+  events.on('levelUp', ({ fxPlayed } = {}) => { if (!fxPlayed) play('levelup'); });
+  events.on('levelUpFx', () => play('levelup')); // with the light on the kid, not when the cards open
   events.on('cardHover', () => play('card_hover'));
   events.on('cardPick', () => play('card_pick'));
   events.on('timerWarn', () => play('timer_warn'));

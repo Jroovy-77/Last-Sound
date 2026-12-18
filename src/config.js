@@ -210,6 +210,7 @@ export const TUTORIAL_OPENING = {
 export const HEART_DROP = { kinds: ['muffler', 'rammer'], normal: 1, miniboss: 2 };
 
 export const SOUND = {
+  levelFxLead: 0.8, // s the level-up light plays on the kid before the cards open (fx/levelUpVfx.js LEVEL_FX.lead)
   magnet: 3.5,
   pickup: 0.7,
   pullSpeed: 12,

@@ -27,6 +27,7 @@ export function createLevelUp(root, events, combat) {
   const state = { sound: 0, level: 0, damage: 1 };
   let cards = null; // open cards, or null
   let queued = 0; // level-ups waiting (a big pickup can fill the bar twice)
+  let wait = 0; // s until a level-up's cards open (the level-up light plays on the kid first, main.js)
   let held = false; // starting quest: Sound pickups don't count, its level-ups are granted
   const offers = []; // cage cards waiting behind an open panel
 
@@ -117,7 +118,7 @@ export function createLevelUp(root, events, combat) {
     // no skill yet: the first level always offers one, so Hits can start
     if (!combat.skills.unlockedIds().some((k) => COMBOS[k])) all.sort((a, b) => (b.kind === 'unlock') - (a.kind === 'unlock'));
     show(all.slice(0, 3).sort(() => Math.random() - 0.5), 'Sound full · choose one');
-    events.emit('levelUp', { level: state.level });
+    events.emit('levelUp', { level: state.level, fxPlayed: true });
   }
 
   function show(list, heading) {
@@ -176,8 +177,8 @@ export function createLevelUp(root, events, combat) {
     while (state.sound >= SOUND.need(state.level)) {
       state.sound -= SOUND.need(state.level);
       state.level++;
-      if (cards) queued++;
-      else open();
+      if (cards || wait > 0) queued++;
+      else { wait = SOUND.levelFxLead; events.emit('levelUpFx', { level: state.level }); }
     }
     renderBar();
   });
@@ -185,6 +186,13 @@ export function createLevelUp(root, events, combat) {
 
   return {
     get isOpen() { return !!cards; },
+    /** Sim time: open the cards once the level-up light has played. */
+    update(dt) {
+      if (wait <= 0 || (wait -= dt) > 0) return;
+      wait = 0;
+      if (cards) queued++;
+      else open();
+    },
     /** "Louder" cards: damage multiplier for every attack. */
     get damage() { return state.damage; },
     get level() { return state.level; },

@@ -27,6 +27,7 @@ import { createVfx } from './fx/vfx.js';
 import { createOutline } from './fx/outline.js';
 import { createSwirl } from './fx/swirl.js';
 import { createBloom } from './fx/bloom.js';
+import { createLevelUpVfx } from './fx/levelUpVfx.js';
 import { createHud } from './ui/hud.js';
 import { createHeartGain } from './ui/heartGain.js';
 import { createPortal } from './fx/portal.js';
@@ -449,6 +450,8 @@ const edgeMarks = createEdgeMarkers(document.getElementById('ui')); // off-scree
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const heartGain = createHeartGain(document.getElementById('ui'), events, { camera: iso.camera, player }); // muffler/rammer kill: light flies to a HUD heart
 const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
+const levelFx = createLevelUpVfx(scene, vfx); // gold light on the kid before the level-up cards
+events.on('levelUpFx', () => levelFx.play(player));
 // The starting quest's forced steps (keepDetail 3.1): the world holds still until the shown key is pressed
 // (sim time scale 0; the music runs on audio time, so it keeps playing).
 const slowmo = createSlowmo();
@@ -805,6 +808,8 @@ function step(dt) {
   boss?.update(dt, input);
   for (const m of minibosses) m.update(dt);
   cages?.update(dt);
+  levelFx.update(dt);
+  levelUp.update(dt); // opens the cards after the level-up light
   if (player.state.hearts <= 0 && !dying) die();
   checkExit();
   input.endStep();
@@ -903,7 +908,7 @@ requestAnimationFrame(frame);
 if (import.meta.env.DEV) window.__game = {
   tutorial,
   cutscene,
-    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, bloom, renderer, swirl, cine, audio, vfx,
+    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, bloom, renderer, swirl, cine, levelFx, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },
     get activeExit() { return activeExit; },

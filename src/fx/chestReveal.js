@@ -23,7 +23,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const easeOut = (k) => 1 - (1 - k) ** 3;
 
 let tex = null;
-function textures() {
+export function revealTextures() {
   if (tex) return tex;
   const canvas = (w, h, draw) => {
     const c = document.createElement('canvas');
@@ -219,7 +219,7 @@ const pageGeo = (() => {
 const poolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 
 export function createChestReveal(scene, kit) {
-  const T = textures();
+  const T = revealTextures();
   const pieces = []; // { mesh, v, w, age, h }
   const shows = []; // running reveals
 

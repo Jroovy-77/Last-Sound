@@ -461,3 +461,7 @@ None yet.
 ## 2026-12-18 — Ring curtain fades out smoothly at the top
 - User: the curtain showed a hard edge. Cause: the height fade was in the scrolled texture (RepeatWrapping), so the bright foot wrapped round to the top. Now the streaks scroll in `map` and a still height fade sits in `alphaMap` (smooth, exactly 0 at the top); opacity raised to 1 to keep it visible.
 - Checked: screenshots at the ring edge, stage 1 (no top edge); vitest 278, build passed.
+
+## 2026-12-18 — Level-up light on the kid
+- User: a level-up should show on the player. New `src/fx/levelUpVfx.js`: white flash, gold pillar of light, sparks spiralling up, the gold ground ring (vfx.ring) rolling out, a warm pool, two notes lifting off; follows the kid, 1.3 s. The Sound bar filling now plays it first and opens the cards SOUND.levelFxLead (0.8 s) later (`levelUp.update(dt)` in the sim); the levelup sound moved to the light. A second level-up queued behind cards opens as before (no light).
+- Checked: frame on stage 1 (pillar, ring, sparks, note on the kid); cards open at 0.80 s (stepped by hand); no console errors; vitest 278, build passed. The world keeps running those 0.8 s (the kid can still be hit). Not played live.
