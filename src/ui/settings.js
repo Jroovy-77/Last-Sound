@@ -1,8 +1,9 @@
 // Player settings, kept in localStorage so they survive a reload. Defaults below.
 //   music, sfx  0..1 volume      shake  camera shake on hits / casts      motion  UI pops and pulses
+//   glow  soft bloom round lights and skills (fx/bloom.js)
 
 const KEY = 'lastsound.settings';
-const DEFAULTS = { music: 0.8, sfx: 0.9, shake: true, motion: true };
+const DEFAULTS = { music: 0.8, sfx: 0.9, shake: true, motion: true, glow: true };
 
 export function loadSettings() {
   let saved = {};

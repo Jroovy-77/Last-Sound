@@ -25,6 +25,7 @@ import { createCombat } from './combat/combat.js';
 import { createVfx } from './fx/vfx.js';
 import { createOutline } from './fx/outline.js';
 import { createSwirl } from './fx/swirl.js';
+import { createBloom } from './fx/bloom.js';
 import { createHud } from './ui/hud.js';
 import { createHeartGain } from './ui/heartGain.js';
 import { createPortal } from './fx/portal.js';
@@ -417,6 +418,7 @@ vfx.warmup(); // pre-compile mark / orb shaders so the first big fight does not 
 vfx.setFocus(player.position); // effects far from the kid keep only their main layer
 const outline = createOutline(renderer); // thin black ink lines on the world; VFX drawn on top
 const swirl = createSwirl(renderer); // boss suck-in whirlpool over the finished frame
+const bloom = createBloom(renderer); // soft glow round the brightest pixels (Settings > Glow)
 const enemies = createEnemies(scene, events, vfx);
 const spawner = createSpawner(enemies);
 const groove = createGroove(); // Hits: +1 per combo skill cast
@@ -614,6 +616,7 @@ function applySettings() {
   vfx.setCalm(calmMotion || !settings.motion);
   drops.setCalm(calmMotion || !settings.motion);
   document.getElementById('ui').classList.toggle('calm', !settings.motion); // style.css: same as reduced motion
+  bloom.params.enabled = settings.glow;
 }
 applySettings();
 const MENU_SOUND = { move: ['card_hover', { gain: 0.6 }], ok: ['card_pick', { gain: 0.7 }], back: ['card_hover', { gain: 0.5, rate: 0.8 }] };
@@ -849,6 +852,7 @@ function frame(now) {
   const wantFar = cine.active ? LANDMARK.shot.far : baseFar; // the pulled-back shot must reach the Theater
   if (iso.camera.far !== wantFar) { iso.camera.far = wantFar; iso.camera.updateProjectionMatrix(); }
   outline.render(scene, iso.camera);
+  bloom.render();
   swirl.render(boss?.swirl ?? 0);
   enemyBars.update(enemies, iso.camera, paused ? 0 : frameDt, cine.active ? null : player.position); // quiet bars near the kid
   dmgNums.update(iso.camera, paused ? 0 : frameDt);
@@ -885,7 +889,7 @@ requestAnimationFrame(frame);
 if (import.meta.env.DEV) window.__game = {
   tutorial,
   cutscene,
-    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, audio, vfx,
+    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, bloom, renderer, swirl, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },
     get activeExit() { return activeExit; },

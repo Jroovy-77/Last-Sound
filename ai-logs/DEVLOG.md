@@ -424,3 +424,9 @@ None yet.
 - User: removed the glow on the boss body in its camera shot (fx/rimGlow.js deleted, CINEMATIC.rim keeps only the stage dim).
 - Bug found by the tests: the first wind gust ignored `every`.
 - Checked: vitest 278 passed (tests/windPaper.test.js: shapes, ring, beam, cone, air front), build passed. Not watched live in game (a background preview tab gets no frames and the user was playing in the front one).
+
+## 2026-12-18 — Round 3: glow (bloom) with a Settings switch
+- `src/fx/bloom.js` (new): after the ink outline pass the finished frame is copied (copyFramebufferToTexture) and three.js UnrealBloomPass adds a soft glow round pixels brighter than `BLOOM.threshold` 0.88 (lamp cores, skill shards' white cores, sparks). outline.js untouched (locked). Blur runs at a quarter of the screen size (`BLOOM.scale` 0.5, the pass halves it again).
+- Settings > Glow (`settings.glow`, default on, saved in localStorage).
+- Bugs on the way: the pass's redraw of the copied frame re-encoded it to sRGB (whole screen greyed); an sRGB texture cannot take the framebuffer copy (black screen). Fix: output colour space linear while the pass runs.
+- Checked: stage 1 with Power Chord, glow off vs on (halo on the burst and lamp, crosswalk paint does not glow); stage 3 floor brightness the same off/on (82.5); 40-frame timing off/on at 1149×842 ×1.25 DPR: about +0.1–0.3 ms. No console errors. vitest 278, build passed. Not checked on a low-end device; dev hook `__game` now exposes bloom, renderer, swirl.

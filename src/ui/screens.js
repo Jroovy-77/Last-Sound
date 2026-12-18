@@ -93,6 +93,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
         range('sfx', 'Sound effects'),
         toggle('shake', 'Camera shake'),
         toggle('motion', 'UI motion'),
+        toggle('glow', 'Glow'),
         btn('Back', () => back()),
       ] : [],
       foot: () => '<p class="scr-nav"><kbd>←</kbd><kbd>→</kbd> change · <kbd>Esc</kbd> back</p>',
