@@ -235,6 +235,8 @@ function trafficLightParts(kit, x, z, ry) {
   });
   f.box(0, 0, 0, 0.3, 0.25, 0.3, PAL.metalDark, { cast: false });
   f.collide(0, 0, 0.3, 0.3);
+  const [bx, bz] = f.to(0, 3.2);
+  kit.blink?.(bx, 3.75, bz, 0xffb02e); // the amber still blinks, slowly, in a city with no one left
 }
 
 export function rubble(kit, x, z, size = 1.6) {

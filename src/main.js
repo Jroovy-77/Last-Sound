@@ -514,7 +514,11 @@ events.on('cageFail', () => minimap.tracker.result('fail')); // out of time: the
 
 // Hits: every combo skill cast; getting hurt halves the streak.
 const hitsUi = createHitsCounter(document.getElementById('ui'));
-events.on('cast', () => { groove.cast(combat.now()); hitsUi.onCast(); });
+events.on('cast', ({ band }) => {
+  groove.cast(combat.now());
+  hitsUi.onCast();
+  level.blowPaper?.(player.position.x, player.position.z, band ? 7.5 : 6, band ? 1.25 : 1); // the skill's air throws the paper round the kid
+});
 events.on('playerHit', () => groove.hurt());
 
 // Combo release feedback (design-doc: hit-stop on cast): echo waves + blown dust, a short freeze,

@@ -388,6 +388,8 @@ export default {
     grain: 0.2,
     glowSaturation: 0.85,
     heightFog: { density: 0.45, height: 1.4, scale: 0.08, start: 8 },
+    clouds: { scale: 0.065, speed: 1.2, strength: 0.5 }, // cloud shadows over the open plaza
+    paper: { count: 8, color: 0xe6d6d2 }, // torn programmes and petals
     mist: { count: 10, color: 0xd8bcd0, opacity: 0.38, minSize: 9, maxSize: 18, minY: 0.15, maxY: 0.55, speed: 0.3, clear: 4 },
     dust: { count: 900, color: 0xe8cfc8, size: 0.08, top: 6, drift: 0.45 }, // petals / paper bits
     exitPool: { color: 0xff3a2a, radius: 4.5, intensity: 0.55 }, // warm red light out of the open door

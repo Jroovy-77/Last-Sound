@@ -56,6 +56,7 @@ function buildMapZone(scene, zoneId, zone) {
     bounds: { minX: -half, maxX: half, minZ: -half, maxZ: half },
     setActiveExit: stage.setActiveExit,
     occlusion: stage.occlusion, // building fade state (debug / tests)
+    blowPaper: stage.blowPaper, // a skill's blast throws the paper scraps round it (world/windPaper.js)
     boss: map.boss, // boss zone: where the boss stands + fight area (null on stages)
     update(dt, target, camera, renderer, fadeRing) {
       colliders.retarget(target.x, target.z);

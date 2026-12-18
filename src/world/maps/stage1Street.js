@@ -117,6 +117,8 @@ export default {
     grain: 0.22,
     glowSaturation: 0.75,
     heightFog: { density: 0.5, height: 1.6, scale: 0.07, start: 8 },
+    clouds: { scale: 0.07, speed: 1.4, strength: 0.55 }, // soft cloud shadows drifting over the street
+    paper: { count: 9 }, // scraps a gust tumbles toward the Theater (world/windPaper.js)
     mist: { count: 12, color: 0xd8cfbf, opacity: 0.42, minSize: 10, maxSize: 20, minY: 0.15, maxY: 0.6, speed: 0.35, clear: 4 },
     dust: { count: 1400, color: 0xcfc6b4, size: 0.07, top: 7, drift: 0.25 },
     exitPool: { color: 0xfff1c8, radius: 5, intensity: 0.6 },

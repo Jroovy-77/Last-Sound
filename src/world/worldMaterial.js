@@ -15,6 +15,10 @@ import { WORLD } from '../config.js';
 //  4. Tint: per-stage color grade (warm ash for stage 1, cold teal for the subway...).
 //  5. Height fog: extra fog that is thick near the ground and thin up high, broken into
 //     slowly drifting patches by noise. Far streets sink into mist, roofs stay readable.
+//  6. Cloud shadows (outdoor stages): big soft patches where the sun is cut off drift across
+//     the ground and the buildings (direct light only; the sky light stays).
+//  7. Wall foot: walls darken toward the ground, so buildings and cars sit on the street.
+//  (user, 18 Dec: the map looked flat and lifeless)
 // All values come from the stage's env (see applyWorldEnv), tunable per stage.
 
 function emptyFadeTexture() {
@@ -50,6 +54,9 @@ export const worldUniforms = {
   // Color burst (vfx.colorBurst): uBurst = x, z center, radius, strength of a spreading patch of
   // color (above 1 = richer than true).
   uBurst: { value: new THREE.Vector4(0, 0, 1, 0) },
+  // x = noise scale (1/m), y = drift speed (m/s), z = strength (0 = off, 1 = no sun under a cloud)
+  uCloud: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uWallAO: { value: 0 }, // how dark a wall gets at its foot (0 = off)
 };
 
 /** Push a stage env's look values into the shared uniforms. Call when a stage loads. */
@@ -60,6 +67,9 @@ export function applyWorldEnv(env) {
   const h = env.heightFog;
   worldUniforms.uHFog.value.set(h?.density ?? 0, h?.height ?? 1, h?.scale ?? 0.08, h?.start ?? 10);
   worldUniforms.uGlowSat.value = env.glowSaturation ?? 0.7;
+  const c = env.clouds;
+  worldUniforms.uCloud.value.set(c?.scale ?? 0.03, c?.speed ?? 1, c?.strength ?? 0, 0);
+  worldUniforms.uWallAO.value = env.wallAO ?? WORLD.wallAO;
   // Per-stage color amount: the world gets less gray as the kid nears the boss (stage 3, theater).
   worldUniforms.uSaturation.value = env.saturation ?? WORLD.saturation;
 }
@@ -88,8 +98,29 @@ uniform float uGrain;
 uniform vec4 uHFog;
 uniform float uGlowSat;
 uniform vec4 uBurst;
+uniform vec4 uCloud;
+uniform float uWallAO;
 varying vec3 vWorldPos;
 ${NOISE}`;
+
+// after #include <lights_fragment_end> (lit parts): cloud shadows on the sun's light, walls dark at their foot
+const LIGHT_SHAPE = (walls) => /* glsl */ `
+#include <lights_fragment_end>
+if (uCloud.z > 0.0) {
+  vec2 cq = vWorldPos.xz * uCloud.x + vec2(uTime, uTime * 0.6) * uCloud.y * uCloud.x;
+  float cn = wNoise(vec3(cq, 0.0)) * 0.65 + wNoise(vec3(cq * 2.3, 1.7)) * 0.35;
+  float ck = 1.0 - uCloud.z * smoothstep(0.42, 0.68, cn);
+  reflectedLight.directDiffuse *= ck;
+  reflectedLight.directSpecular *= ck;
+}
+${walls ? `if (uWallAO > 0.0) {
+  vec3 wn = normalize((vec4(normal, 0.0) * viewMatrix).xyz); // view -> world (rotation only)
+  float wall = 1.0 - smoothstep(0.35, 0.75, abs(wn.y));
+  float foot = mix(1.0 - uWallAO, 1.0, smoothstep(0.0, 1.6, vWorldPos.y));
+  float k = mix(1.0, foot, wall);
+  reflectedLight.directDiffuse *= k;
+  reflectedLight.indirectDiffuse *= k;
+}` : ''}`;
 
 const desat = (glow) => /* glsl */ `
 #include <color_fragment>
@@ -134,8 +165,8 @@ if (vFade > 0.004 && vWorldPos.y > uFadeMinY) {
   if (ign < vFade * uFadeMax) discard;
 }`;
 
-/** opts.fade: per-building occlusion fade. opts.glow: unlit parts (no grain, keep color). */
-export function patchWorldShader(shader, { fade = false, glow = false } = {}) {
+/** opts.fade: per-building occlusion fade. opts.glow: unlit parts (no grain, keep color). opts.walls: wall-foot shade. */
+export function patchWorldShader(shader, { fade = false, glow = false, walls = false } = {}) {
   Object.assign(shader.uniforms, worldUniforms); // same uniform objects shared by every material
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
@@ -144,6 +175,7 @@ export function patchWorldShader(shader, { fade = false, glow = false } = {}) {
     .replace('#include <common>', `#include <common>\n${PARS}`)
     .replace('#include <color_fragment>', desat(glow))
     .replace('#include <fog_fragment>', HEIGHT_FOG);
+  if (!glow) shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', LIGHT_SHAPE(walls));
   if (!fade) return;
   shader.vertexShader = shader.vertexShader
     .replace(
@@ -163,7 +195,7 @@ export const worldMaterial = new THREE.MeshStandardMaterial({
   roughness: 0.95,
   metalness: 0,
 });
-worldMaterial.onBeforeCompile = (s) => patchWorldShader(s, { fade: true });
+worldMaterial.onBeforeCompile = (s) => patchWorldShader(s, { fade: true, walls: true });
 worldMaterial.customProgramCacheKey = () => 'world-lit';
 
 /** Unlit glow parts (lamps, signs, daylight at the top of stairs). Fog still applies. */

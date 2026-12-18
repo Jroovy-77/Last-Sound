@@ -66,6 +66,7 @@ export const WORLD = {
   fadeSpeed: 5, // 1/s, fade in/out rate (~0.2 s)
   fadeRing: 5, // m, radius of the ring of sample points around the kid
   fadeRange: 30, // m, only buildings this close to the kid are tested
+  wallAO: 0.38, // walls this much darker at their foot (stage env.wallAO overrides; worldMaterial.js)
 };
 
 export const SIM = {

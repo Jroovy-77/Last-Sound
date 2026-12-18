@@ -141,6 +141,9 @@ export function createKit(seed = 1, size = 120) {
 
   /** Soft glowing disc on the floor (lamp light, exit light). Not part of any chunk mesh. */
   const pool = (x, z, r, c, i = 1, flicker = 0) => pools.push({ x, z, r, c, i, flicker });
+  /** A small light that blinks slowly (the amber of a dead traffic light): {x, y, z, c}. */
+  const blinkers = [];
+  const blink = (x, y, z, c) => blinkers.push({ x, y, z, c });
 
   // Groups nest: a prop grouped on its own inside a building's group restores the building's
   // gid when it ends, so the rest of the building stays in its group.
@@ -157,7 +160,7 @@ export function createKit(seed = 1, size = 120) {
 
   return {
     parts, colliders, pools, size, rand, range, chance, pick, vary, box, cyl, flat, frame, collide, reserve, isFree,
-    deco, pool, look, beginGroup, endGroup, decalY,
+    deco, pool, blink, blinkers, look, beginGroup, endGroup, decalY,
   };
 }
 
@@ -196,6 +199,7 @@ export function generateMap(def) {
     parts: kit.parts,
     colliders: kit.colliders,
     pools: kit.pools,
+    blinkers: kit.blinkers,
     spawn: layout.spawn,
     exits: layout.exits,
     boss: layout.boss ?? null, // boss zone only: {x, z, y, stage, arena}

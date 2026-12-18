@@ -409,3 +409,10 @@ None yet.
 - User chose "red ember smoke" for the mini-boss aura (unlocking red for the idle aura only; recorded in .claude/skills/last-sound-vfx-style/SKILL.md "ปลดล็อกครั้งที่ 5"). The Hush: low deep-red smoke round its feet (0x8a2116, alpha 0.5; 0x5a1812 first, read as black); Iron Bellow: its breath dust ring in the same red; both: a few ember sparks with white cores rising. Soft and low, no red rings or lines (those stay the boss's warning).
 - User: in the shot the boss must not walk on the spot, then "stand as before": `idle()` now only drives the aura; no animation, no breathing (mixer time unchanged over the hold, checked).
 - Checked in game, stage 1 shot screenshot. vitest 271 passed, build passed. Stage 2 (Iron Bellow) not looked at.
+
+## 2026-12-18 — Round 2: map atmosphere
+- Cloud shadows (world shader, after lights_fragment_end): soft noise patches cut the sun's direct light only, drifting; stages 1 and 3 (`env.clouds`), not the subway. First size (0.035 /m) made patches wider than the screen and nothing showed; checked the shader with an exaggerated setting, then 0.07 / 0.065.
+- Wall foot: lit world walls (not the ground) darken toward the ground (`WORLD.wallAO` 0.38), so buildings and cars sit on the street.
+- Dead traffic lights' amber blinks slowly (`kit.blink`, `buildBlinkers`, one Points draw).
+- Paper scraps (`world/windPaper.js`, one InstancedMesh): a gust every few s tumbles some toward the Theater (LANDMARK.dir); scraps blown out of range come back upwind. User: too many, so 9 / 4 / 8 per stage (from 30 / 10 / 26) and smaller sheets. User: a skill should blow them too; every `cast` throws the scraps within 6 m (7.5 on a perfect beat) out from the kid (`level.blowPaper`). Unit test tests/windPaper.test.js.
+- Checked: screenshots of stages 1, 2, 3 (a background preview tab gets no animation frames, so movement was checked by the unit test and one in-game gust count). vitest 274 passed, build passed. Frame time not measured; +2 draw calls, two noise lookups per lit world pixel.

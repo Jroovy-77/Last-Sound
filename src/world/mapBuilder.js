@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { WORLD } from '../config.js';
 import { worldMaterial, glowMaterial, applyWorldEnv, worldUniforms, createFadeTexture } from './worldMaterial.js';
-import { makeGroundTexture, makeGroundMaterial, buildPools, buildExitPool, buildMist, driftPoints } from './atmosphere.js';
+import { makeGroundTexture, makeGroundMaterial, buildPools, buildExitPool, buildMist, driftPoints, buildBlinkers } from './atmosphere.js';
+import { createWindPaper } from './windPaper.js';
 
 // Turns pure map data (mapGen.js) into a handful of meshes.
 //
@@ -299,6 +300,10 @@ export function buildStage(scene, group, map) {
   if (exitPool) group.add(exitPool);
   const mist = buildMist(env, map.id);
   if (mist) group.add(mist.mesh);
+  const blinkers = buildBlinkers(map.blinkers);
+  if (blinkers) group.add(blinkers.mesh);
+  const paper = createWindPaper(env); // scraps a gust now and then tumbles toward the Theater
+  if (paper) group.add(paper.mesh);
 
   const occlusion = createOcclusionFade(map);
 
@@ -331,6 +336,8 @@ export function buildStage(scene, group, map) {
     beacon.material.opacity = 0.13 + Math.sin(time * 2.2) * 0.05;
     pools?.update(time);
     mist?.update(time, target);
+    blinkers?.update(time);
+    paper?.update(dt, target);
     if (exitPool) exitPool.material.opacity = 0.85 + Math.sin(time * 2.2) * 0.15;
     if (playerLight) playerLight.position.set(target.x, target.y + (env.playerLight.height ?? 5), target.z);
   }
@@ -340,6 +347,7 @@ export function buildStage(scene, group, map) {
     setActiveExit,
     update,
     occlusion,
+    blowPaper: (x, z, r, power) => paper?.blast(x, z, r, power),
     get renderInfo() {
       return renderInfo;
     },

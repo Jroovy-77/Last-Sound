@@ -357,6 +357,31 @@ export function buildPools(pools) {
   return { mesh, update };
 }
 
+/**
+ * Slow blinking lights (dead traffic lights' amber): one Points draw, soft glow sprites that blink
+ * together, about one second on, one off, with soft edges.
+ */
+export function buildBlinkers(list) {
+  if (!list?.length) return null;
+  const pos = new Float32Array(list.length * 3);
+  list.forEach((b, i) => pos.set([b.x, b.y, b.z], i * 3));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    map: radialTexture(), color: list[0].c, size: 1.3, sizeAttenuation: true,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+  });
+  const points = new THREE.Points(g, mat);
+  points.frustumCulled = false;
+  return {
+    mesh: points,
+    update(time) {
+      const ph = (time / 2.2) % 1; // 2.2 s cycle
+      mat.opacity = 0.08 + 0.92 * (Math.min(1, ph / 0.08) * (1 - Math.min(1, Math.max(0, (ph - 0.42) / 0.1))));
+    },
+  };
+}
+
 /** Single movable pool (the open exit's light on the floor). */
 export function buildExitPool(color = 0xfff1c8, radius = 5, intensity = 0.55) {
   const mat = new THREE.MeshBasicMaterial({
