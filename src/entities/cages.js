@@ -13,6 +13,7 @@ import { createChestReveal } from '../fx/chestReveal.js';
 // the current instrument's specials. Out of time: the ring drops, the
 // guards vanish (no drops), and the chest waits for the kid to walk off and come back (fresh guards).
 
+const GROW = 0.75; // s the ring takes to sweep out to CAGES.arena
 const MAX_PICKS = 3; // specials a run can hold; later cages raise their level instead
 const LAMP = 0xd9a35b;
 const ARROWS = Object.fromEntries(Object.entries(CHORD_KEYS).map(([key, chord]) =>
@@ -122,7 +123,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     return {
       x: spot.x, z: spot.z, root, chains, wall, inside: false, guards: null, target: null,
       state: 'locked', // locked -> open (chains gone, breakable) -> broken
-      reinforce: CAGES.reinforce.every, extra: 0, note: i, noteTime: i * 0.3, glow: 0, timer: 0, rearm: true,
+      reinforce: CAGES.reinforce.every, extra: 0, grow: GROW, note: i, noteTime: i * 0.3, glow: 0, timer: 0, rearm: true,
     };
   });
 
@@ -259,11 +260,25 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
             c.timer = c.state === 'locked' ? CAGES.clearTime : 0;
             if (c.timer) events.emit('cageStart', { at: c });
             c.wall.visible = true;
-            fx.ring(c, CAGES.arena, { color: LAMP, r0: 1, life: 0.6, opacity: 0.7 });
+            c.grow = 0; // the curtain sweeps out from the chest (update below)
+            fx.ring(c, 2.5, { color: 0xffe2a8, r0: 0.5, life: 0.35, opacity: 0.9 });
+            fx.motes(c, { n: 14, color: LAMP, radius: 1, y: 0.6, rise: 2 });
           }
           if (c.inside) {
             keepIn(c, player.position, PLAYER.radius);
             for (const g of c.guards) if (g.e.alive && g.e.home === g.home) keepIn(c, g.e.position, g.e.radius);
+            if (c.grow < GROW) { // opening: out from the chest fast, easing; the curtain rises as it goes
+              c.grow = Math.min(GROW, c.grow + dt);
+              const k = 1 - (1 - c.grow / GROW) ** 3;
+              const r = 1.2 + (CAGES.arena - 1.2) * k;
+              c.wall.scale.set(r, 0.15 + 0.85 * k, r);
+              c.wall.children[0].material.opacity = 0.7 + 0.8 * (1 - k); // the edge burns bright while it moves
+              for (let i = 0; i < 6; i++) { // sparks thrown off the moving front
+                const a = Math.random() * Math.PI * 2;
+                fx.motes({ x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }, { n: 1, color: 0xffd28a, radius: 0.1, y: 0.15, rise: 1.2 + 1.5 * (1 - k) });
+              }
+              if (c.grow >= GROW) fx.ring(c, CAGES.arena, { color: 0xffe2a8, r0: CAGES.arena - 0.6, life: 0.4, opacity: 0.8 }); // settles with a ripple
+            }
             const now = performance.now() / 1000;
             c.wall.material.map.offset.set(now * 0.02, -now * 0.35); // the light drifts round and rises
             c.wall.material.opacity = 0.65 + Math.sin(now * 2.5) * 0.12;

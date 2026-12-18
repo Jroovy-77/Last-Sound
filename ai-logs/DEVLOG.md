@@ -449,3 +449,7 @@ None yet.
 ## 2026-12-18 — Chest ring as a curtain of light
 - User: the ring wall around a chest looked like a flat tan band. Now an additive amber curtain 1.6 m high (canvas texture: faint at the foot, thin streaks of light breaking into dashes as they rise), scrolling up and round, a soft pulse, sparks rising off its foot; the ground edge a softer amber line. First try blew out to white at the foot (additive + bloom); toned down.
 - Checked: screenshot at the ring edge on stage 1; vitest 278, build passed. Not played live.
+
+## 2026-12-18 — Chest ring opens with a sweep
+- User: make the ring opening better. The curtain now sweeps out from the chest to CAGES.arena over 0.75 s (ease-out), rising from 15% to full height as it goes; its ground edge burns bright while moving; sparks thrown off the moving front; a bright pop at the chest when it starts and a ripple when it settles.
+- Checked: radius 12.5 of 18 m at 0.23 s (stepped by hand; the sweep was too quick to catch on a screenshot). vitest 278, build passed. Not played live.
