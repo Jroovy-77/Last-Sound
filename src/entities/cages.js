@@ -82,7 +82,7 @@ function curtainTexture() {
     const up = 1 - y / (H - 1); // 0 at the bottom row (flipY), 1 at the top
     for (let x = 0; x < W; x++) {
       const seg = 0.55 + 0.45 * Math.sin(y / H * Math.PI * 2 * 3 + streak[x] * 4); // streaks break into dashes as they rise
-      const a = (1 - up) ** 3 * 0.22 + streak[x] * (1 - up) ** 0.9 * seg * 0.8;
+      const a = 0.28 + streak[x] * seg * 0.85; // no height fade here: this layer scrolls (curtainFade holds still)
       const i = (y * W + x) * 4;
       img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
       img.data[i + 3] = Math.min(255, Math.round(255 * a));
@@ -93,6 +93,30 @@ function curtainTexture() {
   curtainTex.wrapS = curtainTex.wrapT = THREE.RepeatWrapping;
   curtainTex.repeat.set(3, 1);
   return curtainTex;
+}
+
+/**
+ * Height fade of the curtain, still while the streaks scroll (user, 18 Dec: the top showed a hard
+ * edge, the scrolled bright foot wrapped round to the top): full at the foot, smoothly 0 at the top.
+ */
+let fadeTex = null;
+function curtainFade() {
+  if (fadeTex) return fadeTex;
+  const c = document.createElement('canvas');
+  c.width = 4;
+  c.height = 128;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 128, 0, 0); // canvas bottom = wall foot
+  for (let i = 0; i <= 10; i++) {
+    const u = i / 10;
+    const v = (1 - u) ** 2 * (3 - 2 * (1 - u)) * (1 - u) ** 0.6; // smooth, long tail, exactly 0 at the top
+    grad.addColorStop(u, `rgb(${Math.round(255 * v)},${Math.round(255 * v)},${Math.round(255 * v)})`);
+  }
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 128);
+  fadeTex = new THREE.CanvasTexture(c);
+  fadeTex.wrapT = THREE.ClampToEdgeWrapping;
+  return fadeTex;
 }
 const wood = new THREE.MeshStandardMaterial({ color: 0x7a4f2a, roughness: 0.85 });
 const brass = new THREE.MeshStandardMaterial({ color: 0xc99a45, roughness: 0.5, metalness: 0.4, emissive: 0x3a2a10 });
@@ -134,7 +158,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     root.position.set(spot.x, 0, spot.z);
     scene.add(root);
     const wall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({
-      map: curtainTexture().clone(), color: 0xff9440, transparent: true, opacity: 0.75, depthWrite: false,
+      map: curtainTexture().clone(), alphaMap: curtainFade(), color: 0xff9440, transparent: true, opacity: 1, depthWrite: false,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
     }));
     wall.material.map.needsUpdate = true;
@@ -309,7 +333,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
             const now = performance.now() / 1000;
             c.wall.material.map.offset.set(now * 0.02, -now * 0.35); // the light drifts round and rises
             c.wall.children[0].material.uniforms.uTime.value = now;
-            c.wall.material.opacity = 0.65 + Math.sin(now * 2.5) * 0.12;
+            c.wall.material.opacity = 1 + Math.sin(now * 2.5) * 0.15;
             if (Math.random() < dt * 30) { // sparks rising off the foot of the curtain
               const a = Math.random() * Math.PI * 2;
               fx.motes({ x: c.x + Math.cos(a) * CAGES.arena, z: c.z + Math.sin(a) * CAGES.arena }, { n: 1, color: LAMP, radius: 0.1, y: 0.2, rise: 1.4 });

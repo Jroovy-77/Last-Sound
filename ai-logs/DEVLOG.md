@@ -457,3 +457,7 @@ None yet.
 ## 2026-12-18 — Soft ring edge
 - User: make the ring edge soft on the eye. The ground line is now a shader band (radius 0.88-1.08): a thin warm core plus a gaussian glow both sides (more inside the ring), a slow shimmer running round it, no hard edges; it burns brighter while the ring sweeps out.
 - Checked: screenshot at the ring edge, stage 1; vitest 278, build passed.
+
+## 2026-12-18 — Ring curtain fades out smoothly at the top
+- User: the curtain showed a hard edge. Cause: the height fade was in the scrolled texture (RepeatWrapping), so the bright foot wrapped round to the top. Now the streaks scroll in `map` and a still height fade sits in `alphaMap` (smooth, exactly 0 at the top); opacity raised to 1 to keep it visible.
+- Checked: screenshots at the ring edge, stage 1 (no top edge); vitest 278, build passed.
