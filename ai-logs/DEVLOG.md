@@ -453,3 +453,7 @@ None yet.
 ## 2026-12-18 — Chest ring opens with a sweep
 - User: make the ring opening better. The curtain now sweeps out from the chest to CAGES.arena over 0.75 s (ease-out), rising from 15% to full height as it goes; its ground edge burns bright while moving; sparks thrown off the moving front; a bright pop at the chest when it starts and a ripple when it settles.
 - Checked: radius 12.5 of 18 m at 0.23 s (stepped by hand; the sweep was too quick to catch on a screenshot). vitest 278, build passed. Not played live.
+
+## 2026-12-18 — Soft ring edge
+- User: make the ring edge soft on the eye. The ground line is now a shader band (radius 0.88-1.08): a thin warm core plus a gaussian glow both sides (more inside the ring), a slow shimmer running round it, no hard edges; it burns brighter while the ring sweeps out.
+- Checked: screenshot at the ring edge, stage 1; vitest 278, build passed.

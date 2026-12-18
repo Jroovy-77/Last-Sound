@@ -26,7 +26,34 @@ const lidGeo = new THREE.CylinderGeometry(0.525, 0.525, 1.5, 16, 1, false, 0, Ma
 const strapGeo = new THREE.BoxGeometry(0.14, 0.8, 1.1);
 const lidStrapGeo = new THREE.CylinderGeometry(0.555, 0.555, 0.14, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
 const lockGeo = new THREE.BoxGeometry(0.26, 0.3, 0.1);
-const edgeGeo = new THREE.RingGeometry(0.975, 1, 96).rotateX(-Math.PI / 2);
+const edgeGeo = new THREE.RingGeometry(0.88, 1.08, 160, 1).rotateX(-Math.PI / 2);
+
+/**
+ * The ring's line on the ground (user, 18 Dec: make it soft on the eye): a thin hot core at radius 1
+ * with a wide soft glow both sides, no hard edges, a slow shimmer running round it. Additive.
+ */
+function edgeMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0xffb35a) }, uCore: { value: new THREE.Color(0xffe6bf) }, uOpacity: { value: 0.8 }, uTime: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vP;
+      void main() { vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor; uniform vec3 uCore; uniform float uOpacity; uniform float uTime;
+      varying vec2 vP;
+      void main() {
+        float r = length(vP);
+        float d = r - 1.0;
+        float core = exp(-d * d / (2.0 * 0.006 * 0.006));
+        float halo = exp(-d * d / (2.0 * 0.03 * 0.03)) * (d < 0.0 ? 0.55 : 0.35); // a little more glow inside the ring
+        float a = atan(vP.y, vP.x);
+        float shimmer = 0.8 + 0.2 * sin(a * 24.0 - uTime * 2.0) * sin(a * 7.0 + uTime * 1.3);
+        vec3 col = uColor * halo * shimmer + uCore * core;
+        gl_FragColor = vec4(col * uOpacity, 1.0);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+}
 const chainGeo = new THREE.TorusGeometry(1.1, 0.06, 6, 24);
 const wallGeo = new THREE.CylinderGeometry(1, 1, 1.6, 96, 1, true).translate(0, 0.8, 0);
 
@@ -112,8 +139,8 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     }));
     wall.material.map.needsUpdate = true;
     wall.layers.set(FX_LAYER);
-    const edge = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
-    edge.position.y = 0.12;
+    const edge = new THREE.Mesh(edgeGeo, edgeMaterial());
+    edge.position.y = 0.11;
     edge.layers.set(FX_LAYER);
     wall.add(edge);
     wall.position.set(spot.x, 0, spot.z);
@@ -272,7 +299,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
               const k = 1 - (1 - c.grow / GROW) ** 3;
               const r = 1.2 + (CAGES.arena - 1.2) * k;
               c.wall.scale.set(r, 0.15 + 0.85 * k, r);
-              c.wall.children[0].material.opacity = 0.7 + 0.8 * (1 - k); // the edge burns bright while it moves
+              c.wall.children[0].material.uniforms.uOpacity.value = 0.8 + 0.9 * (1 - k); // the edge burns bright while it moves
               for (let i = 0; i < 6; i++) { // sparks thrown off the moving front
                 const a = Math.random() * Math.PI * 2;
                 fx.motes({ x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }, { n: 1, color: 0xffd28a, radius: 0.1, y: 0.15, rise: 1.2 + 1.5 * (1 - k) });
@@ -281,6 +308,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
             }
             const now = performance.now() / 1000;
             c.wall.material.map.offset.set(now * 0.02, -now * 0.35); // the light drifts round and rises
+            c.wall.children[0].material.uniforms.uTime.value = now;
             c.wall.material.opacity = 0.65 + Math.sin(now * 2.5) * 0.12;
             if (Math.random() < dt * 30) { // sparks rising off the foot of the curtain
               const a = Math.random() * Math.PI * 2;
