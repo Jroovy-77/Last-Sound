@@ -425,7 +425,7 @@ export default {
     heightFog: { density: 0.7, height: 1.2, scale: 0.09, start: 6 },
     mist: { count: 16, color: 0x6f8a92, opacity: 0.38, minSize: 8, maxSize: 16, minY: 0.1, maxY: 0.5, speed: 0.2, clear: 3.5 },
     dust: { count: 500, color: 0x8fa0a4, size: 0.06, top: 4, drift: 0.15 },
-    paper: { count: 4, color: 0xbfc4c0, every: [6, 11] }, // a draught down the tunnel, now and then
+    paper: { count: 3, color: 0xbfc4c0, every: [6, 11] }, // a draught down the tunnel, now and then
     exitPool: { color: 0xffd2b8, radius: 4.5, intensity: 0.7 },
     vignette: { strength: 0.7, color: '4,8,12' },
   },

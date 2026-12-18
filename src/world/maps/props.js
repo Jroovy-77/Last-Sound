@@ -725,13 +725,18 @@ export function weeds(kit, x, z, color = 0x7d7a52) {
   }
 }
 
-/** Scattered paper / leaflets. */
+/**
+ * A dropped leaflet. One sheet a spot (user, 18 Dec: too much paper on the ground; the loose
+ * scraps that blow are world/windPaper.js). The random draws of the old 2-4 sheets are kept so
+ * the rest of the deco layout does not move.
+ */
 export function litter(kit, x, z, color = 0xd9d3c4) {
   const { deco } = kit;
   const n = 2 + Math.floor(deco.rand() * 3);
   for (let i = 0; i < n; i++) {
-    kit.flat(x + deco.range(-0.8, 0.8), z + deco.range(-0.8, 0.8), deco.range(0.22, 0.36), deco.range(0.28, 0.42),
-      deco.vary(color, 0.1), { layer: 5, ry: deco.range(0, Math.PI) });
+    const a = [x + deco.range(-0.8, 0.8), z + deco.range(-0.8, 0.8), deco.range(0.22, 0.36), deco.range(0.28, 0.42),
+      deco.vary(color, 0.1), { layer: 5, ry: deco.range(0, Math.PI) }];
+    if (i === 0) kit.flat(...a);
   }
 }
 

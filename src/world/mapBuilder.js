@@ -347,7 +347,7 @@ export function buildStage(scene, group, map) {
     setActiveExit,
     update,
     occlusion,
-    blowPaper: (x, z, r, power) => paper?.blast(x, z, r, power),
+    blowPaper: (x, z, dir, gust) => paper?.gust(x, z, dir, gust),
     get renderInfo() {
       return renderInfo;
     },

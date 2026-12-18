@@ -1,6 +1,4 @@
-import { Color } from 'three';
-import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER, CAMERA, CINEMATIC } from '../config.js';
-import { addRimGlow } from '../fx/rimGlow.js';
+import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER, CAMERA } from '../config.js';
 import { resolveCircleVsBoxes, pointBlocked } from '../world/level.js';
 import { randomSpot } from '../world/spots.js';
 import { createSweep, createStorm } from './minibossSkills.js';
@@ -41,7 +39,6 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
   if (!spot) return null;
 
   const e = enemies.spawn(kind, spot.x, spot.z);
-  if (e.mats?.length) e.rimU = addRimGlow(e.mats, new Color(CINEMATIC.rim.color)); // lit up in its camera shot (main.js)
   Object.assign(e, {
     boss: true, static: true, pinned: true, spawning: 0,
     hp: MINIBOSS.hp, maxHp: MINIBOSS.hp, radius: MINIBOSS.radius,

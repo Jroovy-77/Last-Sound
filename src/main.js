@@ -4,6 +4,7 @@ import { createInput } from './core/input.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
 import { buildZone } from './world/level.js';
+import { gustFor } from './world/windPaper.js';
 import { ZONES, ZONE_ORDER } from './world/zones.js';
 import { createPlayer } from './entities/player.js';
 import { createEnemies } from './entities/enemies.js';
@@ -295,8 +296,8 @@ function restartStage() {
 }
 
 // Screen-edge darkening (CSS, no GPU cost). Under the HUD: #ui children added later sit on top.
-// Camera shot on a mini-boss (user, 18 Dec: the zoom looked cheap): a warm rim glow on its outline
-// (only it lights up, not the walls) and the stage light a step down while the camera holds on it.
+// Camera shot on a mini-boss (user, 18 Dec: the zoom looked cheap): the stage light a step down
+// while the camera holds on it. (A rim glow on its body was tried and removed at the user's ask.)
 const lightBase = { hemi: hemi.intensity, sun: sun.intensity };
 let shotSubject = null; // the mini-boss the running shot looks at (set by introMinibosses)
 let shotLight = 0; // 0..1, eased
@@ -306,7 +307,6 @@ function updateShotLight(dt) {
   if (shotLight < 0.002) shotLight = 0;
   hemi.intensity = lightBase.hemi * (1 - R.dim * shotLight);
   sun.intensity = lightBase.sun * (1 - R.dim * 0.5 * shotLight);
-  for (const m of minibosses) if (m.enemy.rimU) m.enemy.rimU.uRim.value = m === shotSubject || !shotSubject ? R.intensity * shotLight : 0;
 }
 
 const vignetteEl = document.createElement('div');
@@ -514,10 +514,11 @@ events.on('cageFail', () => minimap.tracker.result('fail')); // out of time: the
 
 // Hits: every combo skill cast; getting hurt halves the streak.
 const hitsUi = createHitsCounter(document.getElementById('ui'));
-events.on('cast', ({ band }) => {
+events.on('cast', ({ id, instrument, band, dir }) => {
   groove.cast(combat.now());
   hitsUi.onCast();
-  level.blowPaper?.(player.position.x, player.position.z, band ? 7.5 : 6, band ? 1.25 : 1); // the skill's air throws the paper round the kid
+  // the skill's air throws the paper the way the skill goes (a beam along it, a cone in its fan, ...)
+  level.blowPaper?.(player.position.x, player.position.z, dir, gustFor(id, instrument, band));
 });
 events.on('playerHit', () => groove.hurt());
 

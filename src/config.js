@@ -499,9 +499,9 @@ export const CINEMATIC = {
   // hides, creeping in (push) and round (orbit, deg) while it holds. world/cinematic.js clearView.
   boss: { tilts: [32, 40], yaws: [0, -25, 25, -50, 50, -80, 80, 180, -130, 130], zoom: 0.8, lift: 1.3, push: 0.9, orbit: 12, height: 2.8 },
   fadeRing: 1.5, // m: during a shot only buildings hiding this close round the subject fade (play: WORLD.fadeRing)
-  // while a shot holds a mini-boss: a warm rim glow on its outline (fx/rimGlow.js, `intensity`), the
-  // stage light steps down by `dim`, the screen edges darken (style.css #vignette::after)
-  rim: { color: 0xffd2a0, intensity: 1.6, dim: 0.3, ease: 3 },
+  // while a shot holds a mini-boss: the stage light steps down by `dim`, the screen edges darken
+  // (style.css #vignette::after). No glow on its body (user, 18 Dec: removed the rim glow).
+  rim: { dim: 0.3, ease: 3 },
 };
 
 /**

@@ -416,3 +416,11 @@ None yet.
 - Dead traffic lights' amber blinks slowly (`kit.blink`, `buildBlinkers`, one Points draw).
 - Paper scraps (`world/windPaper.js`, one InstancedMesh): a gust every few s tumbles some toward the Theater (LANDMARK.dir); scraps blown out of range come back upwind. User: too many, so 9 / 4 / 8 per stage (from 30 / 10 / 26) and smaller sheets. User: a skill should blow them too; every `cast` throws the scraps within 6 m (7.5 on a perfect beat) out from the kid (`level.blowPaper`). Unit test tests/windPaper.test.js.
 - Checked: screenshots of stages 1, 2, 3 (a background preview tab gets no animation frames, so movement was checked by the unit test and one in-game gust count). vitest 274 passed, build passed. Frame time not measured; +2 draw calls, two noise lookups per lit world pixel.
+
+## 2026-12-18 — Paper follows each skill's air; less paper; boss rim glow removed
+- User: "paper should blow with the skill, by physics". `gustFor(id, instrument, band)` reads the skill's shape from SKILLS: a beam (line / range+width) pushes the scraps in it along the cast dir; a cone fans them out inside its angle; a ring (pulse, pound, slams) throws them out all round; shields and pulls (whirl) spin them round the kid. Knockback and shake make it stronger, a perfect beat ×1.2. The air front travels at 18 m/s, so far scraps go later.
+- Sheet physics: light drag while rising (the air carries it), quadratic drag to a 0.75 m/s terminal fall with a sway, horizontal quadratic drag, tumble speed tied to flying speed, a short slide on landing; lift capped (~1.3 m).
+- User: "not much paper on the ground": blown scraps 6 / 3 / 5 per stage, and the baked `litter` leaflets one sheet a spot instead of 2-4 (random draws kept so the deco layout does not move).
+- User: removed the glow on the boss body in its camera shot (fx/rimGlow.js deleted, CINEMATIC.rim keeps only the stage dim).
+- Bug found by the tests: the first wind gust ignored `every`.
+- Checked: vitest 278 passed (tests/windPaper.test.js: shapes, ring, beam, cone, air front), build passed. Not watched live in game (a background preview tab gets no frames and the user was playing in the front one).
