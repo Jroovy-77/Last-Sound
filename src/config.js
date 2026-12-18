@@ -486,6 +486,7 @@ export const CINEMATIC = {
   arcFrom: 15, arcMax: 0.3, // moves longer than arcFrom m pull back up to +arcMax zoom mid-way
   hold: 1.6, // s on each shot (name card)
   roarTime: 1.6, // s a mini-boss shot holds after its name is said (the roar)
+  voiceDim: 0.2, // a narrator line already playing when a shot starts (the instrument story) drops to this share of its level; back up after
   exitDelay: 1.2, // s after the last mini-boss dies before the camera shows the open exit
   exitHold: 1.6, // s on the exit
   exitZoom: 1.1,

@@ -378,3 +378,8 @@ None yet.
 ## 2026-12-18 — Stale motes; tutorial before the mini-boss shot
 - User saw small white streaks floating under the quest list. Cause: the UI dust motes (`ui/motes.js`) around the minimap box; when the quest list got shorter, motes below the new box kept being drawn but only the box was cleared, leaving streaks. Fix: respawn motes that fall below the box, and clear the whole motes canvas once when any emitter box moves or resizes. Checked: 82 stuck pixels before, 0 after making the list tall then short.
 - User asked: on a new game, play the tutorial (opening quest) first, then pan to the stage-1 mini-boss. `spawnGoals({quest})` no longer plays the shot; `onQuestDone` calls `introAfterQuest()`, which waits for cards / pause / another shot, then `introMinibosses()`. Checked in game: no shot during the quest; the shot starts as the quest ends. vitest 267 passed.
+
+## 2026-12-18 — Instrument line under the mini-boss shot
+- User: after the tutorial's instrument card, its narration (~8 s) overlapped the mini-boss name line. Offered: wait / cut / dim; user chose dim (C).
+- `audio.dimVoice(k)` sets the lines playing now to k of their level; `stopVoice(fade, keepDimmed)` stops only the shot's own lines; `undimVoice()` brings the dimmed ones back. Used by the mini-boss intro and the exit shot; `CINEMATIC.voiceDim = 0.2`.
+- Checked in game by logging gain calls: guitar line 1.15 → 0.23 when the shot starts; at the end the Hush line (4.01 s) stops, the guitar line (8.80 s) keeps playing and returns to 1.15. vitest 267 passed, build passed. Not judged by ear.
