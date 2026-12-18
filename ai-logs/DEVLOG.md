@@ -383,3 +383,7 @@ None yet.
 - User: after the tutorial's instrument card, its narration (~8 s) overlapped the mini-boss name line. Offered: wait / cut / dim; user chose dim (C).
 - `audio.dimVoice(k)` sets the lines playing now to k of their level; `stopVoice(fade, keepDimmed)` stops only the shot's own lines; `undimVoice()` brings the dimmed ones back. Used by the mini-boss intro and the exit shot; `CINEMATIC.voiceDim = 0.2`.
 - Checked in game by logging gain calls: guitar line 1.15 → 0.23 when the shot starts; at the end the Hush line (4.01 s) stops, the guitar line (8.80 s) keeps playing and returns to 1.15. vitest 267 passed, build passed. Not judged by ear.
+
+## 2026-12-18 — No tutorial hints on the minimap
+- User asked to remove the tutorial at the map. Removed the three hints pointing at the minimap: 'Stage goal', 'Your minimap' (with the glowing minimap) and 'The way out is open!'. The quest list and the exit camera shot already carry that information. `tutorial.begin()` / `exitOpened()` stay as no-ops for their callers; unused `SHOW_FOR` removed.
+- Checked in game (stage 1, start then exit opened): no hint shown, minimap never got `tut-focus`. vitest 267 passed, build passed.

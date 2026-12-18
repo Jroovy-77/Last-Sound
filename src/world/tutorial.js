@@ -14,7 +14,6 @@ import { clampToRing, createTutorialFence } from '../fx/tutorialFence.js';
 
 const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const STORE = 'lastSound.tutSeen';
-const SHOW_FOR = 6; // seconds, for hints that only explain (no action to wait for)
 const PAD = 10; // px of light around the highlighted HUD part
 const GAP = 14; // px between the ring and its hint (and the screen edge)
 const FENCE_RADIUS = 7; // m, around the stage spawn
@@ -457,21 +456,14 @@ export function createTutorial({
       showNext(); // queue is empty: hides the hint and the dim
       started = false;
     },
-    /** The stage goal and the minimap (after the starting quest, or on a dev start). */
+    // user (18 Dec): no tutorial hints on the minimap. The stage goal ('Stage goal'), 'Your minimap' and
+    // 'The way out is open!' hints are gone: the quest list and the exit camera shot already say it.
+    /** After the starting quest, or on a dev start: nothing to show now (kept for the callers). */
     begin() {
-      if (started) return;
       started = true;
-      const q = getQuest?.();
-      if (q) push({ id: 'quest', target: '#hud-minimap', text: `Stage goal: ${q}`, sub: 'Complete it to open the way to the next stage', time: SHOW_FOR });
-      push({
-        id: 'map', map: true, target: '#hud-minimap', time: SHOW_FOR + 2,
-        text: 'Your minimap', sub: 'White marks: music chests, break one for a skill · Blinking red: the mini-boss',
-      });
     },
-    /** The stage's exit just opened. */
-    exitOpened() {
-      push({ id: 'door', map: true, target: '#hud-minimap', time: SHOW_FOR, text: 'The way out is open!', sub: 'The orange diamond on the minimap leads to the next stage' }, true);
-    },
+    /** The stage's exit just opened: the exit camera shot shows it (main.js exitShot). */
+    exitOpened() {},
     /** New game: fence up around this point, then the quest's first step. */
     startQuest(at) {
       this.stopQuest();
