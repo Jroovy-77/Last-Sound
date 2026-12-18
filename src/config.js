@@ -493,6 +493,14 @@ export const CINEMATIC = {
   back: 1.0, // s back to the kid
   zoom: 0.9, // distance multiplier on a shot (play framing = 1; mini-bosses are big already)
   lerp: 9, // camera follow rate while a shot runs (a touch of lag rounds off the corners)
+  // mini-boss shots (user, 18 Dec: the zoom looked flat from straight above): a lower camera aimed at
+  // its chest, turned (yaws: offsets from the play yaw, smallest turn first) to a side no building
+  // hides, creeping in (push) and round (orbit, deg) while it holds. world/cinematic.js clearView.
+  boss: { tilts: [32, 40], yaws: [0, -25, 25, -50, 50, -80, 80, 180, -130, 130], zoom: 0.8, lift: 1.3, push: 0.9, orbit: 12, height: 2.8 },
+  fadeRing: 1.5, // m: during a shot only buildings hiding this close round the subject fade (play: WORLD.fadeRing)
+  // while a shot holds a mini-boss: a warm rim glow on its outline (fx/rimGlow.js, `intensity`), the
+  // stage light steps down by `dim`, the screen edges darken (style.css #vignette::after)
+  rim: { color: 0xffd2a0, intensity: 1.6, dim: 0.3, ease: 3 },
 };
 
 /**

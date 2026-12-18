@@ -12,7 +12,7 @@ import { createBoss } from './entities/boss.js';
 import { createMiniboss } from './entities/miniboss.js';
 import { createCages } from './entities/cages.js';
 import { createTutorial } from './world/tutorial.js';
-import { createCinematic, panTime } from './world/cinematic.js';
+import { createCinematic, panTime, clearView } from './world/cinematic.js';
 import { STAGE_LINES, INSTRUMENT_LINES, MINIBOSS_LINES, THEATER_SHOT, BOSS_LINE, VOICE, EXIT_LINES } from './world/story.js';
 import { createStoryLine } from './ui/storyLine.js';
 import { createLandmark } from './world/landmark.js';
@@ -140,6 +140,8 @@ function loadZone(id, { quest = false } = {}) {
 
   zoneId = id;
   level = buildZone(scene, id);
+  lightBase.hemi = hemi.intensity; // as the stage set them: a camera shot dims from here
+  lightBase.sun = sun.intensity;
   landmark?.dispose();
   landmark = createLandmark(scene, id, level.bounds);
   pullIn = landmark && LANDMARK.pull.on.includes(id) ? LANDMARK.pull.first : null;
@@ -213,6 +215,12 @@ function introMinibosses() {
   shots[0].say = STAGE_LINES[zoneId]; // the narrator's line is read, not spoken (kept short)
   // on arrival the narrator says the mini-boss's name and a short epithet, then it roars (the card has the rest)
   minibosses.forEach((m, i) => { shots[i].roar = m; shots[i].voice = [VOICE[m.kind]].filter(Boolean); });
+  // a low camera that turns to a side no building hides (or the play angle, with the fade, if none)
+  minibosses.forEach((m, i) => {
+    const B = CINEMATIC.boss;
+    const v = clearView(m.enemy.position, level.map?.groups ?? [], B);
+    Object.assign(shots[lead.length + i], { tilt: v.tilt, yaw: v.yaw, lift: B.lift, zoom: B.zoom, push: B.push, orbit: v.clear ? B.orbit : 0 });
+  });
   if (zoneId === 'stage3' && level.exits[activeExit]) { // last: the Theater doors, the boss behind them
     const door = level.exits[activeExit];
     const aim = { x: door.x, z: door.z - LANDMARK.doorShot.behind }; // pulled back: the boss towers over the roof
@@ -227,12 +235,13 @@ function introMinibosses() {
   cine.play(shots, player.position, {
     onShot: (i) => {
       const s = shots[i];
+      shotSubject = s.roar ?? null; // the rim light follows this mini-boss
       // onShot fires as the camera sets off: the name as it arrives, the roar right after
       let at = s.pan;
       for (const [id, len] of s.voice ?? []) { audio.voice(id, at); at += len; }
       if (s.roar) setTimeout(() => cine.active && audio.roar(s.roar.kind, s.roar.enemy.position), (at - 0.15) * 1000);
     },
-    onEnd: () => audio.stopVoice(0.3),
+    onEnd: () => { audio.stopVoice(0.3); shotSubject = null; },
   });
 }
 
@@ -286,6 +295,20 @@ function restartStage() {
 }
 
 // Screen-edge darkening (CSS, no GPU cost). Under the HUD: #ui children added later sit on top.
+// Camera shot on a mini-boss (user, 18 Dec: the zoom looked cheap): a warm rim glow on its outline
+// (only it lights up, not the walls) and the stage light a step down while the camera holds on it.
+const lightBase = { hemi: hemi.intensity, sun: sun.intensity };
+let shotSubject = null; // the mini-boss the running shot looks at (set by introMinibosses)
+let shotLight = 0; // 0..1, eased
+function updateShotLight(dt) {
+  const R = CINEMATIC.rim;
+  shotLight += ((cine.active && shotSubject ? 1 : 0) - shotLight) * Math.min(1, dt * R.ease);
+  if (shotLight < 0.002) shotLight = 0;
+  hemi.intensity = lightBase.hemi * (1 - R.dim * shotLight);
+  sun.intensity = lightBase.sun * (1 - R.dim * 0.5 * shotLight);
+  for (const m of minibosses) if (m.enemy.rimU) m.enemy.rimU.uRim.value = m === shotSubject || !shotSubject ? R.intensity * shotLight : 0;
+}
+
 const vignetteEl = document.createElement('div');
 vignetteEl.id = 'vignette';
 document.getElementById('ui').prepend(vignetteEl);
@@ -783,6 +806,8 @@ function frame(now) {
     // tutorial wait until it ends
     cine.update(frameDt, input);
     input.endStep();
+    for (const m of minibosses) m.idle(frameDt); // the subject is alive on screen: it breathes, its aura drifts
+    vfx.update(frameDt);
   } else if (!paused) {
     tutorial.update(frameDt);
     const worldDt = frameDt * slowmo.update(frameDt); // 1, or 0 while a tutorial step waits for its key
@@ -796,7 +821,8 @@ function frame(now) {
     spirits.update(worldDt);
   }
   const cam = cine.camera ?? boss?.camera ?? focusCam; // stage-entry shots / boss cinematics / a tutorial shot aim the camera themselves
-  iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp, cam?.tilt);
+  iso.follow(cam?.target ?? cameraTarget(), frameDt, cam?.zoom ?? (level.boss ? BOSS_ZOOM : 1), cam?.lerp, cam?.tilt, cam?.yaw);
+  updateShotLight(frameDt);
   updateVeil();
   if (shake > 0 && !paused && !settings.shake) shake = 0;
   if (shake > 0 && !paused) {
@@ -813,7 +839,7 @@ function frame(now) {
   sun.position.copy(sun.target.position).add(sunOffset);
   // real maps: cutaway, beacon. During a stage-entry / exit shot the buildings fade around what the camera
   // looks at (a mini-boss under an awning), not around the kid
-  level.update?.(frameDt, cine.camera?.target ?? player.position, iso.camera, renderer);
+  level.update?.(frameDt, cine.camera?.target ?? player.position, iso.camera, renderer, cine.active ? CINEMATIC.fadeRing : undefined);
   landmark?.update(paused ? 0 : frameDt, cam?.target ?? player.position);
   const wantFar = cine.active ? LANDMARK.shot.far : baseFar; // the pulled-back shot must reach the Theater
   if (iso.camera.far !== wantFar) { iso.camera.far = wantFar; iso.camera.updateProjectionMatrix(); }

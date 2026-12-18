@@ -57,9 +57,9 @@ function buildMapZone(scene, zoneId, zone) {
     setActiveExit: stage.setActiveExit,
     occlusion: stage.occlusion, // building fade state (debug / tests)
     boss: map.boss, // boss zone: where the boss stands + fight area (null on stages)
-    update(dt, target, camera, renderer) {
+    update(dt, target, camera, renderer, fadeRing) {
       colliders.retarget(target.x, target.z);
-      stage.update(dt, target, camera, renderer);
+      stage.update(dt, target, camera, renderer, fadeRing);
     },
     stats: stage.stats,
     get renderInfo() {

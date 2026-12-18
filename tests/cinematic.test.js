@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { cinePose, cineLength } from '../src/world/cinematic.js';
-import { CINEMATIC as C } from '../src/config.js';
+import { cinePose, cineLength, clearView } from '../src/world/cinematic.js';
+import { CINEMATIC as C, CAMERA } from '../src/config.js';
 
 const home = { x: 0, z: 0 };
 const shots = [{ at: { x: 10, z: 0 } }, { at: { x: 0, z: 20 }, hold: 1 }];
@@ -61,5 +61,35 @@ describe('per-shot timing', () => {
     expect(panTime(1)).toBe(C.pan);
     expect(panTime(1000)).toBe(C.panMax);
     expect(panTime(50)).toBeCloseTo(50 / C.panSpeed);
+  });
+});
+
+describe('clearView', () => {
+  const opts = { tilts: [34, 42], yaws: [0, -30, 30, 180], zoom: 0.8, lift: 1.2 };
+  const at = { x: 0, z: 0 };
+  // the play camera sits toward +x +z (yaw 45): a tall block there hides the subject
+  const wall = { minX: 2, maxX: 6, minZ: 2, maxZ: 6, top: 12 };
+
+  it('keeps the play yaw and the lowest tilt when nothing is in the way', () => {
+    expect(clearView(at, [], opts)).toEqual({ tilt: 34, yaw: CAMERA.yawDeg, clear: true });
+  });
+
+  it('turns away from a building between the subject and the camera', () => {
+    const v = clearView(at, [wall], opts);
+    expect(v.clear).toBe(true);
+    expect(v.yaw).not.toBe(CAMERA.yawDeg);
+  });
+
+  it('falls back to the play angle when every view is blocked', () => {
+    const box = { minX: -20, maxX: 20, minZ: -20, maxZ: 20, top: 30 }; // standing inside a hall
+    expect(clearView(at, [box], opts)).toEqual({ tilt: CAMERA.pitchDeg, yaw: CAMERA.yawDeg, clear: false });
+  });
+
+  it('a shot can carry yaw and orbit: the hold turns the camera', () => {
+    const s = [{ at: { x: 5, z: 0 }, yaw: 60, orbit: 10, hold: 2 }];
+    const start = cinePose(C.lead + C.pan + 0.01, s, home).yaw;
+    const end = cinePose(C.lead + C.pan + 1.99, s, home).yaw;
+    expect(start).toBeCloseTo(60, 0);
+    expect(end).toBeCloseTo(70, 0);
   });
 });

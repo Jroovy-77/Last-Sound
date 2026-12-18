@@ -523,7 +523,26 @@ export function createMinibossVfx(kit, scene) {
 
     // ---------------- shared ----------------
     /** One-shot dust/air at the miniboss's feet; the caller fires it every 0.7 s awake / 1.4 s asleep. */
-    aura(pos, awake, domeR) {
+    aura(pos, awake, domeR, kind) {
+      // its own air (user, 18 Dec: the map / its camera shot looked lifeless). Ink only, no colour.
+      if (kind === 'muffler') { // The Hush: low dark felt-like mist creeping out round its feet (sound smothered)
+        for (let i = 0, c = n(4); i < c; i++) {
+          const a = rnd(0, TAU);
+          const r = rnd(0.7, 1.5);
+          ink.emit({ p: { x: pos.x + Math.cos(a) * r, y: 0.15, z: pos.z + Math.sin(a) * r },
+            v: { x: Math.cos(a) * 0.35, y: rnd(0.02, 0.08), z: Math.sin(a) * 0.35 }, life: rnd(2.2, 2.8), drag: 0.4,
+            w: rnd(1.5, 2.3), shape: DOT, color: SMOKE, alpha: 0.32 });
+        }
+      } else if (kind === 'rammer') { // Iron Bellow: each breath pushes a ring of ground dust out
+        const c = n(12);
+        const a0 = rnd(0, TAU);
+        for (let i = 0; i < c; i++) {
+          const a = a0 + (i / c) * TAU;
+          ink.emit({ p: { x: pos.x + Math.cos(a) * 1.1, y: 0.12, z: pos.z + Math.sin(a) * 1.1 },
+            v: { x: Math.cos(a) * 1.6, y: rnd(0.05, 0.2), z: Math.sin(a) * 1.6 }, life: rnd(0.8, 1.1), drag: 2,
+            w: rnd(0.6, 0.9), shape: DOT, color: GREY, alpha: 0.3 });
+        }
+      }
       soundWaves(pos, AIR, awake ? 2.4 : 1.9, 1, { life: awake ? 0.7 : 1.2, opacity: awake ? 0.55 : 0.32, start: 0.45 });
       for (let i = 0, c = n(awake ? 5 : 3); i < c; i++) {
         const a = rnd(0, TAU);

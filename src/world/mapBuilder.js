@@ -219,11 +219,13 @@ function createOcclusionFade(map) {
   }
 
   const dir = new THREE.Vector3();
-  function update(dt, camPos, target) {
+  // ring: m round the target whose ground must stay visible (camera shots pass a small one: only what
+  // really hides their subject fades, not every building near it)
+  function update(dt, camPos, target, ring = WORLD.fadeRing) {
     pts[0].set(target.x, 1.0, target.z);
     for (let i = 0; i < RING; i++) {
       const a = (i / RING) * Math.PI * 2;
-      pts[i + 1].set(target.x + Math.cos(a) * WORLD.fadeRing, 0.6, target.z + Math.sin(a) * WORLD.fadeRing);
+      pts[i + 1].set(target.x + Math.cos(a) * ring, 0.6, target.z + Math.sin(a) * ring);
     }
     want.fill(0);
     const R = WORLD.fadeRange;
@@ -320,12 +322,12 @@ export function buildStage(scene, group, map) {
   }
 
   /** Per frame, before render: occlusion fade, beacon pulse, player light, stats. */
-  function update(dt, target, camera, renderer) {
+  function update(dt, target, camera, renderer, fadeRing) {
     time += dt;
     worldUniforms.uTime.value = time;
     // Read last frame's counters before this frame's render() resets them.
     renderInfo = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
-    occlusion?.update(dt, camera.position, target);
+    occlusion?.update(dt, camera.position, target, fadeRing);
     beacon.material.opacity = 0.13 + Math.sin(time * 2.2) * 0.05;
     pools?.update(time);
     mist?.update(time, target);

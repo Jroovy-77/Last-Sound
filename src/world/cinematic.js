@@ -16,7 +16,8 @@ const lerp = (a, b, u) => a + (b - a) * u;
  */
 export function cinePose(t, shots, home, cfg = CINEMATIC) {
   const base = CAMERA.pitchDeg; // play pitch, deg
-  const point = (i) => (i < 0 ? { x: home.x, z: home.z, y: 0, zoom: 1, tilt: base } : { x: shots[i].at.x, z: shots[i].at.z, y: shots[i].lift ?? 0, zoom: shots[i].zoom ?? cfg.zoom, tilt: shots[i].tilt ?? base });
+  const baseYaw = CAMERA.yawDeg; // play yaw, deg (a shot may turn it to find a clear view)
+  const point = (i) => (i < 0 ? { x: home.x, z: home.z, y: 0, zoom: 1, tilt: base, yaw: baseYaw } : { x: shots[i].at.x, z: shots[i].at.z, y: shots[i].lift ?? 0, zoom: shots[i].zoom ?? cfg.zoom, tilt: shots[i].tilt ?? base, yaw: shots[i].yaw ?? baseYaw });
   // long moves rise a little mid-way (a fly-over: the eye keeps its bearings, nothing whips past)
   const arc = (from, to) => Math.min(cfg.arcMax ?? 0, Math.max(0, (Math.hypot(to.x - from.x, to.z - from.z) - (cfg.arcFrom ?? 15)) / 60));
   const pose = (phase, shot, from, to, u, lift = 0) => ({
@@ -25,24 +26,26 @@ export function cinePose(t, shots, home, cfg = CINEMATIC) {
     target: { x: lerp(from.x, to.x, u), y: lerp(from.y, to.y, u), z: lerp(from.z, to.z, u) },
     zoom: lerp(from.zoom, to.zoom, u) * (1 + lift * Math.sin(Math.PI * u)),
     tilt: lerp(from.tilt, to.tilt, u),
+    yaw: lerp(from.yaw, to.yaw, u),
   });
+  // where a shot ends its hold: crept in (push) and turned a little round its subject (orbit, deg)
+  const held = (i) => { const p = point(i); return { ...p, zoom: p.zoom * (shots[i].push ?? 1), yaw: p.yaw + (shots[i].orbit ?? 0) }; };
   let start = 0;
   if (t < cfg.lead) return pose('lead', -1, point(-1), point(-1), 0);
   start += cfg.lead;
   for (let i = 0; i < shots.length; i++) {
     const pan = shots[i].pan ?? cfg.pan;
-    const from = i ? { ...point(i - 1), zoom: point(i - 1).zoom * (shots[i - 1].push ?? 1) } : point(-1); // after its push
+    const from = i ? held(i - 1) : point(-1); // after its push / orbit
     if (t < start + pan) return pose('pan', i, from, point(i), smooth((t - start) / pan), arc(from, point(i)));
     start += pan;
     const hold = shots[i].hold ?? cfg.hold;
-    if (t < start + hold) { // push (optional): the camera creeps in to zoom × push over the hold
-      const p = point(i);
-      return pose('hold', i, p, { ...p, zoom: p.zoom * (shots[i].push ?? 1) }, smooth((t - start) / hold));
+    if (t < start + hold) { // push / orbit (optional): the camera creeps in and round over the hold
+      return pose('hold', i, point(i), held(i), smooth((t - start) / hold));
     }
     start += hold;
   }
   const last = shots.length - 1;
-  const end = { ...point(last), zoom: point(last).zoom * (shots[last]?.push ?? 1) };
+  const end = held(last);
   const back = shots[last]?.back ?? cfg.back;
   if (t < start + back) return pose('back', last, end, point(-1), smooth((t - start) / back), arc(end, point(-1)));
   return pose('done', -1, point(-1), point(-1), 0);
@@ -52,6 +55,56 @@ export function cinePose(t, shots, home, cfg = CINEMATIC) {
 export function cineLength(shots, cfg = CINEMATIC) {
   const back = shots[shots.length - 1]?.back ?? cfg.back;
   return cfg.lead + shots.reduce((s, sh) => s + (sh.pan ?? cfg.pan) + (sh.hold ?? cfg.hold), 0) + back;
+}
+
+/** Does the segment a -> b pass through the box (minX..maxX, 0..top, minZ..maxZ)? */
+function segHitsBox(a, b, g) {
+  let t0 = 0;
+  let t1 = 1;
+  for (const [p, q, lo, hi] of [[a.x, b.x, g.minX, g.maxX], [a.y, b.y, 0, g.top], [a.z, b.z, g.minZ, g.maxZ]]) {
+    const v = q - p;
+    if (Math.abs(v) < 1e-6) { if (p < lo || p > hi) return false; continue; }
+    let u0 = (lo - p) / v;
+    let u1 = (hi - p) / v;
+    if (u0 > u1) [u0, u1] = [u1, u0];
+    t0 = Math.max(t0, u0);
+    t1 = Math.min(t1, u1);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
+/**
+ * A camera angle that sees `at` (a mini-boss, `height` m tall) with no building in the way, for a
+ * shot at zoom `zoom` aimed `lift` m up, turning `orbit` deg over its hold. groups: building boxes
+ * { minX, maxX, minZ, maxZ, top }. Tries each tilt (lowest first), and at each the yaw offsets from
+ * the play yaw (smallest turn first). Returns { tilt, yaw, clear } (clear false: nothing found, play
+ * angle; the occlusion fade has to do it).
+ */
+export function clearView(at, groups, { tilts, yaws, zoom, lift, orbit = 0, height = 2.6, radius = 0.9 }) {
+  const dist = CAMERA.distance * zoom;
+  const near = groups.filter((g) => at.x - g.maxX < dist + 2 && g.minX - at.x < dist + 2 && at.z - g.maxZ < dist + 2 && g.minZ - at.z < dist + 2);
+  const cam = (tilt, yaw) => {
+    const p = (tilt * Math.PI) / 180;
+    const y = (yaw * Math.PI) / 180;
+    return { x: at.x + Math.sin(y) * Math.cos(p) * dist, y: lift + Math.sin(p) * dist, z: at.z + Math.cos(y) * Math.cos(p) * dist };
+  };
+  const seen = (tilt, yaw) => {
+    const c = cam(tilt, yaw);
+    const side = { x: Math.cos((yaw * Math.PI) / 180) * radius, z: -Math.sin((yaw * Math.PI) / 180) * radius };
+    const pts = [
+      { x: at.x, y: 0.5, z: at.z }, { x: at.x, y: height * 0.55, z: at.z }, { x: at.x, y: height, z: at.z },
+      { x: at.x + side.x, y: height * 0.5, z: at.z + side.z }, { x: at.x - side.x, y: height * 0.5, z: at.z - side.z },
+    ];
+    return pts.every((p) => !near.some((g) => segHitsBox(p, c, g)));
+  };
+  for (const tilt of tilts) {
+    for (const dy of yaws) {
+      const yaw = CAMERA.yawDeg + dy;
+      if (seen(tilt, yaw) && seen(tilt, yaw + orbit / 2) && seen(tilt, yaw + orbit)) return { tilt, yaw, clear: true };
+    }
+  }
+  return { tilt: CAMERA.pitchDeg, yaw: CAMERA.yawDeg, clear: false };
 }
 
 /** Pan time for a move of `dist` m: far moves take longer so the eye can follow. */
@@ -155,7 +208,7 @@ export function createCinematic(root, cfg = CINEMATIC) {
       camTarget.x = p.target.x;
       camTarget.z = p.target.z;
       camTarget.y = p.target.y;
-      return { target: camTarget, zoom: p.zoom, lerp: cfg.lerp, tilt: p.tilt };
+      return { target: camTarget, zoom: p.zoom, lerp: cfg.lerp, tilt: p.tilt, yaw: p.yaw };
     },
 
     /** A narrator subtitle for `seconds` of sim time, outside a run (e.g. the boss intro). */

@@ -1,4 +1,6 @@
-import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER, CAMERA } from '../config.js';
+import { Color } from 'three';
+import { MINIBOSS, PLAYER, ENEMIES, STAGE_ROSTER, CAMERA, CINEMATIC } from '../config.js';
+import { addRimGlow } from '../fx/rimGlow.js';
 import { resolveCircleVsBoxes, pointBlocked } from '../world/level.js';
 import { randomSpot } from '../world/spots.js';
 import { createSweep, createStorm } from './minibossSkills.js';
@@ -39,6 +41,7 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
   if (!spot) return null;
 
   const e = enemies.spawn(kind, spot.x, spot.z);
+  if (e.mats?.length) e.rimU = addRimGlow(e.mats, new Color(CINEMATIC.rim.color)); // lit up in its camera shot (main.js)
   Object.assign(e, {
     boss: true, static: true, pinned: true, spawning: 0,
     hp: MINIBOSS.hp, maxHp: MINIBOSS.hp, radius: MINIBOSS.radius,
@@ -283,6 +286,12 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
     kind,
     get dead() { return !e.alive; },
     get awake() { return s.awake; },
+    /** Its camera shot runs (the world waits): it still breathes, slowly, and its aura drifts. */
+    idle(dt) {
+      if (!e.alive) return;
+      if ((s.aura -= dt) <= 0) { s.aura = 1.4; mfx.aura(e.position, false, e.dome, kind); }
+      enemies.animate(e, dt * 0.5);
+    },
     update(dt) {
       if (!e.alive) { // enemies.update plays the death pose
         if (sweep?.busy || storm?.busy || m.sweepH || m.stormH || m.laneH) cancelMoves();
@@ -323,7 +332,7 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
       if ((s.aura -= dt) <= 0) {
         s.aura = s.awake ? 0.7 : 1.4;
         // skipped while a sweep / storm is busy: its rings cluttered the move's own floor read
-        if (!(sweep?.busy || storm?.busy || m.sweepH || m.stormH || m.laneH)) mfx.aura(e.position, s.awake, e.dome);
+        if (!(sweep?.busy || storm?.busy || m.sweepH || m.stormH || m.laneH)) mfx.aura(e.position, s.awake, e.dome, kind);
       }
       for (const m of e.mats) m.emissiveIntensity = e.flash > 0 ? 0.8 : 0;
       e.mesh.rotation.z = 0; // pose() adds its walk sway on top, so it must start level each step

@@ -29,6 +29,12 @@ body {
     rgba(var(--vig-color, 0, 0, 0), var(--vig-strength, 0.3)) 100%);
 }
 
+#vignette::after { /* camera shot: the edges sink further while the camera holds on a mini-boss */
+  content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s ease;
+  background: radial-gradient(ellipse 62% 58% at 50% 48%, rgba(var(--vig-color, 0, 0, 0), 0) 38%, rgba(var(--vig-color, 0, 0, 0), 0.6) 100%);
+}
+#ui.cine #vignette::after { opacity: 1; }
+
 #debug {
   position: absolute;
   left: 12px;
