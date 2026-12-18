@@ -170,12 +170,16 @@ export function createCinematic(root, cfg = CINEMATIC) {
   return {
     get active() { return !!run; },
 
-    /** opts: onShot(i) when the camera sets off for shot i (narrator voice), onEnd() when done or skipped. */
-    play(shots, home, { onShot, onEnd } = {}) {
+    /**
+     * opts: onShot(i) when the camera sets off for shot i (narrator voice), onEnd() when done or skipped,
+     * lead: s on the kid before the first move (default cfg.lead; 0 for a quick in-play shot, a chest).
+     */
+    play(shots, home, { onShot, onEnd, lead } = {}) {
       if (run) finish();
       if (!shots.length) return Promise.resolve();
       return new Promise((done) => {
-        run = { shots, home: { x: home.x, z: home.z }, t: 0, total: cineLength(shots, cfg), done, cardShot: -1, shot: -1, shotT: 0, onShot, onEnd };
+        const rc = lead == null ? cfg : { ...cfg, lead };
+        run = { shots, home: { x: home.x, z: home.z }, t: 0, total: cineLength(shots, rc), done, cardShot: -1, shot: -1, shotT: 0, onShot, onEnd, cfg: rc };
         bars.classList.add('on');
         root.classList.add('cine'); // style.css: HUD steps back while the shot runs
       });
@@ -187,7 +191,7 @@ export function createCinematic(root, cfg = CINEMATIC) {
       if (input?.wasPressed('Space')) { finish(); return; }
       run.t += dt;
       if (run.t >= run.total) { finish(); return; }
-      const p = cinePose(run.t, run.shots, run.home, cfg);
+      const p = cinePose(run.t, run.shots, run.home, run.cfg);
       if (p.shot > run.shot && p.phase !== 'back') { run.shot = p.shot; run.shotT = 0; run.onShot?.(p.shot); }
       run.shotT += dt;
       const sh = run.shots[p.shot];
@@ -204,7 +208,7 @@ export function createCinematic(root, cfg = CINEMATIC) {
     /** Camera override while running, else null. */
     get camera() {
       if (!run) return null;
-      const p = cinePose(run.t, run.shots, run.home, cfg);
+      const p = cinePose(run.t, run.shots, run.home, run.cfg);
       camTarget.x = p.target.x;
       camTarget.z = p.target.z;
       camTarget.y = p.target.y;

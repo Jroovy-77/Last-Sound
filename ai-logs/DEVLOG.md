@@ -433,3 +433,11 @@ None yet.
 
 ## 2026-12-18 — Glow toned down
 - User: too much glow. BLOOM strength 0.55 -> 0.28, radius 0.5 -> 0.35, threshold 0.88 -> 0.93 (only the white cores glow). Checked with a Power Chord frame on stage 1.
+
+## 2026-12-18 — Chest break, music page and a tiny chest cutscene
+- User: make the chest break and the page prettier. New `src/fx/chestReveal.js` (cages.js calls it):
+  1. burst: the chest flies apart (lid up and over, body as 4 walls + floor, brass straps and lock), pieces fall, bounce, slide, sink away; a soft gold light pillar (camera-facing sprite; a cylinder first read as a solid tube), white flash, gold shards with ink twins, embers.
+  2. page: canvas-painted old page (torn burnt edge, gold rule, title scribble, G clef, two staves with beamed notes), curled geometry, rises swaying and turns to the camera; gold halo, slow rays, 6 small notes circling, a pool of light under it.
+  3. end: the page breaks, its notes fly into the kid (0.45 s), a flash there, then the cards. Same 1.6 s before the cards as before.
+- User (mid-task): lock the camera as a tiny cutscene. `chestBurst` event -> main.js plays a cine shot with no lead (`play(..., { lead: 0 })`, new option): darts in low on the chest (0.35 s, clearView angle), eases round it (push 0.88, orbit 14 deg), rides back with the notes (0.45 s), letterbox on, Space skips. The reveal keeps running during the shot (`cages.reveal(dt)` in the cine branch). CINEMATIC.chest.
+- Checked: frames driven by hand in a background tab (burst, page with halo and notes, shot with letterbox, cards open at the end); no console errors; vitest 278, build passed. The fly-in itself was not caught on a frame (too short to screenshot), and not played live. Dev hook exposes `cine`.

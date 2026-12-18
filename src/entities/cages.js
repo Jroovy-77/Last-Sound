@@ -5,10 +5,12 @@ import { resolveCircleVsBoxes, pointBlocked } from '../world/level.js';
 import { backGlow } from '../ui/hazeArt.js';
 import { DUST } from '../fx/specialVfx.js';
 import { FX_LAYER } from '../fx/outline.js';
+import { createChestReveal } from '../fx/chestReveal.js';
 
 // Three pages of music locked in treasure chests across the map. Coming close shuts a ring around the kid:
 // kill everyone inside within CAGES.clearTime s -> the dust chains fall -> break the chest (the ring opens) ->
-// the page floats out -> pick one of the current instrument's specials. Out of time: the ring drops, the
+// the chest flies apart, the page floats out and its notes fly into the kid (fx/chestReveal.js) -> pick one of
+// the current instrument's specials. Out of time: the ring drops, the
 // guards vanish (no drops), and the chest waits for the kid to walk off and come back (fresh guards).
 
 const MAX_PICKS = 3; // specials a run can hold; later cages raise their level instead
@@ -18,7 +20,6 @@ const ARROWS = Object.fromEntries(Object.entries(CHORD_KEYS).map(([key, chord]) 
 const CARD = { guitar: ['#d9a35b', '217,163,91'], drum: ['#c0645a', '192,100,90'], flute: ['#8fb4c4', '143,180,196'] };
 const TUNE = ['flt_c_legato', 'flt_am_legato', 'flt_f_legato', 'flt_g_legato'];
 
-const PAGE_RISE = 1.6; // seconds the page floats up before the cards open
 const baseGeo = new THREE.BoxGeometry(1.5, 0.75, 1.05);
 const lidGeo = new THREE.CylinderGeometry(0.525, 0.525, 1.5, 16, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
 const strapGeo = new THREE.BoxGeometry(0.14, 0.8, 1.1);
@@ -26,38 +27,10 @@ const lidStrapGeo = new THREE.CylinderGeometry(0.555, 0.555, 0.14, 16, 1, false,
 const lockGeo = new THREE.BoxGeometry(0.26, 0.3, 0.1);
 const edgeGeo = new THREE.RingGeometry(0.975, 1, 96).rotateX(-Math.PI / 2);
 const chainGeo = new THREE.TorusGeometry(1.1, 0.06, 6, 24);
-const sheetGeo = new THREE.PlaneGeometry(0.72, 0.95);
 const wallGeo = new THREE.CylinderGeometry(1, 1, 1.1, 64, 1, true).translate(0, 0.55, 0);
 const wood = new THREE.MeshStandardMaterial({ color: 0x7a4f2a, roughness: 0.85 });
 const brass = new THREE.MeshStandardMaterial({ color: 0xc99a45, roughness: 0.5, metalness: 0.4, emissive: 0x3a2a10 });
 const chainMat = new THREE.MeshStandardMaterial({ color: DUST, roughness: 1 });
-
-/** A yellowed page with two staves and a few notes, painted once. */
-let sheetMat = null;
-function sheetMaterial() {
-  if (sheetMat) return sheetMat;
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 168;
-  const g = c.getContext('2d');
-  g.fillStyle = '#e8dcc0';
-  g.fillRect(0, 0, 128, 168);
-  g.strokeStyle = g.fillStyle = '#3a2f22';
-  g.lineWidth = 1.5;
-  for (const top of [34, 100]) {
-    for (let i = 0; i < 5; i++) g.fillRect(10, top + i * 8, 108, 1.5);
-    [28, 54, 80, 104].forEach((x, i) => {
-      const y = top + [28, 12, 20, 4][(i + (top > 50 ? 1 : 0)) % 4];
-      g.beginPath();
-      g.ellipse(x, y, 7, 5, -0.4, 0, Math.PI * 2);
-      g.fill();
-      g.fillRect(x + 5, y - 26, 2.5, 26);
-    });
-  }
-  sheetMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide });
-  sheetMat.map.colorSpace = THREE.SRGBColorSpace;
-  return sheetMat;
-}
 
 function buildChest() {
   const root = new THREE.Group();
@@ -70,8 +43,8 @@ function buildChest() {
     parent.add(m);
     return m;
   };
-  add(box, baseGeo, wood, 0, 0.38, 0);
-  add(box, lidGeo, wood, 0, 0.76, 0);
+  add(box, baseGeo, wood, 0, 0.38, 0).userData.part = 'base'; // breaks into planks (fx/chestReveal.js)
+  add(box, lidGeo, wood, 0, 0.76, 0).userData.part = 'lid';
   for (const x of [-0.5, 0.5]) {
     add(box, strapGeo, brass, x, 0.38, 0);
     add(box, lidStrapGeo, brass, x, 0.76, 0);
@@ -80,22 +53,20 @@ function buildChest() {
   const chains = new THREE.Group();
   for (const [y, tilt] of [[0.45, 0.2], [0.8, -0.25]]) add(chains, chainGeo, chainMat, 0, y, 0).rotation.set(Math.PI / 2 + tilt, 0, 0);
   root.add(box, chains);
-  const sheet = new THREE.Mesh(sheetGeo, sheetMaterial()); // inside the chest until it breaks
-  sheet.visible = false;
-  return { root, chains, sheet };
+  return { root, chains };
 }
 
-export function createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone, freeSpots = null }) {
+export function createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone, camera, freeSpots = null }) {
   const roster = STAGE_ROSTER[zone] ?? ['stalker']; // guards only from this stage's monsters
   const spots = freeSpots?.map(([x, z]) => ({ x, z }))
     ?? spreadSpots(level, CAGES.count, { minSpawnDist: CAGES.minSpawnDist, minGap: CAGES.minGap });
   const fx = vfx.special;
+  const reveal = createChestReveal(scene, vfx.kit);
 
   const list = spots.map((spot, i) => {
-    const { root, chains, sheet } = buildChest();
+    const { root, chains } = buildChest();
     root.position.set(spot.x, 0, spot.z);
-    sheet.position.set(spot.x, 0.6, spot.z); // outside the chest group: it stays when the chest is gone
-    scene.add(root, sheet);
+    scene.add(root);
     const wall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({
       color: LAMP, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide,
     }));
@@ -109,7 +80,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     wall.visible = false;
     scene.add(wall);
     return {
-      x: spot.x, z: spot.z, root, chains, sheet, wall, inside: false, rising: 0, guards: null, target: null,
+      x: spot.x, z: spot.z, root, chains, wall, inside: false, guards: null, target: null,
       state: 'locked', // locked -> open (chains gone, breakable) -> broken
       reinforce: CAGES.reinforce.every, extra: 0, note: i, noteTime: i * 0.3, glow: 0, timer: 0, rearm: true,
     };
@@ -210,12 +181,14 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     if (c.inside) events.emit('cageBroken', { at: c });
     c.inside = false;
     c.wall.visible = false;
-    scene.remove(c.root); // the chest bursts apart
-    c.sheet.visible = true;
-    c.rising = PAGE_RISE;
-    fx.debris(c, { n: 24, radius: 0.9 });
-    fx.puff(c, { n: 30, radius: 1.6, y: 0.8 });
-    fx.motes(c, { n: 24, color: LAMP, radius: 0.8, rise: 1.8 });
+    // the chest flies apart, the page rises, its notes fly into the kid, then the cards; main.js
+    // turns it into a short camera shot (chestShot)
+    events.emit('chestBurst', { at: { x: c.x, z: c.z } });
+    reveal.burst(c.root, c, player, () => {
+      const offer = cards();
+      if (offer.length) levelUp.offer(offer, 'A page of music · choose one');
+    });
+    fx.puff(c, { n: 26, radius: 1.6, y: 0.6 });
   });
 
   return {
@@ -231,19 +204,11 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
         && Math.hypot(e.position.x - c.x, e.position.z - c.z) <= CAGES.arena).length;
       return { time: Math.max(0, c.timer), total: CAGES.clearTime, left };
     },
+    /** The chest reveal alone: also runs during its camera shot, while the world waits. */
+    reveal(dt) { reveal.update(dt, camera); },
     update(dt) {
+      reveal.update(dt, camera);
       for (const c of list) {
-        if (c.rising > 0) { // the page floats out of the broken chest, then the cards open
-          c.rising -= dt;
-          const k = 1 - Math.max(0, c.rising) / PAGE_RISE;
-          c.sheet.position.y = 0.6 + 2 * (1 - (1 - k) ** 2);
-          c.sheet.rotation.y = Math.PI / 4 + (1 - k) ** 2 * Math.PI * 4; // ends facing the camera
-          if (c.rising <= 0) {
-            scene.remove(c.sheet);
-            const offer = cards();
-            if (offer.length) levelUp.offer(offer, 'A page of music · choose one');
-          }
-        }
         const d = Math.hypot(player.position.x - c.x, player.position.z - c.z);
         if (c.state !== 'broken') {
           if (!c.rearm && d > CAGES.trigger + CAGES.rearm) c.rearm = true; // walked off after a fail
@@ -292,12 +257,13 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     },
     dispose() {
       for (const c of list) {
-        scene.remove(c.root, c.sheet, c.wall);
+        scene.remove(c.root, c.wall);
         c.wall.material.dispose();
         c.wall.children[0].material.dispose();
         if (c.target) enemies.remove(c.target);
       }
       list.length = 0;
+      reveal.clear();
     },
   };
 }

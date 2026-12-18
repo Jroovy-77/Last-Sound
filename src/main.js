@@ -169,7 +169,7 @@ function loadZone(id, { quest = false } = {}) {
   minibosses = [];
   const freeSpots = CAGES.freeSpots[id];
   cages = hasGoals || freeSpots
-    ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, freeSpots }) : null;
+    ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, camera: iso.camera, freeSpots }) : null;
   if (quest) { setExitOpen(false); spawnGoals({ quest: true }); } // New game: the camera meets the mini-boss first, then the quest
   else spawnGoals();
   player.position.copy(level.spawn);
@@ -248,6 +248,17 @@ function introMinibosses() {
 }
 
 /** The last mini-boss fell: the camera shows where the open exit is, then comes back (no narrator). */
+// A chest breaks (user, 18 Dec: a tiny cutscene, playing with the camera): the camera darts in low on it,
+// eases round while the page rises, and rides back to the kid with the notes. The world waits; Space skips.
+events.on('chestBurst', ({ at }) => {
+  if (params.has('nocine') || cine.active || dying || leaving) return;
+  const C = CINEMATIC.chest;
+  const v = clearView(at, level.map?.groups ?? [], { ...CINEMATIC.boss, ...C });
+  audio.stopVoice(CINEMATIC.voiceFade);
+  cine.play([{ at, pan: C.pan, hold: C.hold, back: C.back, zoom: C.zoom, push: C.push, lift: C.lift, tilt: v.tilt, yaw: v.yaw, orbit: v.clear ? C.orbit : 0 }],
+    player.position, { lead: 0 });
+});
+
 function exitShot() {
   const door = level.exits[activeExit];
   if (!door || params.has('nocine')) return;
@@ -815,6 +826,7 @@ function frame(now) {
     cine.update(frameDt, input);
     input.endStep();
     for (const m of minibosses) m.idle(frameDt); // the subject is alive on screen: it breathes, its aura drifts
+    cages?.reveal(frameDt); // a chest's page rises through its own shot
     vfx.update(frameDt);
   } else if (!paused) {
     tutorial.update(frameDt);
@@ -889,7 +901,7 @@ requestAnimationFrame(frame);
 if (import.meta.env.DEV) window.__game = {
   tutorial,
   cutscene,
-    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, bloom, renderer, swirl, audio, vfx,
+    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, bloom, renderer, swirl, cine, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },
     get activeExit() { return activeExit; },

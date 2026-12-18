@@ -492,6 +492,9 @@ export const CINEMATIC = {
   arcFrom: 15, arcMax: 0.3, // moves longer than arcFrom m pull back up to +arcMax zoom mid-way
   hold: 1.6, // s on each shot (name card)
   roarTime: 1.6, // s a mini-boss shot holds after its name is said (the roar)
+  // a chest breaking (fx/chestReveal.js, rise 1.15 + notes 0.45 s): the camera darts in low on it, eases
+  // round it while the page rises, and rides back to the kid with the notes; ends just before the cards
+  chest: { pan: 0.35, hold: 0.75, back: 0.45, zoom: 0.62, push: 0.88, orbit: 14, lift: 1.4, tilts: [34, 42], height: 2.6 },
   voiceFade: 1.2, // s: a narrator line already playing when a shot starts (the instrument story) fades out over this, and stops
   exitDelay: 1.2, // s after the last mini-boss dies before the camera shows the open exit
   exitHold: 1.6, // s on the exit
