@@ -333,7 +333,7 @@ export const SKILLS = { ...COMBOS, ...SPECIALS };
  * Glow round the brightest pixels (fx/bloom.js, Settings > Glow). threshold: screen brightness 0..1 that
  * starts to glow (the pale crosswalk paint stays below it); scale: size of the bloom input vs the screen.
  */
-export const BLOOM = { strength: 0.55, radius: 0.5, threshold: 0.88, scale: 0.5 };
+export const BLOOM = { strength: 0.28, radius: 0.35, threshold: 0.93, scale: 0.5 }; // user, 18 Dec: 0.55 / 0.5 / 0.88 glowed too much
 /** Muted instrument tints for the special VFX and UI (docs/ui-design.md §2). */
 export const TINT = { guitar: 0xd9a35b, drum: 0xc0645a, flute: 0x8fb4c4 };
 

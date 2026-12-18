@@ -430,3 +430,6 @@ None yet.
 - Settings > Glow (`settings.glow`, default on, saved in localStorage).
 - Bugs on the way: the pass's redraw of the copied frame re-encoded it to sRGB (whole screen greyed); an sRGB texture cannot take the framebuffer copy (black screen). Fix: output colour space linear while the pass runs.
 - Checked: stage 1 with Power Chord, glow off vs on (halo on the burst and lamp, crosswalk paint does not glow); stage 3 floor brightness the same off/on (82.5); 40-frame timing off/on at 1149×842 ×1.25 DPR: about +0.1–0.3 ms. No console errors. vitest 278, build passed. Not checked on a low-end device; dev hook `__game` now exposes bloom, renderer, swirl.
+
+## 2026-12-18 — Glow toned down
+- User: too much glow. BLOOM strength 0.55 -> 0.28, radius 0.5 -> 0.35, threshold 0.88 -> 0.93 (only the white cores glow). Checked with a Power Chord frame on stage 1.
