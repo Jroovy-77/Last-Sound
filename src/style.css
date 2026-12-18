@@ -8,6 +8,10 @@ body {
   color: #eee;
 }
 
+/* Keyboard only (core/input.js): no cursor, nothing under it reacts to the mouse */
+.no-mouse, .no-mouse body { cursor: none; }
+.no-mouse body * { pointer-events: none !important; cursor: none !important; }
+
 #game {
   display: block;
   width: 100vw;

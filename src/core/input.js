@@ -35,6 +35,21 @@ export function createInput(target = window) {
   target.addEventListener('keyup', onKeyUp);
   target.addEventListener('blur', onBlur);
 
+  // Keyboard only: mouse events never reach the game and the cursor is hidden (style.css .no-mouse).
+  // A click still gives the page (itch iframe) keyboard focus. ?mouse turns the mouse back on (dev sound panel).
+  if (!new URLSearchParams(location.search).has('mouse')) {
+    document.documentElement.classList.add('no-mouse');
+    const block = (e) => {
+      if (e.type === 'click' && e.detail === 0) return; // Enter / Space on a focused button, not a mouse
+      e.stopImmediatePropagation();
+      if (e.type === 'contextmenu' || e.type === 'wheel' || e.type === 'auxclick') e.preventDefault();
+    };
+    for (const type of ['pointerdown', 'pointerup', 'pointermove', 'pointerover', 'mousedown', 'mouseup',
+      'mousemove', 'mouseover', 'click', 'dblclick', 'auxclick', 'contextmenu', 'wheel']) {
+      target.addEventListener(type, block, { capture: true, passive: false });
+    }
+  }
+
   return {
     isDown: (code) => down.has(code),
     wasPressed: (code) => pressedThisFrame.has(code),

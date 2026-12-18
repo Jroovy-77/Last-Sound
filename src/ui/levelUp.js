@@ -6,7 +6,7 @@ import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, cardStats } from
 // Sound bar (left edge, vertical, fills bottom-up) + upgrade cards (docs/ui-design.md 6.9):
 // each card is a patch of fog; the selected one is lit from behind.
 // Sound from 'songPickup' fills the bar; full → the game pauses (isOpen) and 3 cards appear.
-// One card is always selected (starts at the first): ← → or A / D move, Enter takes it (or a click).
+// One card is always selected (starts at the first): ← → or A / D move, Enter takes it (the mouse is off, core/input.js).
 // Cards: unlock a combo skill · level a skill up (Lv2 dmg, Lv3 cooldown, Lv4 size, Lv5 double cast) ·
 // a new instrument · louder (+damage to everything).
 // A skill card reads like a Hades boon (plan keepdetail-4-8/02): the combo's arrows, its pattern,
