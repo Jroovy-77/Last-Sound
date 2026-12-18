@@ -3,6 +3,7 @@ import { addMotes } from './motes.js';
 import { ember, puff, smudge, fogBank, hazeRgb } from './hazeArt.js';
 import { skillIcon } from './icons.js';
 import { pickSlots, COMBO_SLOTS } from './comboSlots.js';
+import { cap, chordMark } from './glyphs.js';
 
 // DOM HUD, styled as a frameless "sheet music" layer over the gray world (see style.css, HUD block).
 //   top-left  minimap (minimap.js)          top-right  hearts
@@ -13,13 +14,8 @@ import { pickSlots, COMBO_SLOTS } from './comboSlots.js';
 // the DOM only when they change. One-shot feedback (pops, flashes, shakes) reacts to game events.
 // Top-centre stays free for the stage timer and Song bar (Phases 6-7).
 
-const ROT = { C: 0, G: 90, Am: 180, F: 270 }; // arrow key per chord: ↑ → ↓ ←
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
-const KEY_GLYPH = { C: '↑', G: '→', Am: '↓', F: '←' };
-const arrow = (chord) =>
-  `<svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${ROT[chord]}deg)" aria-hidden="true">` +
-  '<path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg>';
 
 // Hearts are embers (docs/ui-design.md §6.1): a puffy warm glow; lost = cold ash. Baked sprites
 // (hazeArt.js), 3 shapes so the row does not look stamped, each turned a little.
@@ -65,11 +61,11 @@ export function createHud(root, events) {
      <div id="hud-hint" aria-live="polite"><span class="h-key"></span><span class="h-text"><small>Finish with</small><b></b></span></div>
      <div id="hud-hearts" role="img"></div>
      <div id="hud-instruments">
-       <kbd>Q</kbd>
+       ${cap('prev')}
        ${INSTRUMENTS.map((i) => `<div class="inst" data-inst="${i}" style="--c:${hex(INSTRUMENT_INFO[i].color)}">
           <div class="disc">${icon(i)}</div><span class="label">${INSTRUMENT_INFO[i].name}</span>
         </div>`).join('')}
-       <kbd>E</kbd>
+       ${cap('next')}
      </div>
      <div id="hud-beats">
        <div class="staff">${[0, 1, 2].map(() => '<div class="beat"><span class="glyph"></span></div>').join('')}</div>
@@ -81,7 +77,7 @@ export function createHud(root, events) {
          <span class="cdt"></span></div>
        ${ROWS.map((id) => `<div class="combo locked${SPECIALS[id] ? ' special' : ''}" data-id="${id}" hidden>
           <div class="cd"><i></i></div>
-          <span class="keys">${COMBOS[id].keys.map((k) => `<b>${arrow(k)}</b>`).join('')}</span>
+          <span class="keys">${COMBOS[id].keys.map((k) => `<b>${chordMark(k)}</b>`).join('')}</span>
           ${skillIcon(id)}<span class="name">${COMBOS[id].name}</span>
           <span class="meta"><span class="cdt"></span>
             <span class="pips">${Array.from({ length: SKILL_LEVELS.max }, () => '<i></i>').join('')}</span>${LOCK}</span>
@@ -221,7 +217,8 @@ export function createHud(root, events) {
       if (tryId) combos[tryId]?.el.classList.remove('try');
       tryId = id;
       combos[id]?.el.classList.add('try');
-      toast(`Try it: ${COMBOS[id].keys.map((k) => KEY_GLYPH[k]).join(' ')} · ${COMBOS[id].name}`, 'try', '', 3000);
+      toast('', 'try', '', 3000);
+      toastEl.innerHTML = `Try it: ${COMBOS[id].keys.map(chordMark).join(' ')} · ${COMBOS[id].name}`;
     });
     events.on('cast', ({ id, instrument, level, band }) => {
       if (id === tryId) { combos[id]?.el.classList.remove('try'); tryId = null; }
@@ -231,7 +228,7 @@ export function createHud(root, events) {
       beatKey = '#cast'; // redraw (clear) the slots once the hold ends
       beatEls.forEach((el, i) => {
         const b = played[i];
-        el.firstElementChild.innerHTML = b ? arrow(b.chord) : '';
+        el.firstElementChild.innerHTML = b ? chordMark(b.chord) : '';
         el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '');
         el.style.setProperty('--puff', beatPuff(b));
         el.classList.toggle('on', !!b);
@@ -302,7 +299,7 @@ export function createHud(root, events) {
         if (!recent.length) played.length = 0;
         beatEls.forEach((el, i) => {
           const b = recent[i];
-          el.firstElementChild.innerHTML = b ? arrow(b.chord) : '';
+          el.firstElementChild.innerHTML = b ? chordMark(b.chord) : '';
           el.style.setProperty('--c', b ? hex(INSTRUMENT_INFO[b.instrument].color) : '');
         el.style.setProperty('--puff', beatPuff(b));
           el.classList.toggle('on', !!b);
@@ -365,7 +362,7 @@ export function createHud(root, events) {
       if (hint !== hintKey) {
         hintKey = hint;
         if (hint) {
-          hintKeyEl.innerHTML = arrow(COMBOS[hint].keys[2]);
+          hintKeyEl.innerHTML = chordMark(COMBOS[hint].keys[2]);
           hintName.textContent = COMBOS[hint].name;
           replay(hintEl, 'show');
         } else hintEl.classList.remove('show');

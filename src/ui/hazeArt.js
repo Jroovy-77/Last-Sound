@@ -199,6 +199,59 @@ export function backGlow(rgb = '217,163,91') {
   });
 }
 
+/**
+ * A thing rubbed out of the dust in charcoal (the controls pages): fog inside the outline, the outline
+ * itself drawn over and over with a loose hand. path = SVG path data in w x h units.
+ */
+export function charcoal(name, path, w, h) {
+  return memo(`charcoal${name}`, () => {
+    const K = 2; // sharp enough on a 1080p screen
+    const [c, g] = canvas(w * K, h * K);
+    g.scale(K, K);
+    const rand = rng(name.length * 17 + 5);
+    const p = new Path2D(path);
+    for (let i = 0; i < 60; i++) { // the dark it sits in, thinned out before the canvas ends
+      const x = w * (0.12 + rand() * 0.76);
+      const y = h * (0.15 + rand() * 0.7);
+      blob(g, x, y, Math.min(40 + rand() * 50, x, w - x, y, h - y), '20,19,15', 0.16);
+    }
+    g.save();
+    g.clip(p);
+    g.fillStyle = 'rgba(46,43,37,0.72)';
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) blob(g, rand() * w, rand() * h, 16 + rand() * 46, rand() < 0.55 ? '24,22,18' : '122,115,102', 0.06 + rand() * 0.08);
+    blob(g, w / 2, 0, w * 0.5, '217,163,91', 0.1); // a little lamp light from above
+    g.lineCap = 'round';
+    for (let i = 0; i < 150; i++) { // charcoal grain
+      const x = rand() * w;
+      const y = rand() * h;
+      g.strokeStyle = `rgba(${rand() < 0.5 ? '160,152,136' : '16,15,12'},${0.04 + rand() * 0.07})`;
+      g.lineWidth = 0.5 + rand() * 1.2;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + 14 + rand() * 26, y - 5 - rand() * 9);
+      g.stroke();
+    }
+    g.restore();
+    g.lineJoin = 'round';
+    for (let i = 0; i < 9; i++) { // the loose outline
+      g.save();
+      g.translate((rand() - 0.5) * 3.2, (rand() - 0.5) * 3.2);
+      g.strokeStyle = `rgba(176,168,150,${0.07 + rand() * 0.13})`;
+      g.lineWidth = 0.6 + rand() * 2.2;
+      g.setLineDash([30 + rand() * 90, 4 + rand() * 18]);
+      g.lineDashOffset = rand() * 120;
+      g.stroke(p);
+      g.restore();
+    }
+    for (let i = 0; i < 260; i++) { // dust
+      g.fillStyle = `rgba(200,190,170,${0.05 + rand() * 0.14})`;
+      g.fillRect(rand() * w, rand() * h, 0.6 + rand(), 0.6 + rand());
+    }
+    return `url(${c.toDataURL()})`;
+  });
+}
+
 /** Title backdrop (covers the game world): dark ash, banks of fog, one warm lamp glow in the haze. */
 export function titleBack() {
   return memo('titleBack', () => {

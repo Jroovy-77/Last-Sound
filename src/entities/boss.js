@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BOSS, CHORD_KEYS, INSTRUMENT_INFO, PLAYER } from '../config.js';
+import { BOSS, CHORD_ACTION, INSTRUMENT_INFO, PLAYER } from '../config.js';
 import { instantiate } from './models.js';
 import { createSkillRunner, SKILL_NAMES, hitsCircle, hitsBand, stepToward, applyPull } from './bossSkills.js';
 import { createBossTell } from '../fx/bossTell.js';
@@ -15,7 +15,6 @@ import { createBossUi } from '../ui/bossUi.js';
 // Skill tells are red ground decals (fx/bossTell.js), the only red warnings in the game;
 // minion VFX stay plain white air (vfx.airTell / airWave), like every other monster.
 
-const KEY_OF = Object.fromEntries(Object.entries(CHORD_KEYS).map(([code, chord]) => [chord, code]));
 const QTE_INST = ['guitar', 'drum', 'flute'];
 const TELL_CLIP = { slam: 'slam', wave: 'point', suction: 'swallow' };
 const HEART_OFF = { y: 2.6, fwd: 2.2 }; // belly heart: up and in front of the body
@@ -183,8 +182,8 @@ export function createBoss({ scene, root, events, vfx, enemies, player, combat, 
   }
 
   function qteInput(input) {
-    for (const [chord, code] of Object.entries(KEY_OF)) {
-      if (!input.wasPressed(code)) continue;
+    for (const [chord, action] of Object.entries(CHORD_ACTION)) {
+      if (!input.wasPressed(action)) continue;
       if (chord === BOSS.qte[qte.i]) {
         events.emit('attack', { chord, instrument: QTE_INST[qte.i % 3], dir: null, kind: 'press' }); // sounds the chord
         ui.qte.hit(qte.i);

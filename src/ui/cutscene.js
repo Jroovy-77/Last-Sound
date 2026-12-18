@@ -7,6 +7,8 @@
 // the light beam, fog and a paper grain. Narration: English + Thai subs.
 // Sound is synthesized here with Web Audio (no files). Esc / Enter / Space skips.
 
+import { navCap } from './glyphs.js';
+
 const IDS = ['A1', 'A2', 'A3', 'A3b', 'A4', 'B1', 'B2', 'B3', 'C1', 'C2', 'C4', 'D1', 'D2', 'D3', 'D4', 'D7'];
 // Sprite rects in the sheets [x, y, w, h] (measured from the keyed alpha).
 const PEOPLE = [[52, 189, 180, 429], [260, 148, 190, 473], [479, 165, 180, 455], [677, 174, 195, 447], [892, 157, 207, 464], [1113, 174, 188, 447]];
@@ -89,7 +91,7 @@ export function createCutscene(root, opts = {}) {
   el.innerHTML = '<canvas></canvas><div class="cs-sub"><p class="cs-en"></p><p class="cs-th"></p></div>' +
     '<div class="cs-title" hidden><h1>' + [...'Last Sound'].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('') +
     '</h1><i class="cs-rule"></i><p>Thanks for playing</p></div>' +
-    '<p class="cs-skip"><kbd>Esc</kbd> skip</p>';
+    `<p class="cs-skip">${navCap('skip')} skip</p>`;
   root.appendChild(el);
   const canvas = el.querySelector('canvas');
   const c = canvas.getContext('2d');
@@ -1170,9 +1172,9 @@ export function createCutscene(root, opts = {}) {
     },
     /** Dev check: freeze the running scene at t seconds (null resumes). */
     seek(t) { if (active) { active.hold = t != null; if (t != null) active.t = t; } },
-    /** Keys while a cutscene runs: Esc / Enter / Space skip; everything else is swallowed. */
-    handleKey(e) {
-      if (!['Escape', 'Enter', 'Space', 'NumpadEnter'].includes(e.code)) return;
+    /** Presses while a cutscene runs: ok / back / pause / skip skip it; everything else is swallowed. */
+    handlePress(p) {
+      if (p.nav !== 'ok' && p.nav !== 'back' && p.action !== 'pause' && p.action !== 'skip') return;
       if (loading) skipped = true;
       else finish();
     },

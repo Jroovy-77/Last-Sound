@@ -8,17 +8,17 @@
 // After the quest, and on a ?zone= dev start: the stage goal and the minimap, then the open exit.
 // Those hints show once per player (localStorage). ?tutreset shows them all again.
 import * as THREE from 'three';
-import { COMBOS, SKILLS, TUTORIAL_OPENING, CHORD_KEYS } from '../config.js';
+import { COMBOS, SKILLS, TUTORIAL_OPENING, CHORD_ACTION } from '../config.js';
+import { fmt } from '../ui/glyphs.js';
 import { createTutorialQuest } from './tutorialQuest.js';
 import { clampToRing, createTutorialFence } from '../fx/tutorialFence.js';
 
-const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const STORE = 'lastSound.tutSeen';
 const PAD = 10; // px of light around the highlighted HUD part
 const GAP = 14; // px between the ring and its hint (and the screen edge)
 const FENCE_RADIUS = 7; // m, around the stage spawn
 const SPAWN_RING = 4.5; // m from the fence centre: where the quest's monsters appear
-const CODE = Object.fromEntries(Object.entries(CHORD_KEYS).map(([code, chord]) => [chord, code])); // chord → key code
+const token = (chord) => `{${CHORD_ACTION[chord]}}`; // the chord's button in a hint text (ui/glyphs.js fmt)
 const BAR = ['C', 'Am', 'F', 'G']; // ↑ ↓ ← → (up, down, left, right)
 // The bar's groups: one per chord, placed for that chord's guitar attack (config NORMAL_ATTACKS) so the
 // player sees what each arrow does. at(i, n) → [m ahead of the kid (up the screen), m to its side], already in
@@ -26,16 +26,16 @@ const BAR = ['C', 'Am', 'F', 'G']; // ↑ ↓ ← → (up, down, left, right)
 const ring = (i, n, r) => [Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r];
 const FORMATIONS = {
   C: { n: 1, at: () => [2.5, 0],
-    sub: '↑ strikes straight ahead: one monster' }, // line, 5 m, 1 target
+    sub: '{atkUp} strikes straight ahead: one monster' }, // line, 5 m, 1 target
   Am: { n: 6, at: (i, n) => ring(i, n, 1.7),
-    sub: '↓ hits everything around you' }, // ring, 2 m
+    sub: '{atkDown} hits everything around you' }, // ring, 2 m
   F: { n: 1, at: () => [6, 0],
-    sub: '← shoots the farthest monster, even far away' }, // projectile, 10 m, farthest
+    sub: '{atkLeft} shoots the farthest monster, even far away' }, // projectile, 10 m, farthest
   G: { n: 3, at: (i) => [[2.4, 0], [2.9, -0.5], [2.9, 0.5]][i],
-    sub: '→ sweeps a cone ahead: the whole group at once' }, // cone 90°, 4 m, densest
+    sub: '{atkRight} sweeps a cone ahead: the whole group at once' }, // cone 90°, 4 m, densest
 };
 const BAR_FOES = BAR.reduce((n, c) => n + FORMATIONS[c].n, 0);
-const HELD_BACK = new Set(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'Space']);
+const HELD_BACK = new Set([...Object.values(CHORD_ACTION), 'dash', 'prev', 'next', 'skip']);
 // steps that teach by stopping the world: each waits for the last step to play out first (runGuide)
 const GUIDED = new Set(['bar', 'dash', 'combo', 'switch']);
 const CARD_STEPS = new Set(['skillCard', 'instCard']); // ...and so do the cards (dealt with their hint)
@@ -52,7 +52,7 @@ function loadSeen() {
  * onQuestDone(): the starting quest just ended (the stage takes over)
  */
 export function createTutorial({
-  root, events, scene, enemies, levelUp, combat, getQuest, setQuestLine, onQuestDone,
+  root, events, input, scene, enemies, levelUp, combat, getQuest, setQuestLine, onQuestDone,
   blocked = () => false, player = null, camera = null,
   // the forced steps (keepDetail 3.1): sim time scale (core/slowmo.js, 0 = the world holds still)
   slowmo = null,
@@ -66,7 +66,7 @@ export function createTutorial({
   el.id = 'tut-hint';
   el.setAttribute('aria-live', 'polite');
   el.innerHTML = '<div class="tut-keys"></div><div class="tut-text"></div><div class="tut-sub"></div>' +
-    '<div class="tut-next"><kbd>Enter</kbd> continue</div>';
+    `<div class="tut-next">${fmt('{nav:ok} continue')}</div>`;
   // A lit ring around the HUD part (or the kid) the hint is about.
   const spot = document.createElement('div');
   spot.id = 'tut-spot';
@@ -86,7 +86,7 @@ export function createTutorial({
   let fence = null;
   let center = null;
   let questStep = null; // step the hint box last drew
-  let gate = null; // { codes: Set, onPass }: the world holds still until one of codes is pressed
+  let gate = null; // { actions: Set, onPass }: the world holds still until one of actions is pressed
   let guide = null; // { step, i, wait, t, slow }: where the current step's forced presses are
   let shot = null; // { cam, enemy? }: the camera of the current shot (follows the kid, or the kid and its monster)
   let settle = null; // { t, fn }: run fn once the last step's kills and skill VFX played out (stepGap..stepMax)
@@ -95,9 +95,9 @@ export function createTutorial({
 
   function render(h) {
     keysEl.classList.toggle('all', h.active === 'all');
-    keysEl.innerHTML = (h.keys || []).map((k) => `<kbd class="${k.length > 1 ? 'wide' : ''}">${k}</kbd>`).join('');
-    textEl.textContent = h.text;
-    subEl.textContent = h.sub || '';
+    keysEl.innerHTML = (h.keys || []).map(fmt).join('');
+    textEl.innerHTML = fmt(h.text);
+    subEl.innerHTML = fmt(h.sub || '');
     el.classList.toggle('top', !!h.top);
     el.querySelector('.tut-next').hidden = !!h.top || !!h.quest; // cards: Enter takes the card; quest: do it to go on
     minimapEl()?.classList.toggle('tut-focus', !!h.map);
@@ -178,19 +178,19 @@ export function createTutorial({
   // ---- starting quest ----
   const comboKeys = () => {
     const id = skills.unlockedIds().find((k) => COMBOS[k]);
-    return id ? SKILLS[id].keys.map((k) => ARROW[k]) : [];
+    return id ? SKILLS[id].keys.map(token) : [];
   };
   const comboName = () => SKILLS[skills.unlockedIds().find((k) => COMBOS[k])]?.name ?? 'your skill';
 
   /** The hint box for a quest step. */
   function questHint(step) {
     switch (step) {
-      case 'bar': return { keys: ['↑', '↓', '←', '→'], target: 'kid', text: 'Each arrow attacks its own way', sub: 'Defeat them all' };
-      case 'dash': return { keys: ['Shift'], target: 'kid', text: 'Press Shift to dash', sub: 'Nothing can hit you mid-dash: use it to slip past attacks' };
-      case 'skillCard': return { top: true, keys: ['←', '→', 'Enter'], text: 'Level up! Choose a skill', sub: 'Pick with ← →, take it with Enter' };
+      case 'bar': return { keys: BAR.map(token), target: 'kid', text: 'Each chord attacks its own way', sub: 'Defeat them all' };
+      case 'dash': return { keys: ['{dash}'], target: 'kid', text: 'Press {dash} to dash', sub: 'Nothing can hit you mid-dash: use it to slip past attacks' };
+      case 'skillCard': return { top: true, keys: ['{nav:left}', '{nav:right}', '{nav:ok}'], text: 'Level up! Choose a skill', sub: 'Pick with {nav:left} {nav:right}, take it with {nav:ok}' };
       case 'combo': return { keys: comboKeys(), active: 'all', target: '#hud-combos', text: `Now cast ${comboName()} on your own`, sub: `${comboKeys().join(' ')} in a row · Defeat them all` };
-      case 'instCard': return { top: true, keys: ['←', '→', 'Enter'], text: 'Level up! Choose a new instrument', sub: 'Pick with ← →, take it with Enter' };
-      case 'switch': return { keys: ['Q', 'E'], target: '#hud-instruments', text: 'Press Q or E to switch instrument', sub: 'Each instrument plays its own version of every skill' };
+      case 'instCard': return { top: true, keys: ['{nav:left}', '{nav:right}', '{nav:ok}'], text: 'Level up! Choose a new instrument', sub: 'Pick with {nav:left} {nav:right}, take it with {nav:ok}' };
+      case 'switch': return { keys: ['{prev}', '{next}'], target: '#hud-instruments', text: 'Press {prev} or {next} to switch instrument', sub: 'Each instrument plays its own version of every skill' };
       default: return null;
     }
   }
@@ -264,10 +264,10 @@ export function createTutorial({
     showNext();
   }
 
-  /** Hold the world still and show what to press; only codes go through (other game keys are swallowed). */
+  /** Hold the world still and show what to press; only actions go through (other game keys are swallowed). */
   // opts.zoom: camera for the wait (null = as in play) · opts.enemy: frame it with the kid · opts.release: s back
-  function freeze(codes, hint, onPass, { zoom = TUTORIAL_OPENING.gateZoom, enemy = null, release = 0.15 } = {}) {
-    gate = { codes: new Set(codes), onPass, release };
+  function freeze(actions, hint, onPass, { zoom = TUTORIAL_OPENING.gateZoom, enemy = null, release = 0.15 } = {}) {
+    gate = { actions: new Set(actions), onPass, release };
     slowmo?.hold(0);
     cinema(zoom, enemy);
     cur = { id: 'quest-gate', quest: true, ...hint };
@@ -384,25 +384,25 @@ export function createTutorial({
       if (Math.hypot(dx, dz) > 0.2) for (const e of alive) { e.position.x += dx; e.position.z += dz; }
       guide.anchor = { x: player.position.x, z: player.position.z };
       const first = guide.i === 0; // the game's first press: the camera pushes in on its monster
-      freeze([CODE[chord]], {
-        keys: BAR.map((c) => ARROW[c]), active: guide.i, target: 'kid',
-        text: `Chord ${guide.i + 1} of 4: press ${ARROW[chord]}`, sub: f.sub,
+      freeze([CHORD_ACTION[chord]], {
+        keys: BAR.map(token), active: guide.i, target: 'kid',
+        text: `Chord ${guide.i + 1} of 4: press ${token(chord)}`, sub: f.sub,
       }, null, first ? { zoom: TUTORIAL_OPENING.zoom, enemy: alive[0], release: TUTORIAL_OPENING.releaseTime } : { zoom: null });
       guide.askedT = guide.t; // one press per group: wait for its kills (asked again if they somehow live on)
     } else if (step === 'dash' && guide.i === 0) {
       guide.i = 1;
-      freeze(['ShiftLeft', 'ShiftRight'], {
-        keys: ['Shift'], active: 0, target: 'kid', text: 'Press Shift to dash',
+      freeze(['dash'], {
+        keys: ['{dash}'], active: 0, target: 'kid', text: 'Press {dash} to dash',
         sub: 'Nothing can hit you mid-dash: use it to slip past attacks',
       });
     } else if (step === 'combo' && guide.i < 3) {
       const chords = comboChords();
       if (chords.length < 3) return;
       const i = guide.i;
-      freeze([CODE[chords[i]]], {
-        keys: chords.map((c) => ARROW[c]), active: i, target: '#hud-combos',
-        text: `${comboName()}: key ${i + 1} of 3, press ${ARROW[chords[i]]}`,
-        sub: `Play ${chords.map((c) => ARROW[c]).join(' ')} in a row to cast your skill`,
+      freeze([CHORD_ACTION[chords[i]]], {
+        keys: chords.map(token), active: i, target: '#hud-combos',
+        text: `${comboName()}: note ${i + 1} of 3, press ${token(chords[i])}`,
+        sub: `Play ${chords.map(token).join(' ')} in a row to cast your skill`,
       }, () => { guide.i++; guide.wait = 0.15; });
     } else if (step === 'combo' && guide.i === 3) {
       guide.i++;
@@ -413,28 +413,26 @@ export function createTutorial({
       guide.i = 0; // the cast didn't come out (too slow, or interrupted): walk it again
     } else if (step === 'switch' && guide.i === 0) {
       guide.i = 1;
-      freeze(['KeyQ', 'KeyE'], {
-        keys: ['Q', 'E'], active: 'all', target: '#hud-instruments', text: 'Press Q or E to switch instrument',
+      freeze(['prev', 'next'], {
+        keys: ['{prev}', '{next}'], active: 'all', target: '#hud-instruments', text: 'Press {prev} or {next} to switch instrument',
         sub: 'Each instrument plays its own version of every skill',
       });
     }
   }
 
-  // Enter: next hint (skips what it was waiting for). Capture: before the pause / title screens act.
+  // Confirm: next hint (skips what it was waiting for). Early: before the sim and the screens see the press.
   // A forced step: its key goes through to the game, other game keys are held back.
-  function onKey(e) {
+  const offPress = input.onPress((p) => {
     if (gate && !blocked()) {
-      if (gate.codes.has(e.code)) { if (!e.repeat) passGate(); return; }
-      if (HELD_BACK.has(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); }
-      return;
+      if (!gate.actions.has(p.action)) return HELD_BACK.has(p.action);
+      if (!p.repeat) passGate();
+      return false;
     }
-    if (!cur || cur.top || cur.quest || blocked()) return;
-    if (e.code !== 'Enter' && e.code !== 'NumpadEnter') return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+    if (!cur || cur.top || cur.quest || blocked()) return false;
+    if (p.nav !== 'ok' || p.code === 'Space') return false;
     showNext();
-  }
-  window.addEventListener('keydown', onKey, true);
+    return true;
+  }, { early: true });
 
   /** Quest hints: the key to press now is lit (keys already played dim). */
   function keyVisuals() {
@@ -507,7 +505,7 @@ export function createTutorial({
       if (cur?.target) place();
     },
     dispose() {
-      window.removeEventListener('keydown', onKey, true);
+      offPress();
       this.stopQuest();
       spot.remove();
       minimapEl()?.classList.remove('tut-focus');

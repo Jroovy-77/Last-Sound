@@ -71,7 +71,7 @@ export function createBossIntro({ stage, land, onLand, cfg = BOSS.intro }) {
   return {
     update(dt, input) {
       if (t >= total) return true;
-      if (input?.wasPressed('Space')) { skip(); return true; }
+      if (input?.wasPressed('skip')) { skip(); return true; }
       t += dt;
       if (t >= landAt) land_();
       pose = introPose(t, { stage, land, cfg });

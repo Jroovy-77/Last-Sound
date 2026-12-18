@@ -90,8 +90,8 @@ export const INSTRUMENT_INFO = {
   flute: { name: 'Flute', color: 0x5cc8ff },
 };
 
-/** Arrow key → chord. Same on every instrument. */
-export const CHORD_KEYS = { ArrowUp: 'C', ArrowRight: 'G', ArrowDown: 'Am', ArrowLeft: 'F' };
+/** Chord → the action that plays it (core/bindings.js; arrow keys by default). Same on every instrument. */
+export const CHORD_ACTION = { C: 'atkUp', G: 'atkRight', Am: 'atkDown', F: 'atkLeft' };
 export const CHORDS = ['C', 'G', 'Am', 'F'];
 
 /** All arrows share one attack timer: hold = repeat every interval, mashing faster does nothing. */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAGES, SPECIALS, SKILLS, SKILL_LEVELS, CHORD_KEYS, PLAYER, STAGE_ROSTER } from '../config.js';
+import { CAGES, SPECIALS, SKILLS, SKILL_LEVELS, PLAYER, STAGE_ROSTER } from '../config.js';
 import { spreadSpots } from '../world/spots.js';
 import { resolveCircleVsBoxes, pointBlocked } from '../world/level.js';
 import { backGlow } from '../ui/hazeArt.js';
@@ -16,8 +16,6 @@ import { createChestReveal } from '../fx/chestReveal.js';
 const GROW = 0.75; // s the ring takes to sweep out to CAGES.arena
 const MAX_PICKS = 3; // specials a run can hold; later cages raise their level instead
 const LAMP = 0xd9a35b;
-const ARROWS = Object.fromEntries(Object.entries(CHORD_KEYS).map(([key, chord]) =>
-  [chord, { ArrowUp: '↑', ArrowRight: '→', ArrowDown: '↓', ArrowLeft: '←' }[key]]));
 const CARD = { guitar: ['#d9a35b', '217,163,91'], drum: ['#c0645a', '192,100,90'], flute: ['#8fb4c4', '143,180,196'] };
 const TUNE = ['flt_c_legato', 'flt_am_legato', 'flt_f_legato', 'flt_g_legato'];
 
@@ -229,7 +227,6 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
       return {
         kind: 'inst', id, color, glow: backGlow(rgb),
         title: upgrade ? `${SKILLS[id].name} Lv${skills.level(id) + 1}` : SKILLS[id].name,
-        desc: `${SPECIALS[id].instrument} · ${SKILLS[id].keys.map((k) => ARROWS[k]).join(' ')}`,
         apply: () => (upgrade ? skills.upgrade(id) : skills.unlock(id)),
       };
     });

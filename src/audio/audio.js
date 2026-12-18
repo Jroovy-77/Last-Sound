@@ -407,8 +407,7 @@ export function createAudio(events) {
     ensureContext();
     if (ctx.state === 'suspended') ctx.resume();
   };
-  window.addEventListener('keydown', unlock, { capture: true });
-  window.addEventListener('pointerdown', unlock, { capture: true });
+  // main.js calls it on every key, click and controller press (core/input.js)
 
   const live = () => ctx && ctx.state === 'running';
 
@@ -1169,6 +1168,7 @@ export function createAudio(events) {
 
   return {
     ready,
+    unlock,
     play,
     voice,
     stopVoice,

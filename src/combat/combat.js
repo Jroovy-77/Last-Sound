@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  NORMAL_ATTACKS, COMBOS, ATTACK_INTERVAL, BAND_BONUS, SKILL_LEVELS, CHORD_KEYS, INSTRUMENTS,
+  NORMAL_ATTACKS, COMBOS, ATTACK_INTERVAL, BAND_BONUS, SKILL_LEVELS, CHORD_ACTION, INSTRUMENTS,
   INSTRUMENT_INFO, TARGETING, SKILLS, SPECIALS, ELEMENTS, GROOVE, CHARGE,
 } from '../config.js';
 import { createCharge, heavySpec } from './charge.js';
@@ -46,7 +46,7 @@ export function createCombat({
   let time = 0;
   let attackTimer = 0; // shared by all arrows
   let queued = null; // one buffered beat pressed during the attack interval
-  let heldCode = null; // last pressed arrow still held → repeat
+  let heldChord = null; // last chord whose button is still held → repeat
   let attackSeq = 0; // one id per fire(): audio counts kills per attack (multi-kill)
 
   const colorOf = (inst) => INSTRUMENT_INFO[inst].color;
@@ -665,32 +665,32 @@ export function createCombat({
     time += dt;
     skills.tick(dt);
     attackTimer = Math.max(0, attackTimer - dt);
-    if (input.wasPressed('KeyQ')) switchInstrument(-1);
-    if (input.wasPressed('KeyE')) switchInstrument(1);
+    if (input.wasPressed('prev')) switchInstrument(-1);
+    if (input.wasPressed('next')) switchInstrument(1);
 
-    // Space heavy attack: while it charges the arrows wait and the kid walks slowly
+    // Space heavy attack (shelved; it shares the 'skip' button): while it charges the arrows wait and the kid walks slowly
     const was = heavy.active;
-    const r = heavy.update(dt, CHARGE.enabled && input.isDown('Space'), charging, CHARGE.enabled && input.wasPressed('Space'));
+    const r = heavy.update(dt, CHARGE.enabled && input.isDown('skip'), charging, CHARGE.enabled && input.wasPressed('skip'));
     if (heavy.active && !was) events.emit('chargeStart', { instrument: instruments.current });
     if (r === 'full') events.emit('chargeFull', { instrument: instruments.current, at: { x: player.position.x, z: player.position.z } });
     else if (r) fireHeavy(r);
     player.state.chargeMul = heavy.active ? CHARGE.moveMul : 1;
 
-    for (const [code, chord] of Object.entries(CHORD_KEYS)) {
-      if (input.wasPressed(code) && !heavy.active) {
-        heldCode = code;
+    for (const [chord, action] of Object.entries(CHORD_ACTION)) {
+      if (input.wasPressed(action) && !heavy.active) {
+        heldChord = chord;
         beat(chord);
       }
     }
-    if (heldCode && (!input.isDown(heldCode) || heavy.active)) heldCode = null;
+    if (heldChord && (!input.isDown(CHORD_ACTION[heldChord]) || heavy.active)) heldChord = null;
 
     if (attackTimer <= 0 && !heavy.active) {
       if (queued) {
         const c = queued;
         queued = null;
         normalAttack(c, 'queued');
-      } else if (heldCode) {
-        normalAttack(CHORD_KEYS[heldCode], 'held'); // hold = repeat (repeats are not combo beats)
+      } else if (heldChord) {
+        normalAttack(heldChord, 'held'); // hold = repeat (repeats are not combo beats)
       }
     }
 

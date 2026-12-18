@@ -13,7 +13,7 @@ const COMBO_COUNT = 3;
 
 /**
  * hooks: spawn(n) → enemies ·
- * offerSkills() / offerInstruments() → false if nothing to offer · comboKeys() → arrow glyphs ·
+ * offerSkills() / offerInstruments() → false if nothing to offer · comboKeys() → button tokens (ui/glyphs.js fmt) ·
  * onChange() · onFinish()
  * barCount: the bar's kills to go on · barSpawn: false = the bar spawns nothing itself (world/tutorial.js
  * places a group per chord and hands them over with adopt())
@@ -107,12 +107,12 @@ export function createTutorialQuest({ events, hooks, barCount = BAR_COUNT, barSp
     get casts() { return casts; },
     get text() {
       switch (step) {
-        case 'bar': return `Play the chords: ↑ ↓ ← → ${kills}/${need}`;
-        case 'dash': return 'Dash: Shift';
+        case 'bar': return `Play the chords: {atkUp} {atkDown} {atkLeft} {atkRight} ${kills}/${need}`;
+        case 'dash': return 'Dash: {dash}';
         case 'skillCard': return 'Choose a skill';
         case 'combo': return `Cast your skill (${hooks.comboKeys().join(' ')}) ${Math.min(casts, 1)}/1 · Defeat ${Math.min(kills, COMBO_COUNT)}/${COMBO_COUNT}`;
         case 'instCard': return 'Choose an instrument';
-        case 'switch': return 'Switch instrument: Q / E';
+        case 'switch': return 'Switch instrument: {prev} {next}';
         default: return '';
       }
     },

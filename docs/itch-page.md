@@ -100,30 +100,41 @@ Source code: `[ต้องให้คนเติม: ลิงก์ GitHub r
 
 ## 5. Theme (Edit game > Edit theme)
 
-อิงจากโทนในเกม: โลกเทาฝุ่น + สีมัสตาร์ดของเด็ก + สีเครื่องดนตรี (ส้ม แดง ฟ้า)
+ใช้ token เดียวกับ UI ในเกม ([ui-design.md](ui-design.md)): พื้นเถ้า `--ash` ตัวหนังสือควัน `--smoke` แสงตะเกียง `--lamp` และหัวข้อเป็น serif แบบเดียวกับ HUD (Cormorant Garamond)
+
+ไฟล์ภาพพร้อมใช้ (ตัดจากภาพเกมจริง):
+- Banner: `pitch-media/itch/banner-960x260.png` (Theme > Banner image)
+- Background: `pitch-media/itch/background-1920x1080.jpg` (Theme > Background image, ไม่ repeat, ตำแหน่ง center top)
 
 | ช่อง | ค่า |
 | --- | --- |
-| Background color | `#15161A` |
-| Page background (ในกรอบเนื้อหา) | `#1E2025` |
-| Text color | `#D9D6CE` |
-| Link color | `#E8B34A` |
-| Button color | `#E8B34A` |
-| Button text | `#15161A` |
-| Border color | `#3A3D44` |
-| Font (Body) | Inter หรือ system sans |
-| Font (Headings) | เลือก serif หนา เช่น Playfair Display ถ้ามีในรายการ |
-| Content width | กลาง (ประมาณ 960 px) |
+| Background color | `#0d0c0a` |
+| Background image | `background-1920x1080.jpg` (Fixed ถ้ามีตัวเลือก) |
+| Page background (BG2) | `#14130f` (`--ash`) |
+| Page opacity | ประมาณ 92% ให้เห็นฉากด้านหลังจาง ๆ |
+| Text color | `#cfc8ba` (`--smoke`) |
+| Link color | `#d9a35b` (`--lamp`) |
+| Button color | `#d9a35b` (`--lamp`) |
+| Button text | `#14130f` (`--ash`) |
+| Border color | `#4a463e` (`--fog-deep`) |
+| Font (Body) | Lato หรือ sans ที่อ่านง่าย |
+| Font (Headings) | Cormorant Garamond (ถ้าไม่มีในรายการ ใช้ Playfair Display / Lora) |
+| Title | ซ่อน (Hide title) เพราะ banner มีชื่อเกมแล้ว |
+| Content width | 960 px ให้ตรงกับ banner |
 
-### Custom CSS (ช่อง Custom CSS ใน Edit theme, ลองดูผลใน preview ก่อนบันทึก)
+### Custom CSS
+
+itch.io เปิดช่อง Custom CSS ให้เฉพาะบัญชีที่ขอสิทธิ์ (ส่งคำขอผ่าน support) ถ้าได้สิทธิ์แล้วค่อยวาง:
 
 ```css
-.formatted h2, .formatted h3 { color: #E8B34A; letter-spacing: 0.02em; }
+.formatted h2, .formatted h3 { color: #d9a35b; letter-spacing: 0.04em; border-bottom: 1px solid #4a463e; padding-bottom: 4px; }
 .formatted table { border-collapse: collapse; width: 100%; }
-.formatted th, .formatted td { border: 1px solid #3A3D44; padding: 6px 10px; }
-.formatted th { background: #26282E; color: #E8B34A; }
-.formatted code { background: #26282E; color: #E8B34A; padding: 1px 6px; border-radius: 4px; }
-.formatted blockquote { border-left: 3px solid #E8B34A; color: #BDB9AE; }
+.formatted th, .formatted td { border: 1px solid #4a463e; padding: 6px 10px; }
+.formatted th { background: #1d1b16; color: #d9a35b; }
+.formatted code { background: #1d1b16; color: #d9a35b; padding: 1px 6px; border-radius: 4px; }
+.formatted strong { color: #e6dccb; }
+.formatted blockquote { border-left: 3px solid #d9a35b; color: #8a8478; }
+.button, .button:hover { box-shadow: 0 0 18px rgba(217,163,91,.35); }
 ```
 
 ## 6. ภาพที่ต้องมี `[ต้องให้คนเติม]`

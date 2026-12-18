@@ -2,9 +2,12 @@
 // aligned, that wraps instead of running off the screen:
 //   main:  the stage goal, a title and one row per objective (count turns gold when done)
 //   event: the chest ring while it is shut: a countdown bar + "clear the ring" + monsters left
+// A row's text may name buttons, as {dash} (ui/glyphs.js).
 // When the event is up the main goal steps back (dimmed). Results flash on the event header.
 
-const fmt = (s) => {
+import { fmt } from './glyphs.js';
+
+const clockText = (s) => {
   const t = Math.max(0, Math.ceil(s));
   return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 };
@@ -12,7 +15,7 @@ const fmt = (s) => {
 /** Pure: the event section's text and bar from cages.active ({ time, total, left }). */
 export function eventView(ev, warnAt = 10) {
   return {
-    clock: fmt(ev.time),
+    clock: clockText(ev.time),
     fill: Math.max(0, Math.min(1, ev.time / ev.total)),
     warn: ev.time <= warnAt,
     left: `Monsters left: ${ev.left}`,
@@ -46,7 +49,7 @@ export function createQuestTracker(parent) {
 
   function li(text, count, done) {
     const row = document.createElement('li');
-    row.textContent = text;
+    row.innerHTML = fmt(text);
     if (count) {
       const b = document.createElement('b');
       b.textContent = ` ${count}`;

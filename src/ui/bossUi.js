@@ -1,5 +1,6 @@
 import { INSTRUMENT_INFO } from '../config.js';
 import { smudge, fogBank, backGlow, puff, hazeRgb } from './hazeArt.js';
+import { chordMark } from './glyphs.js';
 
 // Boss DOM (entities/boss.js drives it), "Silent Dust" style (docs/ui-design.md): baked haze sprites
 // from hazeArt.js as background images, no CSS filters; #ui.calm cuts every animation (style.css).
@@ -8,7 +9,6 @@ import { smudge, fogBank, backGlow, puff, hazeRgb } from './hazeArt.js';
 //   steal()       the swallowed instrument's HUD icon breaks into fog, then stays a dark "stolen" slot
 //   #boss-qte     phase 3 inside the belly
 
-const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
 const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
 
 function replay(el, cls) {
@@ -26,7 +26,7 @@ export function createBossUi(root) {
     <div id="boss-qte" hidden><div class="qte-dark"></div><div class="qte-fissures"></div>
     <div class="qte-stage"><div class="qte-fog"></div><div class="qte-glow"></div><div class="qte-key"></div>
     <div class="qte-next"><span></span><span></span></div><div class="qte-sparks"></div></div>
-    <div class="qte-hint">Press the arrows</div></div>
+    <div class="qte-hint">Play the chords</div></div>
     <div id="boss-burst" hidden><div class="light"></div><div class="dark"></div></div>
     <div id="boss-win" hidden><h1>The world can hear again</h1><p>The end · Thanks for playing</p></div>`);
   const $ = (s) => root.querySelector(s);
@@ -66,11 +66,11 @@ export function createBossUi(root) {
       suckEl.hidden = true;
       qteEl.hidden = false;
       const rgb = hazeRgb(colorHex, 0.8);
-      qteKey.textContent = ARROW[chords[i]];
+      qteKey.innerHTML = chordMark(chords[i]);
       qteStage.style.setProperty('--c', hex(colorHex));
       qteStage.style.setProperty('--c-rgb', rgb);
       qteGlow.style.backgroundImage = backGlow(rgb);
-      qteNext.forEach((el, n) => { el.textContent = ARROW[chords[i + 1 + n]] ?? ''; });
+      qteNext.forEach((el, n) => { el.innerHTML = chords[i + 1 + n] ? chordMark(chords[i + 1 + n]) : ''; });
       replay(qteKey, 'pop');
       while (qteFissures.children.length < i) addFissure(qteFissures.children.length);
       qteDark.style.opacity = String(Math.min(1, 0.93 + qteDarkness));

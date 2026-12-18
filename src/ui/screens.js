@@ -1,7 +1,8 @@
 // Menu screens for the "Silent Dust" UI (docs/ui-design.md §7): title, how to play, settings,
 // pause, quit confirm. A stack: open() pushes, back() pops, only the top screen takes keys. Every
 // screen opens with its first item selected; ↑↓ (or W/S) move, ←→ (A/D) change a setting,
-// Enter/Space confirm, Esc goes back (pause: resume).
+// Enter/Space confirm, Esc goes back (pause: resume). A controller: D-pad or left stick, A / ✕, B / ○.
+// The keyboard and the controller each have their own controls page, with a drawing of it (controlsArt.js).
 // Words sit sunk in the fog; the selected one clears and a warm light glows behind it.
 // Behind the card: dust drifting through a soft warm light (motes.js), kept across redraws.
 // All the fog and light are baked canvas sprites (hazeArt.js): no CSS filters.
@@ -10,19 +11,22 @@ import { addMotes } from './motes.js';
 import { menuFog, ember, titleBack } from './hazeArt.js';
 import { skillIcon, patternIcon } from './icons.js';
 import { COMBO_ORDER, SKILLS, SPECIALS, INSTRUMENT_INFO, BAND_BONUS, CHARGE } from '../config.js';
+import { cap, chordCap, chordMark, fmt, moveCaps, navCap, onGlyphs, padLook } from './glyphs.js';
+import { keyboardArt, padArt } from './controlsArt.js';
+import { actionName, actionsOf, bindable } from '../core/bindings.js';
 import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, KEYWORDS } from './cardInfo.js';
 
-const KEYS =
+const KEYS = () =>
   '<dl class="scr-keys">' +
-  '<dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd>' +
-  '<dt><kbd class="wide">Shift</kbd></dt><dd>Dash</dd>' +
-  '<dt><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd><kbd>←</kbd></dt><dd>Beat attack · 3 beats in a row = combo</dd>' +
-  (CHARGE.enabled ? '<dt><kbd class="wide">Space</kbd></dt><dd>Hold to charge a heavy attack · let go on the flash = PERFECT</dd>' : '') +
-  '<dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>Switch instrument</dd>' +
-  '<dt><kbd>Esc</kbd></dt><dd>Pause</dd>' +
+  `<dt>${moveCaps()}</dt><dd>Move</dd>` +
+  `<dt>${cap('dash')}</dt><dd>Dash</dd>` +
+  `<dt>${['C', 'G', 'Am', 'F'].map(chordCap).join('')}</dt>` + '<dd>Beat attack · 3 beats in a row = combo</dd>' +
+  (CHARGE.enabled ? `<dt>${cap('skip')}</dt>` + '<dd>Hold to charge a heavy attack · let go on the flash = PERFECT</dd>' : '') +
+  `<dt>${cap('prev')}${cap('next')}</dt><dd>Switch instrument</dd>` +
+  `<dt>${cap('pause')}</dt><dd>Pause</dd>` +
   '</dl>';
-const NAV = '<p class="scr-nav"><kbd>↑</kbd><kbd>↓</kbd> select · <kbd class="wide">Enter</kbd> confirm</p>';
-const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
+const NAV = () => `<p class="scr-nav">${fmt('{nav:up}{nav:down} select · {nav:ok} confirm')}</p>`;
+const CAPTURE_MS = 5000; // a row waits this long for its new button
 const UI_COLOR = { guitar: '#d9a35b', drum: '#c0645a', flute: '#8fb4c4' }; // muted, as on the cards
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -33,8 +37,9 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
  * info():   { hearts, maxHearts, combos: [{ id, name, keys, level }], instrument, owned } for the pause
  *           card and the Combo Book
  * settings: { music, sfx, shake, motion } (settings.js); edited in place, then actions.changed()
+ * controls: { bindings, input } (core/) for the two controls pages
  */
-export function createScreens(root, actions, label = () => ({ title: '', sub: '' }), info = null, settings = null) {
+export function createScreens(root, actions, label = () => ({ title: '', sub: '' }), info = null, settings = null, controls = null) {
   const el = document.createElement('div');
   el.id = 'screen';
   el.hidden = true;
@@ -62,6 +67,101 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
   });
   const btn = (text, run) => ({ text: () => esc(text), run });
 
+  // ---- controls pages: one for the keyboard, one for the controller ----
+  let capture = null; // { dev, id, timer }: the row waiting for its new button
+  let note = ''; // what the last change did
+  const bindRows = (dev) => actionsOf(dev).map((a) => ({
+    action: a.id,
+    group: a.group,
+    text: () => `<span class="scr-lbl">${a.name}</span><span class="scr-val">${capture?.id === a.id ? '<i class="ctl-wait"></i>' : cap(a.id, dev)}</span>`,
+    run: () => startCapture(dev, a.id),
+  }));
+  const ICONS = { auto: 'Auto', xbox: 'Xbox', ps: 'PlayStation' };
+  const iconsRow = {
+    group: ' ',
+    text: () => `<span class="scr-lbl">Button icons</span><span class="scr-val">${ICONS[controls.bindings.icons]}</span>`,
+    adjust: (d = 1) => {
+      const all = Object.keys(ICONS);
+      controls.bindings.icons = all[(all.indexOf(controls.bindings.icons) + d + all.length) % all.length];
+    },
+    run: (self) => self.adjust(),
+  };
+  const resetRow = (dev) => ({ ...btn('Reset to default', () => { controls.bindings.reset(dev); note = 'Back to the default buttons'; redrawControls(); }), group: dev === 'key' ? ' ' : undefined });
+  const art = (dev) => (dev === 'key' ? keyboardArt() : padArt(padLook()));
+  const controlsPage = (dev) => ({
+    cls: `settings controls ${dev}`,
+    dev,
+    body: () => `<div class="scr-sub">Controls</div><h2 class="scr-head">${dev === 'key' ? 'Keyboard' : 'Controller'}</h2>` +
+      `<div class="ctl-side"><div class="ctl-draw">${art(dev)}</div><p class="ctl-about" aria-live="polite"></p></div>`,
+    items: controls ? [...bindRows(dev), ...(dev === 'pad' ? [iconsRow] : []), resetRow(dev), btn('Back', () => back())] : [],
+    foot: () => `<p class="scr-nav">${fmt('{nav:ok} change · {nav:back} back')}</p>`,
+    onEsc: () => back(),
+  });
+
+  function startCapture(dev, id) {
+    capture = { dev, id, timer: setTimeout(endCapture, CAPTURE_MS) };
+    note = '';
+    redrawControls();
+  }
+  function endCapture() {
+    clearTimeout(capture?.timer);
+    capture = null;
+    redrawControls();
+  }
+  /** A press while a row waits: take it, or explain why not. */
+  function captured(p) {
+    const { dev, id } = capture;
+    if (p.repeat) return;
+    if (p.device !== dev || (p.code === 'Escape' && id !== 'pause')) {
+      // the other device only cancels
+      if (p.nav === 'back') { sound('back'); endCapture(); }
+      return;
+    }
+    if (p.code === null) return; // stick
+    if (!bindable(dev, p.code)) { note = 'That one belongs to the system · press another'; updateArt(); return; }
+    const other = controls.bindings.bind(dev, id, p.code);
+    note = other ? `${actionName(id)} and ${actionName(other)} traded places` : '';
+    sound('ok');
+    endCapture();
+  }
+
+  /** The drawing and the line under it follow the selected row. */
+  function updateArt() {
+    const s = SCREENS[top()?.name];
+    if (!s?.dev) return;
+    const { bindings, input } = controls;
+    const row = s.items[top().sel];
+    const lit = row?.action ? bindings.of(s.dev, row.action) : null;
+    const used = new Set(actionsOf(s.dev).map((a) => bindings.of(s.dev, a.id)));
+    const draw = host.querySelector('.ctl-draw');
+    draw.classList.toggle('waiting', !!capture);
+    draw.querySelectorAll('.ctl-b').forEach((b) => {
+      b.classList.toggle('used', used.has(b.dataset.code));
+      b.classList.toggle('lit', !!lit && b.dataset.code === lit);
+    });
+    const about = host.querySelector('.ctl-about');
+    let text = note || (row?.action ? actionsOf(s.dev).find((a) => a.id === row.action).about : '');
+    if (capture && !note) text = s.dev === 'key' ? 'Press the new key · wait to keep the old one' : input.pad ? 'Press the new button · wait to keep the old one' : 'Connect a controller and press the new button';
+    else if (s.dev === 'pad' && !note) {
+      if (!input.pad) text = 'No controller yet · plug one in and press any button';
+      else if (!input.pad.standard) text = 'The browser does not know this controller well · Chrome or Edge work best';
+    }
+    about.textContent = text;
+    about.classList.toggle('on', !!capture || !!note);
+  }
+  function redrawControls() {
+    const s = SCREENS[top()?.name];
+    if (!s?.dev) return;
+    s.items.forEach((_, i) => redrawItem(i));
+    updateArt();
+  }
+  onGlyphs(() => { // another device, other icons or a rebind: the drawing may be a different controller now
+    const s = SCREENS[top()?.name];
+    if (!s?.dev) return;
+    if (s.dev === 'pad') host.querySelector('.ctl-draw').innerHTML = art('pad');
+    redrawControls();
+  });
+
   const SCREENS = {
     title: {
       cls: 'title',
@@ -76,12 +176,12 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
           ...(settings ? [btn('Settings', () => open('settings'))] : []),
         ];
       },
-      foot: () => NAV,
+      foot: NAV,
       onEsc: null,
     },
     howto: {
       cls: 'howto',
-      body: () => '<div class="scr-sub">Last Sound</div><h2 class="scr-head">How to play</h2>' + KEYS,
+      body: () => '<div class="scr-sub">Last Sound</div><h2 class="scr-head">How to play</h2>' + KEYS(),
       items: [btn('Back', () => back())],
       onEsc: () => back(),
     },
@@ -94,11 +194,14 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
         toggle('shake', 'Camera shake'),
         toggle('motion', 'UI motion'),
         toggle('glow', 'Glow'),
+        ...(controls ? [btn('Keyboard', () => open('keys')), btn('Controller', () => open('pad'))] : []),
         btn('Back', () => back()),
       ] : [],
-      foot: () => '<p class="scr-nav"><kbd>←</kbd><kbd>→</kbd> change · <kbd>Esc</kbd> back</p>',
+      foot: () => `<p class="scr-nav">${fmt('{nav:left}{nav:right} change · {nav:back} back')}</p>`,
       onEsc: () => back(),
     },
+    keys: controlsPage('key'),
+    pad: controlsPage('pad'),
     pause: {
       cls: 'pause',
       body: () => {
@@ -113,7 +216,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
         ...(settings ? [btn('Settings', () => open('settings'))] : []),
         btn('Quit to title', () => open('quit')),
       ],
-      foot: () => KEYS,
+      foot: KEYS,
       onEsc: () => { closeAll(); actions.resume(); },
     },
     songbook: {
@@ -189,7 +292,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     const only = SPECIALS[id] ? ` · ${esc(INSTRUMENT_INFO[SPECIALS[id].instrument].name)} only` : '';
     return `<div class="cb-head">${skillIcon(id)}<div><b>${esc(s.name)}</b>` +
       `<small>Lv${level}${only}</small></div></div>` +
-      `<div class="cb-keys">${s.keys.map((k) => `<kbd>${ARROW[k]}</kbd>`).join('')}</div>` +
+      `<div class="cb-keys">${s.keys.map(chordCap).join('')}</div>` +
       versions + `<ul class="cb-stats">${stats}</ul>`;
   }
 
@@ -202,7 +305,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     const cards = list.map(({ id, level }, i) => (level
       ? `<li tabindex="0" data-book="${i}" class="${i === bookSel ? 'on' : ''}">` +
         `${skillIcon(id) || '<i class="noart">♪</i>'}<b>${esc(SKILLS[id].name)}</b>` +
-        `<span class="k">${SKILLS[id].keys.map((k) => ARROW[k] ?? k).join(' ')}</span>` +
+        `<span class="k">${SKILLS[id].keys.map(chordMark).join(' ')}</span>` +
         `${level > 1 ? `<small>Lv${level}</small>` : ''}</li>`
       : `<li tabindex="0" data-book="${i}" class="unknown${i === bookSel ? ' on' : ''}" aria-label="Not found yet">` +
         '<i class="noart unknown">?</i></li>')).join('');
@@ -211,7 +314,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     return `<div class="cb"><div class="cb-list"><ul class="scr-combos">${cards}</ul>` +
       `<p class="cb-found">Pages of music found: ${found} / ${Object.keys(SPECIALS).length}</p></div>` +
       `<div class="cb-page">${bookPage(book[bookSel])}</div></div>` +
-      (CHARGE.enabled ? '<p class="cb-heavy"><kbd class="wide">Space</kbd> hold: heavy attack · Guitar: a wave that cuts through the line · ' +
+      (CHARGE.enabled ? `<p class="cb-heavy">${cap('skip')} hold:` + ' heavy attack · Guitar: a wave that cuts through the line · ' +
       'Drum: a slam that throws foes back · Flute: a long beam that slows · let go on the flash for PERFECT</p>' : '') +
       `<dl class="cb-words">${words}</dl>`;
   }
@@ -225,6 +328,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
   }
 
   const stack = []; // [{ name, sel }]
+  let movedAt = 0; // last menu move, to pace a held direction
   const top = () => stack[stack.length - 1];
   let shown = '';
 
@@ -239,9 +343,10 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     el.className = s.cls + (stack[0].name === 'title' ? ' from-title' : '');
     host.innerHTML =
       `<div class="scr-card">${s.body()}<nav class="scr-menu">` +
-      s.items.map((it, i) =>
-        `<button type="button" data-i="${i}" class="${i === t.sel ? 'sel' : ''}${it.adjust ? ' opt' : ''}">${it.text()}</button>`).join('') +
+      s.items.map((it, i) => `${it.group ? `<h4>${it.group}</h4>` : ''}` +
+        `<button type="button" data-i="${i}" class="${i === t.sel ? 'sel' : ''}${it.adjust || it.action ? ' opt' : ''}">${it.text()}</button>`).join('') +
       `</nav>${s.foot?.() ?? ''}</div>`;
+    updateArt();
   }
 
   function replayVeil() {
@@ -264,6 +369,8 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     if (next !== t.sel && !quiet) sound('move');
     t.sel = next;
     el.querySelectorAll('.scr-menu button').forEach((b, k) => b.classList.toggle('sel', k === t.sel));
+    note = '';
+    updateArt();
   }
 
   function confirm(i) {
@@ -292,6 +399,7 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
   }
 
   function open(name) {
+    note = '';
     stack.push({ name, sel: 0 });
     render();
   }
@@ -327,25 +435,29 @@ export function createScreens(root, actions, label = () => ({ title: '', sub: ''
     get isOpen() { return stack.length > 0; },
     get top() { return top()?.name ?? null; },
 
-    /** Keys while a screen is open. Returns true when the key was used. */
-    handleKey(e) {
+    /** Presses (core/input.js) while a screen is open. Returns true when one was used. */
+    handlePress(p) {
       const t = top();
       if (!t) return false;
+      if (capture) { captured(p); return true; }
       const s = SCREENS[t.name];
-      switch (e.code) {
-        case 'ArrowUp': case 'KeyW': select(t.sel - 1); break;
-        case 'ArrowDown': case 'KeyS': select(t.sel + 1); break;
-        case 'ArrowLeft': case 'KeyA':
+      if (p.repeat) { // a held direction keeps moving, not faster than the eye
+        if (!['up', 'down', 'left', 'right'].includes(p.nav) || performance.now() - movedAt < 110) return true;
+      }
+      movedAt = performance.now();
+      switch (p.nav ?? (p.action === 'pause' ? 'back' : null)) { // the pause button closes what it opened
+        case 'up': select(t.sel - 1); break;
+        case 'down': select(t.sel + 1); break;
+        case 'left':
           if (t.name === 'songbook') { bookSelect(bookSel - 1); break; }
           if (!adjust(-1)) return false; break;
-        case 'ArrowRight': case 'KeyD':
+        case 'right':
           if (t.name === 'songbook') { bookSelect(bookSel + 1); break; }
           if (!adjust(1)) return false; break;
-        case 'Enter': case 'Space': case 'NumpadEnter': confirm(t.sel); break;
-        case 'Escape': if (s.onEsc) { sound('back'); s.onEsc(); } break;
+        case 'ok': confirm(t.sel); break;
+        case 'back': if (s.onEsc) { sound('back'); s.onEsc(); } break;
         default: return false;
       }
-      e.preventDefault();
       return true;
     },
   };

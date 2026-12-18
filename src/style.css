@@ -1681,3 +1681,83 @@ body {
   opacity: 0; transition: opacity 0.2s; z-index: 50;
 }
 #cheat-note.show { opacity: 1; }
+
+/* ---- buttons on screen (ui/glyphs.js): key caps for the keyboard, bare round buttons for a controller ---- */
+#ui kbd .arrow { width: 1.25em; height: 1.25em; fill: currentColor; }
+#ui kbd.pad { min-width: 1.55em; padding: 0; border-color: transparent; background: none; }
+#ui kbd.pad .arrow { width: 1.6em; height: 1.6em; }
+.scr-nav kbd, #levelup .lu-hint kbd, .cb-heavy kbd { vertical-align: middle; }
+#ui .caps { display: inline-flex; gap: 0.2em; }
+.mk { display: contents; }
+/* a dark rim: thin shapes (△ ○) must read on pale crosswalks too */
+.combo .keys .arrow, .beat .arrow, #hud-toast .arrow { stroke: rgba(20, 19, 15, 0.85); stroke-width: 4; paint-order: stroke; overflow: visible; }
+.combo .keys .arrow.big { width: 1.35em; height: 1.35em; stroke-width: 2.5; }
+.combo.ready:not(.try) .keys .arrow { fill: #b5ae9f; }
+.combo.ready:not(.try) .keys b.done .arrow { fill: var(--lamp); }
+.combo.ready:not(.try) .keys b.next .arrow { fill: #f3ead6; }
+#hud-toast .mk .arrow, .scr-combos .mk .arrow { width: 1em; height: 1em; fill: currentColor; vertical-align: -0.12em; }
+.qte-key .arrow, .qte-next .arrow { display: block; width: 1em; height: 1em; fill: currentColor; }
+.qte-key .arrow { filter: drop-shadow(0 0 0.12em var(--c, #fff)); }
+#cutscene .cs-skip .arrow { vertical-align: -0.35em; }
+#cutscene .cs-skip kbd.pad { border: 0; }
+/* inside a sentence: the size of the words around it */
+#tut-hint .tut-text kbd, #tut-hint .tut-sub kbd, .qt-rows kbd { min-width: 1.4em; height: 1.4em; padding: 0 0.3em; font-size: 0.9em; vertical-align: middle; position: relative; top: -0.1em; }
+#tut-hint .tut-text kbd { color: var(--lamp); }
+
+/* sound still locked by the browser (main.js): a controller press may not be allowed to start it */
+#sound-note {
+  position: absolute; z-index: 30; left: 50%; bottom: 1.2em; transform: translateX(-50%);
+  padding: 0.5em 3em; font-size: 0.95em; font-style: italic; letter-spacing: 0.06em; color: var(--lamp);
+  background: var(--smudge) center / 100% 100% no-repeat;
+}
+
+/* ---- controls pages (ui/screens.js, ui/controlsArt.js): the device in charcoal left, what each button does
+   right. The selected row lights its button on the drawing like an ember ---- */
+#screen.controls .scr-card {
+  display: grid;
+  grid-template: 'sub sub' 'head head' 'art menu' 'foot foot' / auto auto;
+  column-gap: 3.2em;
+  justify-items: center;
+  align-items: center;
+  padding: 2.2em 4.5em 1.8em;
+}
+#screen.controls .scr-sub { grid-area: sub; }
+#screen.controls .scr-head { grid-area: head; margin: 0 0 0.5em; font-size: 2.6em; }
+#screen.controls .scr-nav { grid-area: foot; margin-top: 1.4em; }
+#screen.controls .scr-card:has(.waiting) .scr-nav { visibility: hidden; } /* the next press is taken, whatever it is */
+.ctl-side { grid-area: art; display: flex; flex-direction: column; align-items: center; gap: 1em; }
+.ctl-art { background: var(--art) center / 100% 100% no-repeat; }
+.ctl-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ctl-art.pad { width: min(38em, 46vw); }
+.ctl-art.keys { width: min(45em, 52vw); }
+.ctl-b .bd { fill: rgba(20, 19, 15, 0.35); stroke: rgba(138, 132, 120, 0.3); stroke-width: 1; transition: fill 0.2s, stroke 0.2s; }
+.ctl-b .bd.in { fill: none; }
+.ctl-b .gl { fill: var(--fog-deep); transition: fill 0.2s; }
+.ctl-art.keys .ctl-b:not(.used) .gl { opacity: 0; } /* a key that does nothing has lost its name to the dust */
+.ctl-b .em { opacity: 0; transition: opacity 0.25s; }
+.ctl-b.used .bd { fill: rgba(20, 19, 15, 0.7); stroke: rgba(207, 200, 186, 0.6); }
+.ctl-b.used .gl { fill: var(--smoke); }
+.ctl-b.lit .bd { fill: rgba(74, 50, 22, 0.75); stroke: #f0c98a; stroke-width: 1.6; }
+.ctl-b.lit .gl { fill: #fff3d6; }
+.ctl-b.lit .em { opacity: 0.9; }
+.ctl-draw.waiting .ctl-b.lit .em { animation: ctl-breathe 0.6s ease-in-out infinite alternate; }
+@keyframes ctl-breathe { from { opacity: 0.25; } to { opacity: 1; } }
+.ctl-walk { fill: var(--smoke); font: italic 600 13px var(--serif); letter-spacing: 0.06em; text-anchor: middle; }
+.ctl-about { margin: 0; min-height: 1.3em; font-size: 0.95em; font-style: italic; letter-spacing: 0.04em; color: var(--fog); }
+.ctl-about.on { color: var(--lamp); }
+#screen.controls .scr-menu { grid-area: menu; gap: 0; align-items: stretch; }
+#screen.controls .scr-menu h4 {
+  margin: 0.7em 1.2em 0.15em; min-height: 0.6em; text-align: left; font-weight: 400; font-size: 0.72em;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--lamp); opacity: 0.8;
+}
+#screen.controls .scr-menu h4:first-child { margin-top: 0; }
+#screen.controls .scr-menu button { min-width: 15em; padding: 0.16em 1em; font-size: 1.05em; letter-spacing: 0.06em; text-align: left; }
+#screen.controls .scr-menu button.sel::before { opacity: 0.45; }
+#screen.controls .scr-menu .scr-val { display: grid; justify-items: end; align-items: center; min-height: 1.55em; }
+#screen.controls .scr-menu kbd { font-size: 0.8em; }
+#screen.controls .scr-menu button.sel kbd { color: #fff3d6; border-color: var(--lamp); }
+/* waiting for a button: a thread of light burning down (screens.js CAPTURE_MS) */
+.ctl-wait { width: 5em; height: 0.22em; border-radius: 1em; background: var(--lamp); box-shadow: 0 0 0.6em var(--lamp); transform-origin: right; animation: ctl-burn 5s linear forwards; }
+@keyframes ctl-burn { to { transform: scaleX(0.02); opacity: 0.5; } }
+#ui.calm .ctl-wait { animation-duration: 5s !important; } /* it is a clock, not decoration */
+@media (prefers-reduced-motion: reduce) { .ctl-draw.waiting .ctl-b.lit .em { animation: none; } }

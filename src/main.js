@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { MINIBOSS, SIM, PLAYER, INSTRUMENT_INFO, SKILLS, COMBO_ORDER, SPECIALS, CAGES, BOSS, GROOVE, LANDMARK, CINEMATIC, TUTORIAL_OPENING, INSTRUMENTS } from './config.js';
 import { createInput } from './core/input.js';
+import { createBindings } from './core/bindings.js';
+import { connectGlyphs } from './ui/glyphs.js';
 import { createEvents } from './core/events.js';
 import { createIsoCamera } from './world/camera.js';
 import { buildZone } from './world/level.js';
@@ -424,7 +426,9 @@ async function leaveZone(next) {
   if (!leaving) veilEl.className = '';
 }
 
-const input = createInput();
+const bindings = createBindings();
+const input = createInput(bindings);
+connectGlyphs(bindings, input); // the buttons on screen follow the bindings and the device in use
 const vfx = createVfx(scene);
 const portal = createPortal(scene);
 const scars = vfx.kit.scars; // burns left on the floor by hits
@@ -449,7 +453,7 @@ const enemyBars = createEnemyBars(document.getElementById('ui'));
 const edgeMarks = createEdgeMarkers(document.getElementById('ui')); // off-screen cages / mini-bosses on the screen edge
 const drops = createSoundDrops(scene, events); // killed enemies drop Sound
 const heartGain = createHeartGain(document.getElementById('ui'), events, { camera: iso.camera, player }); // muffler/rammer kill: light flies to a HUD heart
-const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
+const levelUp = createLevelUp(document.getElementById('ui'), events, combat, input); // Sound bar + upgrade cards
 const levelFx = createLevelUpVfx(scene, vfx); // gold light on the kid before the level-up cards
 events.on('levelUpFx', () => levelFx.play(player));
 // The starting quest's forced steps (keepDetail 3.1): the world holds still until the shown key is pressed
@@ -483,7 +487,7 @@ function updateVeil() {
 }
 // Starting quest (fenced, New game) + first-time hints (stage goal, minimap, exit): world/tutorial.js
 const tutorial = createTutorial({
-  root: document.getElementById('ui'), events, scene, enemies, levelUp, combat,
+  root: document.getElementById('ui'), events, input, scene, enemies, levelUp, combat,
   slowmo,
   setCinema,
   fxBusy: () => vfx.busy,
@@ -675,6 +679,7 @@ const screens = createScreens(
     owned: [...combat.instruments.owned],
   }),
   settings,
+  { bindings, input },
 );
 
 function setPaused(v) {
@@ -725,23 +730,47 @@ const CHEATS = {
 window.addEventListener('keydown', (e) => {
   const cheatKey = import.meta.env.DEV && CHEATS[e.code];
   if (cheatKey) e.preventDefault(); // no browser help / find bar
-  if (e.repeat) return;
-  if (cheatKey && !cutscene.active && !screens.isOpen && !dying) {
-    CHEATS[e.code]();
-    return;
-  }
-  if (cutscene.active) {
-    cutscene.handleKey(e);
-    return;
-  }
-  if (screens.isOpen) {
-    screens.handleKey(e);
-    return;
-  }
-  if (e.code === 'Escape' && !dying && !leaving) { setPaused(true); screens.open('pause'); }
+  if (cheatKey && !e.repeat && !cutscene.active && !screens.isOpen && !dying) CHEATS[e.code]();
 });
-// Auto-pause when the tab loses focus.
-window.addEventListener('blur', () => { if (!screens.isOpen && !cutscene.active && !leaving) { setPaused(true); screens.open('pause'); } });
+input.onPress((p) => {
+  if (cutscene.active) {
+    if (!p.repeat) cutscene.handlePress(p);
+    return true;
+  }
+  if (screens.isOpen) return screens.handlePress(p);
+  // Esc pauses as well after a rebind, unless it was given another job
+  if (p.repeat || (p.action !== 'pause' && (p.action || p.code !== 'Escape')) || dying || leaving) return false;
+  setPaused(true);
+  screens.open('pause');
+  return true;
+});
+// Auto-pause when the tab loses focus or the controller in use disconnects.
+const autoPause = () => { if (!screens.isOpen && !cutscene.active && !leaving) { setPaused(true); screens.open('pause'); } };
+window.addEventListener('blur', autoPause);
+input.onPadLost(autoPause);
+// Browsers start sound on a key or a click; a controller press may not count. Then say how to turn it on.
+input.onGesture(audio.unlock);
+const soundNote = document.createElement('div');
+soundNote.id = 'sound-note';
+soundNote.setAttribute('role', 'status');
+soundNote.hidden = true;
+soundNote.textContent = 'The sound is still locked · click once or press any key';
+document.getElementById('ui').append(soundNote);
+let soundAsked = 0; // when a controller press last tried to start the sound
+input.onPress((p) => {
+  if (p.device === 'pad' && audio.context?.state !== 'running') {
+    audio.unlock();
+    soundAsked ||= performance.now();
+  }
+  return false;
+}, { early: true });
+/** Per frame: the note shows once the browser had its chance to start the sound, and goes when it runs. */
+function updateSoundNote(now) {
+  const locked = soundAsked > 0 && audio.context?.state !== 'running';
+  if (!locked) soundAsked = 0;
+  const show = locked && now - soundAsked > 600;
+  if (soundNote.hidden === show) soundNote.hidden = !show;
+}
 
 // Dev readout: hidden by default so it does not cover the HUD; ?debug shows it.
 const debugEl = document.getElementById('debug');
@@ -790,7 +819,7 @@ function step(dt) {
     input.endStep();
     return;
   }
-  player.update(dt, input.moveAxis(), input.dashPressed(), iso, level.colliders);
+  player.update(dt, input.moveAxis(), input.wasPressed('dash'), iso, level.colliders);
   const dashing = player.state.dashTime > 0;
   if (dashing && !dashWas) vfx.dashStart(player.position, player.state.dashDir);
   if (dashing) vfx.dashStep(player.position, player.state.dashDir);
@@ -821,6 +850,8 @@ let fps = 60;
 function frame(now) {
   const frameDt = Math.min((now - last) / 1000, SIM.maxFrameDt);
   last = now;
+  input.poll(now);
+  updateSoundNote(now);
   fps += (1 / Math.max(frameDt, 1e-3) - fps) * 0.05;
   portal.update(frameDt, iso.camera);
   if (leaving) {
@@ -907,7 +938,7 @@ requestAnimationFrame(frame);
 // Dev-only handle for browser verification.
 if (import.meta.env.DEV) window.__game = {
   tutorial,
-  cutscene,
+  cutscene, input, bindings,
     player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, bloom, renderer, swirl, cine, levelFx, audio, vfx,
     get level() { return level; },
     get zoneId() { return zoneId; },

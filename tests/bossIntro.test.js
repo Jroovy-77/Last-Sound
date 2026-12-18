@@ -49,7 +49,7 @@ describe('introPose', () => {
 
 describe('createBossIntro', () => {
   const noKeys = { wasPressed: () => false };
-  const space = { wasPressed: (k) => k === 'Space' };
+  const space = { wasPressed: (k) => k === 'skip' };
 
   it('calls onLand once when it lands', () => {
     let lands = 0;

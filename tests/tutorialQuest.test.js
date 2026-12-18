@@ -68,11 +68,11 @@ describe('tutorial quest', () => {
     const t = setup();
     const { quest, spawned, killAll } = t;
     quest.start();
-    expect(quest.text).toBe('Play the chords: ↑ ↓ ← → 0/4');
+    expect(quest.text).toBe('Play the chords: {atkUp} {atkDown} {atkLeft} {atkRight} 0/4');
     killAll(spawned.slice(0, 1));
-    expect(quest.text).toBe('Play the chords: ↑ ↓ ← → 1/4');
+    expect(quest.text).toBe('Play the chords: {atkUp} {atkDown} {atkLeft} {atkRight} 1/4');
     killAll(spawned.slice(1, 4));
-    expect(quest.text).toBe('Dash: Shift');
+    expect(quest.text).toBe('Dash: {dash}');
     quest.update(0.1, { dashing: true });
     expect(quest.text).toBe('Choose a skill');
     t.events.emit('cardPick', { index: 0 });
@@ -83,14 +83,14 @@ describe('tutorial quest', () => {
     killAll(spawned.slice(5, 7));
     expect(quest.text).toBe('Choose an instrument');
     t.events.emit('cardPick', { index: 0 });
-    expect(quest.text).toBe('Switch instrument: Q / E');
+    expect(quest.text).toBe('Switch instrument: {prev} {next}');
   });
 
   it('ignores kills of other enemies', () => {
     const t = setup();
     playTo(t, 'bar');
     t.events.emit('kill', { enemy: {} });
-    expect(t.quest.text).toBe('Play the chords: ↑ ↓ ← → 0/4');
+    expect(t.quest.text).toBe('Play the chords: {atkUp} {atkDown} {atkLeft} {atkRight} 0/4');
   });
 
   it('respawns a target when the combo step runs out of monsters', () => {
@@ -135,12 +135,12 @@ describe('tutorial quest', () => {
     const t = setup({ opts: { barCount: 5, barSpawn: false } });
     t.quest.start();
     expect(t.calls.spawn).toEqual([]); // nothing spawned for the bar itself
-    expect(t.quest.text).toBe('Play the chords: ↑ ↓ ← → 0/5');
+    expect(t.quest.text).toBe('Play the chords: {atkUp} {atkDown} {atkLeft} {atkRight} 0/5');
     const groupA = [{}, {}, {}];
     t.quest.adopt(groupA);
     t.killAll(groupA);
     t.events.emit('kill', { enemy: {} }); // not the quest's
-    expect(t.quest.text).toBe('Play the chords: ↑ ↓ ← → 3/5');
+    expect(t.quest.text).toBe('Play the chords: {atkUp} {atkDown} {atkLeft} {atkRight} 3/5');
     const groupB = [{}, {}];
     t.quest.adopt(groupB);
     t.killAll(groupB);

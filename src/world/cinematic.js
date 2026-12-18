@@ -188,7 +188,7 @@ export function createCinematic(root, cfg = CINEMATIC) {
     /** Advance (sim time). Space skips the rest. */
     update(dt, input) {
       if (!run) return;
-      if (input?.wasPressed('Space')) { finish(); return; }
+      if (input?.wasPressed('skip')) { finish(); return; }
       run.t += dt;
       if (run.t >= run.total) { finish(); return; }
       const p = cinePose(run.t, run.shots, run.home, run.cfg);
