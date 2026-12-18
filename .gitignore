@@ -8,3 +8,6 @@ Context/archive/edit-log/.edit-log-*.tmp
 
 # brainstorming visual companion mockups
 .superpowers/
+
+# pitch video (too big for GitHub; see pitch-media/slides-new/HANDOFF.md)
+pitch-media/slides-new/gameplay.mp4

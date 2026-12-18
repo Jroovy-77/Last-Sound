@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LAST SOUND · Present</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body.idle { cursor: none; }
+  #slide, #video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  #video { display: none; }
+  body.playing #video { display: block; }
+  #hint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 10px 18px;
+    font: 15px/1.4 system-ui, sans-serif; color: #e8dcc2; background: rgba(20,18,15,.85);
+    border: 1px solid #8a6a3a; border-radius: 8px; transition: opacity .6s; pointer-events: none; }
+  #hint.hide { opacity: 0; }
+</style>
+</head>
+<body>
+<img id="slide" alt="">
+<video id="video" src="gameplay.mp4" preload="auto" playsinline></video>
+<div id="hint">F = full screen · → / Space / click = next · ← = back · on slide 10, → plays the video</div>
+<script>
+  const TOTAL = 18, VIDEO_SLIDE = 10;
+  const slide = document.getElementById('slide');
+  const video = document.getElementById('video');
+  const pad = (n) => String(n).padStart(2, '0');
+  const src = (n) => `slide-${pad(n)}.png`;
+  for (let n = 1; n <= TOTAL; n++) new Image().src = src(n); // preload
+
+  let n = Math.min(TOTAL, Math.max(1, parseInt(location.hash.slice(1)) || 1));
+  let playing = false;
+
+  function show(k) {
+    n = Math.min(TOTAL, Math.max(1, k));
+    stopVideo();
+    slide.src = src(n);
+    history.replaceState(null, '', '#' + n);
+  }
+  function startVideo() { playing = true; document.body.classList.add('playing'); video.currentTime = 0; video.play(); }
+  function stopVideo() { playing = false; document.body.classList.remove('playing'); video.pause(); }
+
+  function next() {
+    if (n === VIDEO_SLIDE && !playing) return startVideo();
+    if (n < TOTAL) show(n + 1);
+  }
+  function back() {
+    if (playing) return stopVideo();
+    if (n > 1) show(n - 1);
+  }
+
+  let typed = '';
+  addEventListener('keydown', (e) => {
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', 'Enter'].includes(k) && !typed) { e.preventDefault(); next(); }
+    else if (k === ' ') { e.preventDefault(); if (playing) video.paused ? video.play() : video.pause(); else next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); back(); }
+    else if (k === 'Home') show(1);
+    else if (k === 'End') show(TOTAL);
+    else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else if (/^[0-9]$/.test(k)) { typed += k; clearTimeout(window.__t); window.__t = setTimeout(() => (typed = ''), 1500); }
+    if (k === 'Enter' && typed) { show(parseInt(typed)); typed = ''; }
+  });
+  addEventListener('click', (e) => { if (e.button === 0) next(); });
+  addEventListener('contextmenu', (e) => { e.preventDefault(); back(); });
+  video.addEventListener('ended', () => show(VIDEO_SLIDE + 1));
+
+  let idle;
+  const hint = document.getElementById('hint');
+  addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2000); });
+  setTimeout(() => hint.classList.add('hide'), 5000);
+
+  slide.onerror = () => {
+    hint.classList.remove('hide');
+    hint.textContent = 'Slides not found. Open present.html straight from its folder in Chrome or Edge (double-click it in File Explorer).';
+  };
+
+  show(n);
+</script>
+</body>
+</html>
