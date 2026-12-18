@@ -4,9 +4,10 @@
 
 ## ดึงไฟล์มาเครื่องตัวเอง
 
+อยู่บน `main` แล้ว
+
 ```
-git fetch origin
-git checkout pitch-slides
+git checkout main
 git pull
 ```
 
