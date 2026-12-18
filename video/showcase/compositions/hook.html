@@ -1,0 +1,45 @@
+<template id="hook-template">
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:transparent;font-family:"EB Garamond",serif}
+#hook-stage{position:absolute;inset:0;overflow:hidden}
+.mv,.crop,.cam{position:absolute;inset:0}
+.crop{transform:scale(1.04);transform-origin:50% 100%}
+.cam video,.cam img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.fx{position:absolute;inset:0;pointer-events:none;opacity:0}
+.fx-white{background:radial-gradient(ellipse 70% 70% at 50% 45%,#fffaf0 0%,#f7e8cc 62%,#ead3a6 100%)}
+.fx-black{background:#000}
+.co{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.co-shade{position:absolute;left:0;bottom:0;width:1500px;height:520px;opacity:0;background:radial-gradient(ellipse 52% 48% at 26% 74%,rgba(20,19,15,.82) 0%,rgba(20,19,15,.55) 45%,rgba(20,19,15,0) 100%)}
+.co-in{position:absolute;left:150px;bottom:170px;display:flex;align-items:center;gap:30px;opacity:0}
+.co-keys{display:flex;gap:12px;flex:none}
+.key{min-width:76px;height:76px;padding:0 18px;border-radius:14px;background:rgba(20,19,15,.9);border:2px solid rgba(207,200,186,.55);color:#d9a35b;font:600 34px/72px "EB Garamond",serif;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.key svg{width:40px;height:40px;fill:currentColor}
+.co-txt{display:flex;flex-direction:column}
+.co-main{color:#f1eadc;font:500 54px/1.08 "EB Garamond",serif;text-shadow:0 2px 14px rgba(0,0,0,.7);white-space:nowrap}
+.co-sub{color:#d6cfc1;font:400 32px/1.2 "EB Garamond",serif;margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.7);white-space:nowrap}
+.co-sub b{color:#d9a35b;font-weight:600}
+.curtain{position:absolute;top:-20px;width:1010px;height:1120px;background:
+  linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 80%,rgba(0,0,0,.55) 100%),
+  repeating-linear-gradient(90deg,#2a0709 0px,#5c1419 22px,#7a1f24 34px,#4a0f13 50px,#2a0709 72px)}
+.curtain.l{left:-1010px;box-shadow:12px 0 30px rgba(0,0,0,.6)}
+.curtain.r{left:1920px;box-shadow:-12px 0 30px rgba(0,0,0,.6)}
+.row-hi{position:absolute;left:760px;width:420px;height:30px;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(217,163,91,.75) 0%,rgba(217,163,91,0) 100%)}
+</style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hook-stage">
+    <div class="mv" data-layout-allow-overflow id="hook-m0" style="z-index:1"><div class="crop"><div class="cam" id="hook-c0">
+      <video id="hook-v0" class="clip" src="assets/video/foot8.mp4" data-start="0" data-duration="4.3" data-media-start="60" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div data-layout-allow-occlusion class="fx fx-white" id="hook-flash" style="z-index:40"></div>
+    <div data-layout-allow-occlusion class="fx fx-white" id="hook-white" style="z-index:41"></div>
+    <div data-layout-allow-occlusion class="fx fx-black" id="hook-black" style="z-index:42"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#hook-c0",{scale:1,transformOrigin:"50% 45%"},{scale:1.14,transformOrigin:"50% 45%",duration:0.85,ease:"power3.in",immediateRender:false},3.45);
+    tl.fromTo("#hook-black",{opacity:0},{opacity:1,duration:0.8,ease:"power2.in",immediateRender:false},3.45);
+    tl.set({}, {}, 4.3);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

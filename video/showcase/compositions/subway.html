@@ -1,0 +1,73 @@
+<template id="subway-template">
+  <style>
+#root{position:absolute;inset:0;overflow:hidden;background:transparent;font-family:"EB Garamond",serif}
+#subway-stage{position:absolute;inset:0;overflow:hidden}
+.mv,.crop,.cam{position:absolute;inset:0}
+.crop{transform:scale(1.04);transform-origin:50% 100%}
+.cam video,.cam img{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+.fx{position:absolute;inset:0;pointer-events:none;opacity:0}
+.fx-white{background:radial-gradient(ellipse 70% 70% at 50% 45%,#fffaf0 0%,#f7e8cc 62%,#ead3a6 100%)}
+.fx-black{background:#000}
+.co{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+.co-shade{position:absolute;left:0;bottom:0;width:1500px;height:520px;opacity:0;background:radial-gradient(ellipse 52% 48% at 26% 74%,rgba(20,19,15,.82) 0%,rgba(20,19,15,.55) 45%,rgba(20,19,15,0) 100%)}
+.co-in{position:absolute;left:150px;bottom:170px;display:flex;align-items:center;gap:30px;opacity:0}
+.co-keys{display:flex;gap:12px;flex:none}
+.key{min-width:76px;height:76px;padding:0 18px;border-radius:14px;background:rgba(20,19,15,.9);border:2px solid rgba(207,200,186,.55);color:#d9a35b;font:600 34px/72px "EB Garamond",serif;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.key svg{width:40px;height:40px;fill:currentColor}
+.co-txt{display:flex;flex-direction:column}
+.co-main{color:#f1eadc;font:500 54px/1.08 "EB Garamond",serif;text-shadow:0 2px 14px rgba(0,0,0,.7);white-space:nowrap}
+.co-sub{color:#d6cfc1;font:400 32px/1.2 "EB Garamond",serif;margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.7);white-space:nowrap}
+.co-sub b{color:#d9a35b;font-weight:600}
+.curtain{position:absolute;top:-20px;width:1010px;height:1120px;background:
+  linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 80%,rgba(0,0,0,.55) 100%),
+  repeating-linear-gradient(90deg,#2a0709 0px,#5c1419 22px,#7a1f24 34px,#4a0f13 50px,#2a0709 72px)}
+.curtain.l{left:-1010px;box-shadow:12px 0 30px rgba(0,0,0,.6)}
+.curtain.r{left:1920px;box-shadow:-12px 0 30px rgba(0,0,0,.6)}
+.row-hi{position:absolute;left:760px;width:420px;height:30px;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(217,163,91,.75) 0%,rgba(217,163,91,0) 100%)}
+</style>
+  <div id="root" data-composition-id="subway" data-width="1920" data-height="1080">
+    <div id="subway-stage">
+    <div class="mv" data-layout-allow-overflow id="subway-m0" style="z-index:1"><div class="crop"><div class="cam" id="subway-c0">
+      <video id="subway-v0" class="clip" src="assets/video/foot3.mp4" data-start="0" data-duration="5" data-media-start="11.6" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div class="mv" data-layout-allow-overflow id="subway-m1" style="z-index:2"><div class="crop"><div class="cam" id="subway-c1">
+      <video id="subway-v1" class="clip" src="assets/video/foot4.mp4" data-start="4.7" data-duration="3.8" data-media-start="3.4" data-track-index="2" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div class="mv" data-layout-allow-overflow id="subway-m2" style="z-index:3"><div class="crop"><div class="cam" id="subway-c2">
+      <video id="subway-v2" class="clip" src="assets/video/foot4.mp4" data-start="8.2" data-duration="2.4" data-media-start="12.6" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div class="mv" data-layout-allow-overflow id="subway-m3" style="z-index:4"><div class="crop"><div class="cam" id="subway-c3">
+      <video id="subway-v3" class="clip" src="assets/video/foot5.mp4" data-start="10.6" data-duration="3.2" data-media-start="8.4" data-track-index="2" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div class="mv" data-layout-allow-overflow id="subway-m4" style="z-index:5"><div class="crop"><div class="cam" id="subway-c4">
+      <video id="subway-v4" class="clip" src="assets/video/foot5.mp4" data-start="13.5" data-duration="1.6" data-media-start="26.4" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div class="mv" data-layout-allow-overflow id="subway-m5" style="z-index:6"><div class="crop"><div class="cam" id="subway-c5">
+      <video id="subway-v5" class="clip" src="assets/video/foot5.mp4" data-start="15.1" data-duration="3.4" data-media-start="33.2" data-track-index="2" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div class="mv" data-layout-allow-overflow id="subway-m6" style="z-index:7"><div class="crop"><div class="cam" id="subway-c6">
+      <video id="subway-v6" class="clip" src="assets/video/foot5.mp4" data-start="18.067" data-duration="3.4" data-media-start="43" data-track-index="1" data-hf-media-start-basis="local" muted playsinline></video>
+    </div></div></div>
+    <div data-layout-allow-occlusion class="fx fx-white" id="subway-flash" style="z-index:40"></div>
+    <div data-layout-allow-occlusion class="fx fx-white" id="subway-white" style="z-index:41"></div>
+    <div data-layout-allow-occlusion class="fx fx-black" id="subway-black" style="z-index:42"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#subway-white",{opacity:1},{opacity:0,duration:0.75,ease:"power2.out",immediateRender:false},0);
+    tl.fromTo("#subway-m0",{x:0},{x:-1920,duration:0.3,ease:"power3.inOut",immediateRender:false},4.7);
+    tl.fromTo("#subway-m1",{x:1920},{x:0,duration:0.3,ease:"power3.inOut",immediateRender:false},4.7);
+    tl.fromTo("#subway-m1",{x:0},{x:1920,duration:0.3,ease:"power3.inOut",immediateRender:false},8.2);
+    tl.fromTo("#subway-m2",{x:-1920},{x:0,duration:0.3,ease:"power3.inOut",immediateRender:false},8.2);
+    tl.fromTo("#subway-flash",{opacity:0},{opacity:0.88,duration:0.1,ease:"power2.in",immediateRender:false},10.5);
+    tl.fromTo("#subway-flash",{opacity:0.88},{opacity:0,duration:0.38,ease:"power2.out",immediateRender:false},10.6);
+    tl.fromTo("#subway-m3",{x:0},{x:-1920,duration:0.3,ease:"power3.inOut",immediateRender:false},13.5);
+    tl.fromTo("#subway-m4",{x:1920},{x:0,duration:0.3,ease:"power3.inOut",immediateRender:false},13.5);
+    tl.fromTo("#subway-flash",{opacity:0},{opacity:0.88,duration:0.1,ease:"power2.in",immediateRender:false},15);
+    tl.fromTo("#subway-flash",{opacity:0.88},{opacity:0,duration:0.38,ease:"power2.out",immediateRender:false},15.1);
+    tl.fromTo("#subway-m6",{opacity:0},{opacity:1,duration:0.45,ease:"power1.inOut",immediateRender:false},18.067);
+    tl.set({}, {}, 21.467);
+    window.__timelines["subway"] = tl;
+  </script>
+</template>

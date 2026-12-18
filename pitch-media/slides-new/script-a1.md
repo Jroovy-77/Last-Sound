@@ -1,6 +1,6 @@
 # LAST SOUND: บทพูดประกอบสไลด์ (ภาษาอังกฤษระดับ A1)
 
-บทนี้เขียนให้ตรงกับ `LAST-SOUND-Pitch.pdf` ทั้ง 18 หน้า
+บทนี้เขียนให้ตรงกับ `LAST-SOUND-Pitch.pdf` ทั้ง 17 หน้า
 ประโยคสั้น ใช้คำง่าย ทุกข้อความเช็กกับเกมจริงแล้ว
 
 ---
@@ -73,7 +73,25 @@ You don't need a controller.
 
 ---
 
-## 05 · Movement & dash
+## 05 · Learn by playing
+
+**English**
+Your first stage teaches you. At the start, the world stops.
+It waits for you.
+Press one key at a time: up, down, left, right.
+Then press Shift to dash.
+You can't lose in this part.
+
+**คำแปล**
+ด่านแรกจะสอนคุณเล่น ตอนเริ่มเกม โลกจะหยุดนิ่ง
+มันรอคุณอยู่
+กดทีละปุ่ม ขึ้น ลง ซ้าย ขวา
+จากนั้นกด Shift เพื่อพุ่ง
+ช่วงนี้คุณแพ้ไม่ได้
+
+---
+
+## 06 · Movement & dash
 
 **English**
 Walk with W, A, S, D.
@@ -89,7 +107,7 @@ Use it to get away from danger.
 
 ---
 
-## 06 · Hit & combo
+## 07 · Hit & combo
 
 **English**
 Press one arrow key. You play one note and hit.
@@ -105,7 +123,23 @@ For example, up, right, up makes Push Wave.
 
 ---
 
-## 07 · Read the minimap
+## 08 · Three instruments, three elements
+
+**English**
+Each instrument has an element.
+The guitar is lightning. It jumps from monster to monster.
+The drum is earth. It cracks the street around you.
+The flute is ice. The ice shield freezes monsters.
+
+**คำแปล**
+เครื่องดนตรีแต่ละชิ้นมีธาตุของตัวเอง
+กีตาร์คือสายฟ้า มันกระโดดจากมอนตัวหนึ่งไปอีกตัว
+กลองคือดิน มันทำให้พื้นถนนรอบตัวคุณแตก
+ขลุ่ยคือน้ำแข็ง โล่น้ำแข็งแช่แข็งมอนสเตอร์
+
+---
+
+## 09 · Read the minimap
 
 **English**
 Look at the small map.
@@ -121,7 +155,7 @@ You choose where to go.
 
 ---
 
-## 08 · Events
+## 10 · Events
 
 **English**
 Go to an event. A ring closes around you.
@@ -139,7 +173,25 @@ Pick a new skill.
 
 ---
 
-## 09 · EXP & upgrades
+## 11 · Mini-bosses
+
+**English**
+There are two mini-bosses.
+The Hush is in Stage 1. It makes a big sweep. Watch the warning and dash away.
+Iron Bellow is in Stage 2. It makes a storm, then it runs at you.
+In Stage 3, you meet both of them.
+Then you fight the final boss. It is strong and fast.
+
+**คำแปล**
+เกมมีมินิบอส 2 ตัว
+The Hush อยู่ด่าน 1 มันปัดเป็นวงกว้าง ดูสัญญาณเตือนแล้วพุ่งหลบ
+Iron Bellow อยู่ด่าน 2 มันสร้างพายุ แล้วพุ่งชนคุณ
+ด่าน 3 คุณจะเจอทั้งสองตัว
+จากนั้นคุณจะสู้กับบอสใหญ่ ที่ทั้งอึดและเร็ว
+
+---
+
+## 12 · EXP & upgrades
 
 **English**
 Monsters drop notes.
@@ -155,7 +207,25 @@ The card makes a skill stronger.
 
 ---
 
-## 10 · See LAST SOUND in action
+## 13 · Feel & flow
+
+**English**
+Every hit shows a big number.
+Beat a big monster, and you get a heart back.
+A mini-boss gives you two hearts.
+When the stage is clear, the exit lights up.
+If you lose, you can continue from your last stage.
+
+**คำแปล**
+ทุกการโจมตีจะมีตัวเลขใหญ่ขึ้นมา
+เอาชนะมอนตัวใหญ่ คุณจะได้หัวใจคืน
+มินิบอสให้หัวใจ 2 ดวง
+เมื่อผ่านด่าน ทางออกจะส่องแสง
+ถ้าแพ้ คุณเล่นต่อจากด่านล่าสุดได้
+
+---
+
+## 14 · See LAST SOUND in action
 
 **English**
 Now, let's watch the game.
@@ -169,7 +239,7 @@ Look at the moves, the music and the combos.
 
 ---
 
-## 11 · Development process
+## 15 · Development process
 
 **English**
 This is how we made the game.
@@ -189,7 +259,7 @@ Five: we played, tested and fixed it many times.
 
 ---
 
-## 12 · AI tools
+## 16 · AI tools
 
 **English**
 We used four AI tools.
@@ -209,93 +279,7 @@ ElevenLabs สร้างเสียงพากย์
 
 ---
 
-## 13 · What we improved
-
-**English**
-After our last pitch, we made the game better.
-One: a new tutorial. You learn by playing.
-Two: bigger numbers and stronger hits.
-Three: each instrument has its own element.
-
-**คำแปล**
-หลังการนำเสนอครั้งก่อน เราทำให้เกมดีขึ้น
-หนึ่ง ฉากสอนเล่นใหม่ คุณเรียนรู้จากการเล่นจริง
-สอง ตัวเลขดาเมจใหญ่ขึ้น การโจมตีหนักขึ้น
-สาม เครื่องดนตรีแต่ละชิ้นมีธาตุของตัวเอง
-
----
-
-## 14 · Learn by playing
-
-**English**
-At the start, the world stops.
-It waits for you.
-Press one key at a time: up, down, left, right.
-Then press Shift to dash.
-You can't lose in this part.
-
-**คำแปล**
-ตอนเริ่มเกม โลกจะหยุดนิ่ง
-มันรอคุณอยู่
-กดทีละปุ่ม ขึ้น ลง ซ้าย ขวา
-จากนั้นกด Shift เพื่อพุ่ง
-ช่วงนี้คุณแพ้ไม่ได้
-
----
-
-## 15 · Three instruments, three elements
-
-**English**
-Each instrument has an element.
-The guitar is lightning. It jumps from monster to monster.
-The drum is earth. It cracks the street around you.
-The flute is ice. The ice shield freezes monsters.
-
-**คำแปล**
-เครื่องดนตรีแต่ละชิ้นมีธาตุของตัวเอง
-กีตาร์คือสายฟ้า มันกระโดดจากมอนตัวหนึ่งไปอีกตัว
-กลองคือดิน มันทำให้พื้นถนนรอบตัวคุณแตก
-ขลุ่ยคือน้ำแข็ง โล่น้ำแข็งแช่แข็งมอนสเตอร์
-
----
-
-## 16 · Mini-bosses
-
-**English**
-Now we have two mini-bosses.
-The Hush is in Stage 1. It makes a big sweep. Watch the warning and dash away.
-Iron Bellow is in Stage 2. It makes a storm, then it runs at you.
-In Stage 3, you meet both of them.
-Then you fight the final boss. It is stronger and faster now.
-
-**คำแปล**
-ตอนนี้เรามีมินิบอส 2 ตัว
-The Hush อยู่ด่าน 1 มันปัดเป็นวงกว้าง ดูสัญญาณเตือนแล้วพุ่งหลบ
-Iron Bellow อยู่ด่าน 2 มันสร้างพายุ แล้วพุ่งชนคุณ
-ด่าน 3 คุณจะเจอทั้งสองตัว
-จากนั้นคุณจะสู้กับบอสใหญ่ ตอนนี้บอสอึดขึ้นและเร็วขึ้น
-
----
-
-## 17 · Feel & flow
-
-**English**
-Every hit shows a big number.
-Beat a big monster, and you get a heart back.
-A mini-boss gives you two hearts.
-When the stage is clear, the exit lights up.
-If you lose, you can continue from your last stage.
-
-**คำแปล**
-ทุกการโจมตีจะมีตัวเลขใหญ่ขึ้นมา
-เอาชนะมอนตัวใหญ่ คุณจะได้หัวใจคืน
-มินิบอสให้หัวใจ 2 ดวง
-เมื่อผ่านด่าน ทางออกจะส่องแสง
-ถ้าแพ้ คุณเล่นต่อจากด่านล่าสุดได้
-
----
-
-## 18 · Thank you
+## 17 · Thank you
 
 **English**
 Thank you!

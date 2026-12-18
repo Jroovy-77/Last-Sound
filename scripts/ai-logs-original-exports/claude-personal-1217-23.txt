@@ -1,0 +1,374 @@
+Claude Code session export (rebuilt from local transcript)
+Session: Tutorial ขึ้นทุกครั้งที่กดเริ่มเกม
+Session ID: 5908dbb9-c12d-47f6-9bca-6ac9d034721e
+Account: Personal Claude account (not Bedrock)
+============================================================
+
+=== USER 2026-12-17T04:14:10.437Z ===
+Task (from the session that started this one):
+Background (from the session that started this one):
+Last Sound คือเกม JavaScript + three.js บนเบราว์เซอร์ (ห้ามใช้ game engine ตามกติกาแข่ง) ตอบผู้ใช้เป็นภาษาไทย ใช้ "ฉัน"/"คุณ" ไม่ใส่ครับ/ค่ะ อ่าน AGENTS.md ก่อน ระวัง: `src/world/tutorial.js`, `src/style.css`, `ai-logs/DEVLOG.md` มีการแก้ค้างที่ยังไม่ commit จาก session อื่น (บน main) อย่าเขียนทับหรือทิ้งส่วนนั้น ถ้าต้องแก้ tutorial.js ให้แก้เพิ่มบนของเดิมและแจ้งผู้ใช้ก่อน commit ไฟล์ที่มีงานคนอื่นปน main ล่าสุดอยู่ที่ commit d2eaf4f ยังไม่ push ทดสอบด้วย vite dev server (ใช้ preview vite-alt port 5178 ได้ถ้ามีใน .claude/launch.json)
+
+Task:
+ทำให้ tutorial ขึ้นทุกครั้งที่ผู้เล่นกดปุ่มเริ่มเกมบนหน้าเริ่มเกม (start screen) ของ Last Sound ตอนนี้ tutorial น่าจะขึ้นแค่ครั้งแรก (อาจมี flag เก็บใน localStorage หรือ state ที่บอกว่าเคยดูแล้ว) ให้หาว่าเก็บไว้ตรงไหน (ดู `src/world/tutorial.js`, โค้ดหน้าเริ่มเกม/เมนู และ `src/main.js` หรือไฟล์ที่เรียก tutorial) แล้วแก้ให้ทุกครั้งที่กดเริ่มเกมใหม่ tutorial จะเริ่มจากต้นเสมอ งานเสร็จเมื่อ: กดเริ่มเกม เล่นจน tutorial ผ่าน กลับไปหน้าเริ่มแล้วกดเริ่มอีกครั้ง (รวมถึง reload หน้า) tutorial ขึ้นอีก; vitest และ vite build ผ่าน; ตรวจในเบราว์เซอร์จริง
+
+Shared notes folder for this group of sessions (outside the repo; read siblings' notes there, leave hand-over notes or large findings there instead of pasting them into messages): C:\Users\Lenovo\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\side-session-notes\local_14241caa-f586-4dd2-9575-650420e6ef46
+
+=== ASSISTANT 2026-12-17T04:14:12.979Z [claude-opus-5-5] ===
+[tool_use Grep] {"pattern":"localStorage|tutorialDone|seenTutorial|tutorial","path":"src","output_mode":"content","-i":true,"glob":"!**/*.css","head_limit":60}
+
+=== USER 2026-12-17T04:14:13.162Z ===
+[tool_result] src\audio\audio.js:24:  tutorial: { decay: 0.6, pre: 0.005, damp: 6000, send: 0.18, bedHz: 180, bed: 0.010, hum: 60, far: false, tension: 0.3 },
+src\audio\devPanel.js:4:const ZONES = ['tutorial', 'stage1', 'stage2', 'stage3', 'theater'];
+src\config.js:303:  freeSpots: { tutorial: [[-6, 0]], theater: [[-10, 1]] },
+src\core\save.js:1:// Stage checkpoint in localStorage: written when a new stage is entered, read by "Continue".
+src\core\save.js:6:    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+src\core\save.js:12:  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* private mode: no save */ }
+src\core\save.js:16:  try { localStorage.removeItem(KEY); } catch { /* private mode */ }
+src\entities\spawner.js:39:    /** Start a stage's table (null = no spawning, e.g. the tutorial or the boss room). */
+src\main.js:14:import { createTutorial } from './world/tutorial.js';
+src\main.js:90:// Banner subtitle per zone: the tutorial room, the 3 stages, then the boss.
+src\main.js:93:  if (id === 'tutorial') return 'Prologue';
+src\main.js:180:  if (open && !exitOpen && minibosses.length) tutorial?.exitOpened(); // a stage exit opened (first time: hint)
+src\main.js:329:// First-time hints (beat keys, quest, minimap, exit, cards, first skill): world/tutorial.js
+src\main.js:330:const tutorial = createTutorial({ root: document.getElementById('ui'), events, skills: combat.skills, getQuest: () => (minibosses.length ? questText() : null),
+src\main.js:454:      tutorial.be… [ตัด 1429 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T04:14:14.902Z [claude-opus-5-5] ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\world\\tutorial.js","limit":120}
+
+=== USER 2026-12-17T04:14:14.990Z ===
+[tool_result] 1	// In-game hints, shown the first time each thing happens (not a separate room):
+2	// after the intro cutscene: beat keys → dash → the stage's quest → what the minimap marks mean;
+3	// later, on first sight: the open exit, the first upgrade cards, the first skill.
+4	// Each hint is shown once per player (localStorage). ?tutreset shows them all again.
+5	import { SKILLS } from '../config.js';
+6	
+7	const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
+8	const STORE = 'lastSound.tutSeen';
+9	const SHOW_FOR = 6; // seconds, for hints that only explain (no action to wait for)
+10	const SLOW = 0.3; // world speed while a hint is up (cards pause the game anyway)
+11	const EASE = 4; // per second: how fast the world eases into and out of the slow
+12	const PAD = 10; // px of light around the highlighted HUD part
+13	const GAP = 14; // px between the ring and its hint (and the screen edge)
+14	
+15	function loadSeen() {
+16	  try {
+17	    if (new URLSearchParams(location.search).has('tutreset')) localStorage.removeItem(STORE);
+18	    return new Set(JSON.parse(localStorage.getItem(STORE) || '[]'));
+19	  } catch { return new Set(); }
+20	}
+21	
+22	/**
+23	 * root: #ui · getQuest(): the stage's quest text or null · skills: combat.skills
+24	 */
+25	export function createTutorial({ root, events, skills, getQuest, blocked = () => false, player = null, camera = null }) {
+26	  const el = document.createElement('div');
+27	  el.id = 'tut-hint';
+28	  el.setAttribute('aria-live', 'polite');
+29	  el.innerHTML =… [ตัด 3814 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T04:14:15.639Z [claude-opus-5-5] ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\main.js","offset":440,"limit":30}
+
+=== USER 2026-12-17T04:14:15.667Z ===
+[tool_result] 440	const MENU_SOUND = { move: ['card_hover', { gain: 0.6 }], ok: ['card_pick', { gain: 0.7 }], back: ['card_hover', { gain: 0.5, rate: 0.8 }] };
+441	// Story cutscenes: intro after Start, outro after the boss (ui/cutscene.js). The sim stays paused.
+442	const cutscene = createCutscene(document.getElementById('ui'), { audio: () => audio.context, volume: () => settings.sfx });
+443	const screens = createScreens(
+444	  document.getElementById('ui'),
+445	  {
+446	    hasSave: () => !!readSave(),
+447	    continue: () => {
+448	      const saved = readSave();
+449	      if (!saved || !ZONES[saved.zone]) return;
+450	      restore(saved);
+451	      loadZone(saved.zone);
+452	      checkpoint = snapshot();
+453	      setPaused(false);
+454	      tutorial.begin();
+455	    },
+456	    start: () => {
+457	      clearSave();
+458	      restore(freshStart);
+459	      checkpoint = freshStart;
+460	      if (zoneId !== firstZone) loadZone(firstZone);
+461	      cutscene.play('intro').then(() => { setPaused(false); tutorial.begin(); });
+462	    },
+463	    resume: () => setPaused(false),
+464	    restart: () => { restartStage(); setPaused(false); },
+465	    quit: () => { restore(freshStart); checkpoint = freshStart; loadZone(firstZone); },
+466	    sound: (k) => audio.play(...MENU_SOUND[k]),
+467	    changed: () => { applySettings(); saveSettings(settings); },
+468	  },
+469	  () => ({ title: ZONES[zoneId].name, sub: zoneSubtitle(zoneId) }),
+
+=== ASSISTANT 2026-12-17T04:14:17.012Z [claude-opus-5-5] ===
+Need a reset method. Look at begin().
+
+=== ASSISTANT 2026-12-17T04:14:17.622Z [claude-opus-5-5] ===
+[tool_use Grep] {"pattern":"begin|started|return \\{","path":"src/world/tutorial.js","output_mode":"content"}
+
+=== USER 2026-12-17T04:14:17.674Z ===
+[tool_result] 46:  let started = false;
+128:    return { left: x - s / 2, top: y - s / 2, width: s, height: s };
+151:  return {
+153:    begin() {
+154:      if (started) return;
+155:      started = true;
+
+=== ASSISTANT 2026-12-17T04:14:19.285Z [claude-opus-5-5] ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\world\\tutorial.js","offset":150,"limit":30}
+
+=== USER 2026-12-17T04:14:19.318Z ===
+[tool_result] 150	
+151	  return {
+152	    /** After the intro cutscene: the opening hints. */
+153	    begin() {
+154	      if (started) return;
+155	      started = true;
+156	      push({ id: 'beat', keys: ['↑', '→', '↓', '←'], target: '#hud-beats', text: 'Press the arrow keys to play beats at monsters', sub: 'Move with W A S D', time: 15 });
+157	      push({ id: 'dash', target: 'kid', keys: ['Shift'], text: 'Press Shift to dash', sub: 'Nothing can hit you mid-dash: use it to slip past attacks', time: 15 });
+158	      const q = getQuest?.();
+159	      if (q) push({ id: 'quest', target: '#hud-minimap', text: `Stage goal: ${q}`, sub: 'Complete it to open the way to the next stage', time: SHOW_FOR });
+160	      push({
+161	        id: 'map', map: true, target: '#hud-minimap', time: SHOW_FOR + 2,
+162	        text: 'Your minimap', sub: 'White marks: music chests, break one for a skill · Blinking red: the mini-boss',
+163	      });
+164	    },
+165	    /** The stage's exit just opened. */
+166	    exitOpened() {
+167	      push({ id: 'door', map: true, target: '#hud-minimap', time: SHOW_FOR, text: 'The way out is open!', sub: 'The orange diamond on the minimap leads to the next stage' }, true);
+168	    },
+169	    update(dt) {
+170	      // first skill: whichever way it came (level-up card or a page of music)
+171	      const n = skills.unlockedIds().length;
+172	      if (n > skillsHad && skillsHad === 0) {
+173	        const id = skills.unlockedIds()[0];
+174	        const s = SKILLS[id];
+175	        push({… [ตัด 335 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T04:14:23.796Z [claude-opus-5-5] ===
+[tool_use Edit] {"replace_all":false,"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\world\\tutorial.js","old_string":"  return {\n    /** After the intro cutscene: the opening hints. */","new_string":"  return {\n    /** New game from the title screen: forget every seen hint so the tutorial runs from the start again. */\n    reset() {\n      seen.clear();\n      try { localStorage.removeItem(STORE); } catch { /* private mode */ }\n      queue.length = 0;\n      cur = null;\n      showNext(); // queue is empty: hides the hint and the dim\n      started = false;\n      skillsHad = skills.unlockedIds().length;\n    },\n    /** After the intro cutscene: the opening hints. */"}
+
+=== ASSISTANT 2026-12-17T04:14:24.746Z [claude-opus-5-5] ===
+[tool_use Edit] {"replace_all":false,"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\main.js","old_string":"      clearSave();\n      restore(freshStart);","new_string":"      clearSave();\n      tutorial.reset();\n      restore(freshStart);"}
+
+=== USER 2026-12-17T04:14:24.917Z ===
+[tool_result] The file C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\src\world\tutorial.js has been updated successfully.
+
+=== USER 2026-12-17T04:14:25.000Z ===
+[tool_result] The file C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\src\main.js has been updated successfully.
+
+=== ASSISTANT 2026-12-17T04:14:27.596Z [claude-opus-5-5] ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && npx vitest run 2>&1 | tail -4 && npx vite build 2>&1 | tail -3; grep -n vite-alt -A6 .claude/launch.json | head","timeout":300000}
+
+=== USER 2026-12-17T04:14:34.598Z ===
+[tool_result]       Tests  141 passed (141)
+   Start at  11:14:30
+   Duration  1.08s (transform 48%, import 33%, worker 13%, tests 5%)
+
+dist/assets/index-D78XDMS_.js   1,070.57 kB │ gzip: 305.76 kB
+
+[32m✓ built in 1.23s[39m
+5:      "name": "vite-alt",
+6-      "runtimeExecutable": "node",
+7-      "runtimeArgs": ["node_modules/vite/bin/vite.js", "--port", "5176", "--strictPort", "--bypass-lock"],
+8-      "port": 5176
+9-    },
+10-    {
+11-      "name": "vite-local",
+
+=== ASSISTANT 2026-12-17T04:14:35.795Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__preview_start] {"name":"vite-alt"}
+
+=== USER 2026-12-17T04:14:40.931Z ===
+[tool_result] {
+  "serverId": "bc70acf9-153c-4547-84a7-c5e45bf8386e",
+  "port": 5176,
+  "name": "vite-alt",
+  "reused": false,
+  "previewId": "preview-local_2a0d3244-4247-4b5c-af29-58382a53ced3",
+  "tabId": "seed",
+  "paneGeneration": "ea6581bd"
+}
+Server started on port 5176. Opened tab "seed" at http://localhost:5176. Use tabId "seed" with read_page / computer / navigate; serverId is for preview_stop and preview_logs only.
+
+On screen now:
+generic "continue" [ref_2356]
+ generic "Enter" [ref_2357]
+heading "Last Sound" [ref_2365]
+generic "The city went silent. Play it back." [ref_2358]
+navigation [ref_2359]
+ button "Start" [ref_2360] type="button"
+ button "How to play" [ref_2361] type="button"
+ button "Settings" [ref_2362] type="button"
+generic "select · confirm" [ref_2363]
+ generic "Enter" [ref_2364]
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+
+=== ASSISTANT 2026-12-17T04:14:43.281Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__javascript_tool] {"action":"javascript_exec","text":"localStorage.setItem('lastSound.tutSeen', JSON.stringify(['beat','dash','quest','map','door','skill'])); location.reload();"}
+
+=== USER 2026-12-17T04:14:43.325Z ===
+[tool_result] undefined
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+
+=== ASSISTANT 2026-12-17T04:14:44.883Z [claude-opus-5-5] ===
+ตั้งค่า localStorage ว่าเคยดู tutorial ครบแล้ว และกำลังทดสอบกด Start
+
+=== ASSISTANT 2026-12-17T04:14:47.067Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__browser_batch] {"actions":[{"name":"find","input":{"query":"Start"}},{"name":"javascript_tool","input":{"action":"javascript_exec","text":"[...document.querySelectorAll('button')].find(b=>b.textContent==='Start').click(); for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,300)); document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));} await new Promise(r=>setTimeout(r,1500)); ({hint: document.querySelector('#tut-hint')?.className, text: document.querySelector('#tut-hint .tut-text')?.textContent, store: localStorage.getItem('lastSound.tutSeen')})"}}]}
+
+=== USER 2026-12-17T04:14:58.542Z ===
+[tool_result] [find] Found 1 match(es) for "Start":
+- button "Start" [ref_8649] type="button"
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+[javascript_tool:javascript_exec] {
+  "hint": "",
+  "store": null,
+  "text": ""
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+
+=== ASSISTANT 2026-12-17T04:15:00.112Z [claude-opus-5-5] ===
+Store ถูกล้างแล้ว แต่ cutscene อาจยังเล่นอยู่ ดูหน้าจอ
+
+=== ASSISTANT 2026-12-17T04:15:00.461Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__computer] {"action":"screenshot","scale":0.4}
+
+=== USER 2026-12-17T04:15:00.553Z ===
+[tool_result] [Image: source: C:\Users\Lenovo\.claude\projects\C--Users-Lenovo-OneDrive--------Last-Sound\5908dbb9-c12d-47f6-9bca-6ac9d034721e\tool-results\mcp-Claude_Browser-blob-1797480900541-ruernv.jpg]
+Screenshot size: 320x240 0.4-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+
+=== ASSISTANT 2026-12-17T04:15:02.136Z [claude-opus-5-5] ===
+[tool_use Grep] {"pattern":"key ===|e\\.key|code ===","path":"src/ui/cutscene.js","output_mode":"content"}
+
+=== USER 2026-12-17T04:15:02.272Z ===
+[tool_result] No matches found
+
+=== ASSISTANT 2026-12-17T04:15:03.378Z [claude-opus-5-5] ===
+Cutscene ไม่มีปุ่มข้าม รอให้จบ
+
+=== ASSISTANT 2026-12-17T04:15:04.572Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__javascript_tool] {"action":"javascript_exec","text":"for(let i=0;i<120;i++){ await new Promise(r=>setTimeout(r,500)); if(document.querySelector('#tut-hint.show')) break; } ({hint: document.querySelector('#tut-hint')?.className, text: document.querySelector('#tut-hint .tut-text')?.textContent, store: localStorage.getItem('lastSound.tutSeen')})"}
+
+=== USER 2026-12-17T04:15:08.153Z ===
+[tool_result] {
+  "hint": "anchored show",
+  "store": "[\"beat\",\"dash\",\"quest\",\"map\"]",
+  "text": "Press the arrow keys to play beats at monsters"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+
+=== ASSISTANT 2026-12-17T04:15:12.133Z [claude-opus-5-5] ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && sed -n 620,632p src/main.js; grep -n \"quit\\|'title'\" src/ui/screens.js | head"}
+
+=== USER 2026-12-17T04:15:12.171Z ===
+[tool_result]     (activeExit >= 0 ? `  exit ${p.distanceTo(level.exits[activeExit]).toFixed(0)} m` : '') +
+    `  enemies ${enemies.aliveCount()}  kills ${stats.kills}\n` +
+    `WASD move · Shift dash · arrows attack · 3 arrows = combo · Q/E instrument · Esc pause`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Dev-only handle for browser verification.
+if (import.meta.env.DEV) window.__game = {
+  tutorial,
+  cutscene,
+    player, iso, scene, enemies, combat, groove, levelUp, drops, events, stats, loadZone, spirits, outline, audio, vfx,
+    get level() { return level; },
+2:// pause, quit confirm. A stack: open() pushes, back() pops, only the top screen takes keys. Every
+27: * actions:  { start(), resume(), restart(), quit(), sound(kind: 'move'|'ok'|'back'), changed(settings) }
+62:      cls: 'title',
+108:        btn('Quit to title', () => open('quit')),
+125:        btn('Quit to title', () => { stack.length = 0; actions.quit(); open('title'); }),
+129:    quit: {
+130:      cls: 'pause quit',
+135:        btn('Leave', () => { stack.length = 0; actions.quit(); open('title'); }),
+173:    el.className = s.cls + (stack[0].name === 'title' ? ' from-title' : '');
+
+=== ASSISTANT 2026-12-17T04:15:17.291Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__javascript_tool] {"action":"javascript_exec","text":"const clickTxt=t=>[...document.querySelectorAll('button')].find(b=>b.textContent===t)?.click();\nconst tut=()=>({cls:document.querySelector('#tut-hint').className, text:document.querySelector('#tut-hint .tut-text').textContent});\nfor(let k=0;k<6;k++){ window.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true})); await new Promise(r=>setTimeout(r,200)); }\nwindow.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})); await new Promise(r=>setTimeout(r,400));\nclickTxt('Quit to title'); await new Promise(r=>setTimeout(r,300)); clickTxt('Leave'); await new Promise(r=>setTimeout(r,500));\nconst before={store:localStorage.getItem('lastSound.tutSeen'), ...tut(), title: !!document.querySelector('button') && [...document.querySelectorAll('button')].map(b=>b.textContent).join('|')};\nclickTxt('Start');\nfor(let i=0;i<120;i++){ await new Promise(r=>setTimeout(r,500)); if(document.querySelector('#tut-hint.show')) break; }\n({before, after: tut(), store: localStorage.getItem('lastSound.tutSeen')})"}
+
+=== USER 2026-12-17T04:15:40.545Z ===
+[tool_result] {
+  "after": {
+    "cls": "anchored show",
+    "text": "Press the arrow keys to play beats at monsters"
+  },
+  "before": {
+    "cls": "anchored",
+    "store": "[\"beat\",\"dash\",\"quest\",\"map\"]",
+    "text": "Your minimap",
+    "title": "Start|How to play|Settings"
+  },
+  "store": "[\"beat\",\"dash\",\"quest\",\"map\"]"
+}
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Last Sound" ("http://localhost:5176/")
+
+=== ASSISTANT 2026-12-17T04:15:42.655Z [claude-opus-5-5] ===
+[tool_use mcp__Claude_Browser__preview_stop] {"serverId":"bc70acf9-153c-4547-84a7-c5e45bf8386e"}
+
+=== ASSISTANT 2026-12-17T04:15:44.130Z [claude-opus-5-5] ===
+[tool_use mcp__ccd_turn__wrap_up] {"recap":"ตอนนี้ tutorial ขึ้นใหม่ตั้งแต่ต้นทุกครั้งที่กด Start บนหน้าเริ่มเกม ตรวจแล้วทั้งในเบราว์เซอร์จริง, vitest (141 ผ่าน) และ vite build ส่วน Continue ยังจำ hint ที่เคยดูไว้ ยังไม่ได้ commit"}
+
+=== USER 2026-12-17T04:15:44.152Z ===
+[tool_result] Server bc70acf9-153c-4547-84a7-c5e45bf8386e stopped
+
+=== USER 2026-12-17T04:15:44.206Z ===
+[tool_result] Nothing is pending, so the app draws no box; the recap is the session's status. Your closing message is your answer to the user: write it now, as the last thing you say this turn.
+
+=== ASSISTANT 2026-12-17T04:15:52.619Z [claude-opus-5-5] ===
+ตอนนี้กด Start บนหน้าเริ่มเกมแล้ว tutorial เริ่มใหม่ตั้งแต่ต้นทุกครั้ง ทั้งตอน reload หน้าและตอนกลับมาหน้าเริ่มแล้วกด Start ซ้ำ ยังไม่ได้ commit
+
+**ต้นเหตุ:** `src/world/tutorial.js` จำ hint ที่เคยแสดงไว้ใน localStorage (key `lastSound.tutSeen`) และยังมีตัวแปร `started` ที่กันไม่ให้ tutorial เริ่มซ้ำ ถ้าไม่ reload หน้า
+
+**สิ่งที่แก้:**
+- [tutorial.js](src/world/tutorial.js) เพิ่มฟังก์ชัน `reset()` ที่ล้างรายการ hint ที่เคยดู ทั้งในหน่วยความจำและใน localStorage ปิด hint ที่ค้างอยู่ แล้วตั้งให้ tutorial เริ่มใหม่ได้ เป็นการเพิ่มโค้ดอย่างเดียว ไม่ได้แก้โค้ดเดิมในไฟล์นี้
+- [main.js](src/main.js) เรียก `tutorial.reset()` ตอนกด Start
+- ปุ่ม Continue ไม่ได้แก้ ยังข้าม hint ที่ผู้เล่นเคยดูแล้วเหมือนเดิม
+
+**ผลตรวจ:**
+- vitest ผ่าน 141/141 และ vite build ผ่าน
+- ทดสอบในเบราว์เซอร์ที่ dev server port 5176:
+  - **กรณี reload:** ตั้ง localStorage ให้เหมือนเคยดูทุก hint แล้ว reload หน้า กด Start รอ cutscene จบ hint แรก "Press the arrow keys…" ขึ้น
+  - **กรณีเล่นซ้ำ:** กด Enter ผ่าน hint จนถึง "Your minimap" แล้วออกไปหน้าเริ่มผ่าน "Quit to title" → "Leave" แล้วกด Start อีกครั้ง hint แรกขึ้นใหม่
+
+**ข้อควรระวังตอน commit:** ไฟล์ `tutorial.js` มีงานของ session อื่นที่ยังไม่ commit ปนอยู่ ส่วนที่ฉันเพิ่มคือฟังก์ชัน `reset()` เท่านั้น

@@ -1,0 +1,6 @@
+# footage and extracted audio are large (~500 MB): kept locally, not in git
+assets/video/
+assets/audio/
+renders/
+.hyperframes/
+node_modules/

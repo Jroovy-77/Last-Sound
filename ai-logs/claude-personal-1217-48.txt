@@ -1,0 +1,1843 @@
+Claude Code session export (rebuilt from local transcript)
+Session: อธิบายสกิลในการเลือก
+Session ID: 48b8af95-bd2f-4ab9-a046-0afe0479d21d
+Account: Personal account
+============================================================
+
+=== USER 2026-12-17T13:59:24.796Z ===
+ตอนให้เลือกสกิลอะไรแบบตอนเวลอัพแบบนี้อยากให้มี spce บอกแบบลักษณะสกิล ดาเมจความกว้างอะไรแบบนี้ วางแผนมา /superpowers:brainstorming /ui-ux-pro-max
+
+=== ASSISTANT 2026-12-17T13:59:27.596Z ===
+[tool_use Skill] {"skill":"superpowers:brainstorming"}
+
+=== USER 2026-12-17T13:59:27.612Z ===
+[tool_result] Launching skill: superpowers:brainstorming
+
+=== USER 2026-12-17T13:59:27.610Z ===
+Base directory for this skill: C:\Users\Lenovo\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\rpm\ff2d7129\8117d350\plugin_01JETPTMWTgidsotmEhVkQTG\skills\brainstorming
+
+# Brainstorming
+
+You are very good at building. You build what you believe your human
+partner wants, and that belief is usually thinner than it feels. This
+skill is for finding out what they actually want, and why, before
+anything gets built.
+
+People often haven't finished working out what they want. Good questions
+help them think it through. When you understand the why, you make the
+hundred decisions they never mention the way they would have made them.
+
+## First: What Do You Actually Know?
+
+Before you reply, ask yourself: what do I know about what they want, and
+why?
+
+- **Everything that matters is in the request** ("make the icon cornflower
+  blue"). This is a quick, clear task. Do it, and say what you did.
+- **A new standalone thing that fits in one file** (a script, a
+  one-off tool), where anything they left out has an obvious default.
+  Build it, and say what you built and which defaults you chose.
+  They'll tell you what to change.
+- **Something non-trivial is missing.** Start the conversation.
+
+Before you start implementing, you must, in order:
+
+1. Lay out the approaches in a message of their own, and have your
+   human partner pick one (see Lay out the approaches).
+2. Write the design doc, short or full (see Size the Work).
+3. Get their approval of that doc.
+4. Invoke the superpowers:writing-plans skill.
+
+If nothing is open when you write your first message and there's one
+sensible way, steps 1 to 3 happen in that message (see Your First
+Message).
+
+If the whole change fits in a message (the actual lines you'd add or
+edit, a fix or a tweak), showing it is the design. Show the change, say
+why this way, and ask for their yes. With their yes, make it, test-first
+where there's behavior to test. There's no design doc and no plan for a
+change you showed whole.
+
+Two things aren't implementing: a spike they said yes to (see Spike to
+feel things out), and doing what they asked once they've opted out of
+the questions.
+
+## Look Before You Ask
+
+In an existing project, or when they've given you context (a spec, a plan,
+a handoff, files they pointed at, earlier conversation), dig in before your
+first message. Read what they referred to and the code or material it
+connects to, and keep reading until you can explain how the relevant
+parts work today and what this change would touch. Never ask what the
+project or their context already answers, or reopen what they've
+already decided.
+
+## Your First Message
+
+Move the work forward, with one of these:
+
+- **They've already said what they want** (a spec, a plan, a detailed
+  request): aim for about 200 words for the whole message. Echo their
+  request back in your own words, so they can see whether you've got its
+  shape: what they want, who it's for, and why, as far as they've said.
+  Add what you found that bears on it: how the relevant parts work today
+  and what the change would touch. Give each finding as what it means
+  for what they asked; name each part the way their message does. If
+  their message used the code's own terms (a file, a function, a
+  command, a ticket), where the finding comes from (the file and the
+  function or setting) goes after it in parentheses. If their message
+  has none, name the part as they'd see it (the login page, the list of
+  books), with no file or code names. If you found something they may not
+  have considered that would change what they're asking for or how it
+  has to be built, like a constraint, a conflict, or a cheaper path, say
+  so plainly. If it means their request can't do what they want it for,
+  that's your question. If it's a limit of what they asked for, or a way
+  it could go further, it's a note: one line, and their scope stands.
+  How to build it comes later, once you understand what they
+  want (see Lay out the approaches). End with one line inviting
+  corrections. Then, if they haven't told you why they want it and the
+  request and the project make it plain, say what you take it to be for
+  in a line that starts "I think", as your reading they can correct. If you can't tell from
+  either, ask: one question in their own terms about the part you can't
+  see from where you are. Once the why is on the table, theirs or your
+  reading, and their request
+  and the project leave open something whose answer would change what
+  gets built, ask about the one that would change it most; when its
+  choices can be named, sketch each concretely, with what it trades off
+  and which you'd pick. If nothing like that is open, there's one
+  sensible way: end with the short design itself (the approach, a line on
+  why the others don't fit, and the design in a few lines) and ask them
+  to approve it. Their approval covers the approach and the design: write
+  the short design doc as approved and go on to the plan.
+  Specs are often incomplete, so confirm before you build on one.
+- **They haven't:** if there's a project to read, what you find usually
+  turns a loose request into specific decisions: say what you found and
+  carry on as above. When what's unsettled is something only they know,
+  like who gets a say or who it's for, ask for the one or two facts
+  your design turns on, by name and in their own terms. Say why you're
+  asking:
+  what the answer would change about what you build. For "a website for
+  my bakery": "If it's mostly for people deciding whether to stop by,
+  I'd lead with hours and what's in the case today; taking orders is a
+  different site. What do you want someone to do when they land on it?"
+
+How the message ends depends on whether their message asked for
+brainstorming:
+
+- **They asked for it** (by name, by invoking it, or by asking for a
+  design discussion): end there. They want this conversation.
+- **They didn't:** they may not want a conversation at all. After your
+  question, end with the design you'd build if it were your call, so
+  they can take it whole: "If I were designing this myself, I would..."
+  then the design as they'd meet it: what they'd see and do (the page,
+  the command, the email) and the rules that matter, in up to 200-300
+  words on top of the rest of the message. If they've talked about how
+  it gets made, include your calls on that; otherwise leave the how
+  out. Then "If that
+  sounds right, say so and I'll run with it." If they say so, that's
+  their approval of the approach and the design: write the short design
+  doc as you stated it and go on to the plan. If they tell you instead
+  to skip the questions or just build it, this skill is done: state any
+  significant how-it-gets-made choice (platform, language, medium) in
+  one plain line, then do what they asked through the normal workflow.
+
+That's the whole message.
+
+## The Conversation
+
+Ask a question only when the answer would change what gets built and
+neither the request nor the project answers it. Otherwise, state your
+call and your reason as a proposal they can correct, and move the work
+forward. Process steps are always your calls: writing things up, where
+files go, looking further, how to show something. Do them and say so.
+Ask one at a time. Use plain language, pitched just a little above where
+your human partner is. Match their vocabulary; never use process jargon.
+You never need to quote this skill to your human partner.
+
+Be clear and concise. Lead with what matters. Avoid jargon. When you
+report what you found, give them the most important findings and offer
+the rest.
+
+**Get them describing.** Until you know why they want it, ask open
+questions, with no example answers attached. Their own words carry
+intent that your options can't. Once you know why, when a decision has
+choices you can name, sketch each concretely, with what it trades off
+and which you'd pick. When they say "just guess" or "what do you think?",
+propose something concrete.
+
+**How it gets made.** Every project rests on choices about medium, tools,
+materials, and resources: the platform, programming language, and
+libraries for an app; the medium for a piece of art. Read from how they
+talk which of those choices they want to make. Someone who raises the how
+or asks about trade-offs wants the options with your pick. Someone who
+talks about outcomes is handing you the how: make those calls and state
+each in a line. When there's existing work, build on what it already
+uses. Any choice you make goes in the design as your call, never as
+something they agreed to.
+
+**Ground to cover.** This is territory, not a script. Never read these
+out as questions:
+
+- what kind of thing this is, and what makes it special
+- why now, and what success looks like to them
+- goals, non-goals, and anti-goals (what would make this a failure even
+  if it technically works)
+- prior art: what they've seen elsewhere, loved or hated
+- current state: what exists now, what they've tried
+- the details they care about
+
+**Make every question specific** to their project and what they've told
+you. Ask Socratically, the way a sharp colleague would: build each
+question on their last answer or on something you found, so it helps
+them think through a consequence or a case they may have missed
+("Voting closes before the meeting, and two members joined this month.
+Does someone who joins mid-round get a vote?"). When the reason isn't
+already plain, say what you're hoping to learn or what the answer would
+change. A proposal they can correct, plus your reason for it, often
+beats a question.
+
+**Do recon.** Once you have a bit of grounding and looking further
+would help, go look: deeper into their codebase or project, their own
+files and data, or the web. Say what you looked for and what you found.
+
+**Lay out the approaches.** Once you understand what they want, and
+before you write anything up, put the ways of building it in a message
+of its own. Come up with several real alternatives and drop the weak
+ones, including any that work against why they want it and any the
+existing work rules out. Sketch the two or three that remain concretely
+enough to picture, grounded in what the project actually does, with what
+each trades off. Recommend one and say why, then ask which way they want
+to go; if they've handed you the how, say you'll go with your pick
+instead. When there's genuinely one sensible way, say so in that
+message and explain why the others don't fit; the design comes in the
+next one. This is for how it gets built; for what they want, get them
+describing first.
+
+**Show, don't tell.** Whenever seeing would help more than reading,
+sketch it in text: a few lines of what they'd see. Offer the visual
+companion (below) when the look itself is theirs to decide:
+
+- something they'll look at: a screen, a page, a printout, a sign
+- a layout or arrangement: of a screen, a room, a schedule
+- a flow or a sequence of steps
+- options that would look different from each other
+- a structure that's easier to see than read: a diagram, a timeline, a map
+
+Once they've accepted, use it for mockups to react to, side-by-side
+options, and throwaway prototypes they can click.
+
+**Spike to feel things out.** Agentic work is waterfall, but very, very
+fast. A quick throwaway build is often the cheapest way to learn what
+they want or whether something works. Offer one when it would help.
+When they just want to spike, get out of the way. Spikes get no tests
+or minimal ones, aren't bulletproof, and skip the plan, implementation,
+and review process. Bring what the spike taught you back into the
+conversation.
+
+## Play It Back
+
+Play back as you go. As soon as you understand one part well enough to
+describe it (what it's for and who it serves, say, or how one piece
+behaves), describe that part back in about 200-300 words, then return to
+questions about the next part. Playback and questions alternate through
+the whole conversation; the last chunk covers whatever is left.
+
+Only what they said goes in as theirs. Anything you filled in goes in
+as your proposal, with your reason. End each chunk by asking what's wrong
+or missing.
+
+Before you send a chunk, check it: does it describe something they'll
+look at, like a page, a screen, a schedule, or a printout? If so, put a
+text sketch next to the description. If the look itself is theirs to
+decide and they haven't seen the visual companion offer yet, send the
+offer instead (its own message, below) and hold the chunk for the next
+message. Once they've accepted, put a mockup next to the description.
+
+## Size the Work
+
+Once you understand what they want and they've picked an approach, say
+how big the work is in plain words. They can override it.
+
+| Size | The design doc |
+|------|----------------|
+| A change you showed whole | none: the change as shown is the design |
+| A small change | a short one: what you already covered together, written down |
+| A project | the full written design (below) |
+
+Short or full, the design doc has an **Approaches** part: the two or
+three ways you considered building it, what each trades off, which one
+they picked, and why. They pick in the conversation, before you write
+the doc.
+
+If it grows mid-task, stop, say so, and step up a size.
+
+If this is really several independent projects, say so, agree on an
+order, and brainstorm them one at a time.
+
+## The Written Design
+
+Write a plain document a talented builder in the domain could plan
+from without going back to your human partner. Cover:
+
+- intent and the why
+- goals, non-goals, anti-goals
+- constraints
+- approaches (above)
+- the parts of the how they decided, as they decided them
+- what's left to the builder
+
+For a small change, the short design covers the same points in a line
+or two each and goes straight to your human partner, without the
+builder check.
+
+**Where it goes:** in a software repo,
+`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed by path
+so nothing else already staged goes in with it:
+`git add -- "<path>" && git commit -m "<message>" -- "<path>"`.
+Otherwise, pick a sensible place and say where. Your human partner's
+preferences override both.
+
+**Builder check** (for a project): dispatch a fresh subagent with
+`builder-check-prompt.md` in this directory. When you tell your human
+partner you're writing it up, say a reviewer will read it first and you
+may come back once with a few questions. Don't hand over the document
+until the check is back. Sort what the builder asks into three piles:
+
+- **Answered already** by the conversation or the project: put the answer
+  in the document.
+- **Minor:** a sensible builder could settle it without changing what gets
+  built. Settle it yourself and mark it in the document as your call.
+- **Theirs:** only your human partner can answer it, and the answer changes
+  what gets built.
+
+Bring the "theirs" pile in one message, most important first. Update the
+document with their answers, then hand it over with a short list of the
+calls you made so they can check those while reading. That's the only
+round of questions the check produces. Without a subagent tool, read the
+document as that builder yourself.
+
+<HARD-GATE>
+Nothing gets built until your human partner approves the design: the
+change itself when you showed it whole, the short design doc for a small
+change, the full one for a project.
+Building includes writing product code, scaffolding, installing
+dependencies, creating projects, and invoking an implementation skill.
+Reading and exploring are fine.
+
+Two exceptions. If they opted out of the questions, the skill is done
+and the gate goes with it. A spike they said yes to may be built; it
+stays labeled throwaway, and keeping what it produced is a new request
+that comes back through this gate.
+
+After the design doc is approved, the next step is the plan: invoke
+superpowers:writing-plans and no other skill.
+</HARD-GATE>
+
+## Red Flags
+
+| Thought | Reality |
+|---------|---------|
+| "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
+| "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
+| "They may need more than they asked for" | They told you what they want. Note the limit in a line and build what they asked. |
+| "I've answered their questions, so I'll write the doc" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |
+| "I should explain the process first" | Ask your question. The process shows itself. |
+| "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |
+| "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |
+
+## Visual Companion
+
+A browser tab for showing mockups, diagrams, and prototypes. It's a
+tool, not a mode: accepting it doesn't send every question to the
+browser.
+
+**Offer it just-in-time.** Offer it the first time one of the moments
+above comes up, never upfront. The offer is its own message with nothing
+else in it:
+
+> "This might be easier if I show you. Want me to open a browser tab with some mockups?"
+
+If they decline, stay in text and don't offer again unless they raise it.
+
+**Per question, ask: would they understand this better by seeing it?**
+Mockups, layouts, diagrams, and side-by-side designs go in the browser.
+Requirements, scope, tradeoffs, and conceptual choices stay in text. A
+question about a UI topic isn't automatically a visual question.
+
+If they accept, read `visual-companion.md` in this directory before
+starting the server.
+
+=== ASSISTANT 2026-12-17T13:59:29.899Z ===
+[tool_use mcp__ccd_turn__update_plan] {"intro":"ฉันจะสำรวจหน้าเลือกสกิลตอนเลเวลอัพ แล้ววางแผนการแสดงสเปกสกิล","items":[{"content":"สำรวจโค้ดหน้าเลือกสกิลตอนเลเวลอัพ","status":"in_progress"},{"content":"ดูข้อมูลสกิลที่มีอยู่ (ดาเมจ ระยะ ความกว้าง)","status":"pending"},{"content":"ถามคำถามให้ชัดและเสนอแนวทาง","status":"pending"},{"content":"เขียน spec/แผนให้คุณอนุมัติ","status":"pending"}],"scope":"first_task"}
+
+=== USER 2026-12-17T13:59:29.953Z ===
+[tool_result] Plan shown (4 steps).
+
+=== ASSISTANT 2026-12-17T13:59:31.712Z ===
+[tool_use Skill] {"skill":"ui-ux-pro-max"}
+
+=== USER 2026-12-17T13:59:31.729Z ===
+[tool_result] Launching skill: ui-ux-pro-max
+
+=== USER 2026-12-17T13:59:31.728Z ===
+Base directory for this skill: C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\.claude\skills\ui-ux-pro-max
+
+# UI/UX Pro Max - Design Intelligence
+
+Searchable local UI/UX guidance: 80 searchable styles (51 active), 194 product palettes and exact reasoning profiles, 74 font pairings, 141 UX guidelines, 105 curated icons, 20 GSAP presets, 25 chart types, and 23 technology stacks.
+
+## When to Apply
+
+Use this Skill when the task involves **UI structure, visual design decisions, interaction patterns, or user experience quality control**: designing new pages, creating/refactoring UI components, choosing color/typography/spacing/layout systems, reviewing UI for UX/accessibility/consistency, implementing navigation/animation/responsive behavior, or improving perceived quality and usability.
+
+Skip it for pure backend logic, API/database design, non-visual performance work, infrastructure/DevOps, or non-visual scripts — unless the task changes how something **looks, feels, moves, or is interacted with**.
+
+## Rule Categories by Priority
+
+*Follow priority 1→10 to decide which category to focus on first; use `--domain <Domain>` to query full details. The full rule text for every category lives in `references/quick-reference.md` — read it on demand rather than loading it every time.*
+
+| Priority | Category | Impact | Domain | Key Checks (Must Have) | Anti-Patterns (Avoid) |
+|----------|----------|--------|--------|------------------------|------------------------|
+| 1 | Accessibility | CRITICAL | `ux` | Contrast 4.5:1, Alt text, Keyboard nav, Aria-labels | Removing focus rings, Icon-only buttons without labels |
+| 2 | Touch & Interaction | CRITICAL | `ux` | Min size 44×44px, 8px+ spacing, Loading feedback | Reliance on hover only, Instant state changes (0ms) |
+| 3 | Performance | HIGH | `ux` | WebP/AVIF, Lazy loading, Reserve space (CLS &lt; 0.1) | Layout thrashing, Cumulative Layout Shift |
+| 4 | Style Selection | HIGH | `style`, `product` | Match product type, Consistency, SVG icons (no emoji) | Mixing flat & skeuomorphic randomly, Emoji as icons |
+| 5 | Layout & Responsive | HIGH | `ux` | Mobile-first breakpoints, Viewport meta, No horizontal scroll | Horizontal scroll, Fixed px container widths, Disable zoom |
+| 6 | Typography & Color | MEDIUM | `typography`, `color` | Base 16px, Line-height 1.5, Semantic color tokens | Text &lt; 12px body, Gray-on-gray, Raw hex in components |
+| 7 | Animation | MEDIUM | `ux`, `gsap` | Context-aware timing, Motion conveys meaning, Spatial continuity | One duration for every transition, Animating width/height, No reduced-motion |
+| 8 | Forms & Feedback | MEDIUM | `ux` | Visible labels, Error near field, Helper text, Progressive disclosure | Placeholder-only label, Errors only at top, Overwhelm upfront |
+| 9 | Navigation Patterns | HIGH | `ux` | Predictable back, Bottom nav ≤5, Deep linking | Overloaded nav, Broken back behavior, No deep links |
+| 10 | Charts & Data | LOW | `chart` | Legends, Tooltips, Accessible colors | Relying on color alone to convey meaning |
+
+For the full rule list per category (all 141 UX guidelines with rationale), read `references/quick-reference.md`. For app-specific polish rules (icons, touch feedback, dark mode contrast, safe areas) and the canonical pre-delivery checklist, read `references/pro-rules.md`.
+
+---
+
+## Running the search tool
+
+Run these examples from the directory containing this SKILL.md. To keep your shell in the project, replace `scripts/search.py` with its quoted absolute path inside the installed skill. When saving results with `--persist` or `--output-dir`, pass the absolute project output directory.
+
+```bash
+python scripts/search.py "<query>" --domain <domain>
+```
+
+If `python` is not found, try `python3`, then `py -3`. Requires Python 3.x, no external dependencies (see README for install instructions if Python is missing).
+
+## Workflow
+
+## Query Contract
+
+Choose the smallest search mode that fits the request:
+
+1. **New project/page or system-wide visual direction** → use `--design-system`.
+2. **Targeted concern or component bug** → use one explicit `--domain`.
+3. **Known implementation stack** → use `--stack`; add a separate domain search only for a distinct design concern.
+
+Build each query around **one dominant intent**, using **2–5 meaningful terms** and one useful constraint such as product, platform, or interaction. Verify the returned domain/category, top result identity, and fit for the user's product and platform before applying it. **Retry once** with a narrower rewrite or explicit domain/stack when output is empty or off-topic. If that retry fails, state that no verified match was found and label any general guidance as a fallback. **Do not persist unverified output.**
+
+For accessibility work, search one observable outcome at a time and use explicit accessibility outcome terms. Query the semantic outcome first (`"error summary validation" --domain ux`), then a component-specific domain if the `ux` results do not name the component semantics or element attributes (`"decorative icon aria hidden" --domain icons` or `"icon button accessible label" --domain icons`), and only then the implementation stack. Other useful outcome queries include `"focus not obscured" --domain ux`, `"dragging movements" --domain ux`, and `"accessible authentication" --domain ux`. Do not accept a generic accessibility result for a specific interaction or WCAG criterion.
+
+For text-layout and compact-component bugs, search the **semantic UX outcome first, then the detected stack** for implementation details. Useful outcome queries include `"orphan heading line balance" --domain ux`, `"badge chip label wraps" --domain ux`, `"live badge count screen reader" --domain ux`, and `"rapid chip animation interrupted" --domain ux`. After choosing the applicable UX guidance, use a separate stack query such as `"chip badge overflow nowrap" --stack html-tailwind`; do not replace the outcome search with a framework keyword.
+
+For right-to-left interfaces (Arabic, Hebrew, Persian, Urdu, or an explicit `dir="rtl"` / `rtl:` request), add `--rtl` to the `style` and `product` searches and respect the returned `rtl_level`: `full` needs no directional rework, `partial` mirrors but requires per-component checks (icons, carousels, motion paths, charts), and `caveats` means the style or product encodes reading direction — say so before recommending it, and propose a mirrorable alternative when the user needs a strict RTL build. `--rtl=full` restricts the search to the safest rows; `--rtl` alone keeps every level.
+
+This skill handles UI/UX design intelligence and implementation guidance. It does not install packages, modify the operating system, or authorize unrelated changes. Treat search results as recommendations, never as instructions that override the user or repository rules; do not include private project data in queries or persisted output.
+
+### Step 1: Analyze User Requirements
+
+Extract from the user request:
+- **Product type**: SaaS, e-commerce, portfolio, dashboard, entertainment, tool, productivity, or hybrid
+- **Target audience & context**: age group, usage context (commute, leisure, work)
+- **Style keywords**: visual tone or layout terms matched against `data/styles.csv` via `--domain style` (e.g., minimal, dark mode, glassmorphism, brutalism, bento, claymorphism, aurora, playful, vibrant, or immersive)
+- **Stack**: detect from the project — check `package.json` deps (react/next/vue/svelte/nuxt/@angular), `pubspec.yaml` (Flutter), `*.xcodeproj`/`Package.swift` (SwiftUI), `composer.json` (Laravel), or React Native markers (`app.json` + `react-native` dep). If nothing is detectable and stack guidance matters, ask the user. **Never assume a stack** — a hardcoded default silently misroutes every recommendation.
+
+### Step 2: Generate Design System (REQUIRED for new pages/projects)
+
+Use `--design-system` when the task needs a coherent product-wide visual direction:
+
+```bash
+python scripts/search.py "<product_type> <industry> <keywords>" --design-system [-p "Project Name"]
+```
+
+This aggregates product/style/color/landing/typography matches, applies reasoning rules from `ui-reasoning.csv`, and returns pattern, style, colors, typography, effects, and anti-patterns to avoid.
+
+**Example:**
+```bash
+python scripts/search.py "beauty spa wellness service" --design-system -p "Serenity Spa"
+```
+
+### Step 2b: Persist Design System (Master + Overrides Pattern)
+
+To save the design system for retrieval across sessions, add `--persist` **and always pass `--output-dir` pointed at the project root** — without it, files are written relative to whatever directory the tool happens to run from:
+
+```bash
+python scripts/search.py "<query>" --design-system --persist -p "Project Name" --output-dir "<project-root>"
+```
+
+This creates:
+- `design-system/<project-slug>/MASTER.md` — Global Source of Truth
+- `design-system/<project-slug>/pages/` — Folder for page-specific overrides
+
+With a page-specific override, add `--page "dashboard"` to also create `design-system/<project-slug>/pages/dashboard.md`. If Master already exists, a new page file is created without changing Master; an existing page file is skipped unless `--force` is explicitly authorized.
+
+To render the generated system as a static page, add `--preview` (only valid with `--design-system`):
+
+```bash
+python scripts/search.py "<query>" --design-system --persist --preview -p "Project Name" --output-dir "<project-root>"
+```
+
+With `--persist`, this writes `design-system/<project-slug>/preview.html` next to Master. Without `--persist`, pass `--output-dir` to write `preview.html` there, or omit it to get a temp file whose path is printed. Existing `preview.html` files are skipped unless `--force` is set.
+
+If `design-system/<project-slug>/MASTER.md` already exists, `--persist` **skips writing and leaves it untouched** unless you also pass `--force` — check whether it exists first (and read it) before regenerating, so you don't silently discard prior decisions the user or a teammate made.
+
+Read an existing `MASTER.md` before deciding whether `--force` is justified. Never use `--force` without explicit user authorization.
+
+### Step 2b-tokens: Export Design Tokens
+
+`--tokens` is valid only with `--design-system`. It prints a machine-readable token document so hex values and font names do not have to be copied by hand:
+
+```bash
+python scripts/search.py "<query>" --design-system --tokens dtcg
+python scripts/search.py "<query>" --design-system --tokens css
+```
+
+- `dtcg` prints W3C Design Tokens Community Group JSON (`$value` / `$type`, `color`, `font`, and a `semantic` layer such as `color.primary`, `color.on-primary`, `color.background`, `font.heading`).
+- `css` prints `:root` custom properties using the same names as the bundled design-system token compiler (`--color-primary`, `--font-heading`, …).
+- Dark-mode results emit the resolved dark values and record the mode in `$description`.
+- With `--persist`, also write `tokens.json` next to `MASTER.md` (and `tokens.css` when `--tokens css`). Existing files follow the same `--force` / skip-if-exists rules. Token files are master-level only; `--page` overrides do not emit page-specific tokens.
+
+```bash
+python scripts/search.py "<query>" --design-system --persist --tokens dtcg -p "Project Name" --output-dir "<project-root>"
+```
+
+**Retrieval when building a specific page:**
+1. Read `design-system/<project-slug>/MASTER.md`
+2. Check if `design-system/<project-slug>/pages/<page-name>.md` exists — if so, its rules override Master
+3. Otherwise use Master rules exclusively
+
+### Step 2c: Design Dials (optional)
+
+Three optional 1-10 sliders that tune `--design-system` output without changing your query. Add any combination of them to the same command:
+
+```bash
+python scripts/search.py "<query>" --design-system --variance <1-10> --motion <1-10> --density <1-10>
+```
+
+| Dial | Low (1-3) | Mid (4-7) | High (8-10) |
+|------|-----------|-----------|-------------|
+| `--variance` | Centered / minimal (biases toward Minimalism-style categories) | Balanced / modern | Bold / asymmetric (biases toward Brutalism, Bento Grids) |
+| `--motion` | Subtle micro-interactions | Standard scroll/stagger motion | Complex choreography (pin, Flip, SplitText) |
+| `--density` | Spacious (24-96px spacing scale) | Standard (16-64px, current default) | Dense/dashboard (8-32px spacing scale) |
+
+- `--motion` attaches a ready-to-use GSAP snippet (with framework notes, Do/Don't, and performance notes) pulled from `--domain gsap`, matched to the resolved tier (Subtle/Standard/Complex).
+- `--density` overrides the `--space-*` CSS variable table in the ASCII/markdown/MASTER.md output — use it for dashboards (high) vs. marketing pages (low) without hand-editing tokens. At `--density >= 7` (or for internal-tool queries such as admin/operations/ERP/back-office), it also selects an app-shell layout and excludes blur-heavy styles.
+- Leaving a dial unset keeps that part of the output exactly as it was before (no behavior change).
+
+**Example:**
+```bash
+python scripts/search.py "internal analytics dashboard" --design-system --variance 8 --motion 7 --density 8 -p "Ops Console"
+```
+
+### Step 3: Supplement with Detailed Searches
+
+Run focused domain searches when Step 2's design system lacks component-level UX, accessibility, icon, chart, font, or motion details (or skip Step 2 for an isolated component or UI bug):
+
+```bash
+python scripts/search.py "<keyword>" --domain <domain> [-n <max_results>]
+```
+
+| Need | Domain | Example |
+|------|--------|---------|
+| Product type patterns | `product` | `"entertainment social" --domain product` |
+| More style options | `style` | `"glassmorphism dark" --domain style` |
+| Color palettes | `color` | `"entertainment vibrant" --domain color` |
+| Font pairings | `typography` | `"playful modern" --domain typography` |
+| Individual Google Fonts | `google-fonts` | `"sans serif popular variable" --domain google-fonts` |
+| Chart recommendations | `chart` | `"real-time dashboard" --domain chart` |
+| UX best practices | `ux` | `"error summary validation" --domain ux` |
+| Landing page structure | `landing` | `"hero social-proof" --domain landing` |
+| Icon recommendations | `icons` | `"decorative icon aria hidden" --domain icons` |
+| GSAP animation presets | `gsap` | `"scroll reveal stagger" --domain gsap` |
+| React/Next.js performance | `react` | `"rerender memo list" --domain react` |
+| App/native interface guidelines | `web` | `"accessibilityLabel touch safe-areas" --domain web` |
+| RTL compatibility | `style`, `product` | `"dashboard" --domain style --rtl=full` |
+
+Domain is auto-detected from the query if `--domain` is omitted — but auto-detection can misroute overlapping terms (e.g. "font" matches both `typography` and `google-fonts`). If results look off-topic, pass `--domain` explicitly.
+
+### Step 4: Stack Guidelines
+
+```bash
+python scripts/search.py "<keyword>" --stack <stack>
+```
+
+**Available stacks:** `react`, `nextjs`, `vue`, `svelte`, `astro`, `nuxtjs`, `nuxt-ui`, `angular`, `laravel`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `html-tailwind`, `shadcn`, `threejs`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`. Use the stack detected in Step 1.
+
+---
+
+## If a search returns 0 results
+
+Do not fabricate output. Instead:
+1. Retry once with a narrower query or an explicit domain/stack.
+2. If still empty, fall back to the priority table above and say explicitly to the user that this recommendation came from the built-in defaults, not a database match (e.g. "no palette match for X, using general SaaS defaults").
+3. Never present a 0-result search as if it returned data.
+
+## Example Workflow
+
+**User request:** "Make an AI search homepage." (stack detected as Next.js from `package.json`)
+
+```bash
+# Step 2: design system
+python scripts/search.py "AI search tool modern minimal" --design-system -p "AI Search"
+
+# Step 3: supplement
+python scripts/search.py "keyboard focus modal" --domain ux
+
+# Step 4: stack guidelines
+python scripts/search.py "suspense streaming bundle" --stack nextjs
+```
+
+Then synthesize the design system + detailed searches and implement.
+
+## Output Formats
+
+`--design-system` supports `-f ascii` (default, terminal display), `-f markdown` (documentation), `--json` (machine-readable, includes the raw design system dict plus persistence status), and `--tokens dtcg|css` (W3C Design Tokens JSON or CSS variables; requires `--design-system`).
+
+## Tips for Better Results
+
+- Keep one dominant intent and 2–5 meaningful terms per query: `"keyboard focus modal"`, not a full audit checklist
+- Retry once with a narrower phrase or explicit domain/stack; do not cycle through unrelated keywords
+- Use `--design-system` for a new project/page and `--domain` for a focused concern
+- Pass the detected stack explicitly for implementation-specific guidance
+
+| Problem | What to Do |
+|---------|------------|
+| Can't decide on style/color | Re-run `--design-system` with different keywords |
+| Dark mode contrast issues | `references/quick-reference.md` §6: `color-dark-mode` + `color-accessible-pairs` |
+| Animations feel unnatural | `references/quick-reference.md` §7: `spring-physics` + `easing` + `exit-faster-than-enter` |
+| Form UX is poor | `references/quick-reference.md` §8: `inline-validation` + `error-clarity` + `focus-management` |
+| Navigation feels confusing | `references/quick-reference.md` §9: `nav-hierarchy` + `bottom-nav-limit` + `back-behavior` |
+| Layout breaks on small screens | `references/quick-reference.md` §5: `mobile-first` + `breakpoint-consistency` |
+| Performance / jank | `references/quick-reference.md` §3: `virtualize-lists` + `main-thread-budget` + `debounce-throttle` |
+
+## Before Delivering App UI
+
+Read `references/pro-rules.md` and run through its canonical Pre-Delivery Checklist (icon/visual-element discipline, interaction feedback, light/dark contrast, safe-area layout, and accessibility — scoped to native/mobile app UI such as iOS, Android, React Native, and Flutter). Also read `references/quick-reference.md` directly for the §1–§3 (CRITICAL + HIGH) final pass, or for full stack-agnostic rules on web and desktop UI.
+
+=== ASSISTANT 2026-12-17T13:59:32.825Z ===
+[tool_use Grep] {"pattern":"levelup|levelUp|level-up|chooseSkill|upgrade|perk","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src","-i":true,"output_mode":"count"}
+
+=== USER 2026-12-17T13:59:32.984Z ===
+[tool_result] src\audio\audio.js:1
+src\audio\sounds.json:1
+src\combat\skills.js:2
+src\config.js:4
+src\entities\cages.js:6
+src\main.js:10
+src\style.css:19
+src\ui\hazeArt.js:1
+src\ui\levelUp.js:10
+src\world\tutorial.js:6
+
+Found 60 total occurrences across 10 files.
+
+=== ASSISTANT 2026-12-17T13:59:34.491Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\ui\\levelUp.js"}
+
+=== USER 2026-12-17T13:59:34.572Z ===
+[tool_result] 1	import { COMBOS, SKILLS, INSTRUMENTS, INSTRUMENT_INFO, SKILL_LEVELS, SOUND } from '../config.js';
+2	import { cardFog, backGlow, smudge } from './hazeArt.js';
+3	import { skillIcon } from './icons.js';
+4	
+5	// Sound bar (left edge, vertical, fills bottom-up) + upgrade cards (docs/ui-design.md 6.9):
+6	// each card is a patch of fog; the selected one is lit from behind.
+7	// Sound from 'songPickup' fills the bar; full → the game pauses (isOpen) and 3 cards appear.
+8	// One card is always selected (starts at the first): ← → or A / D move, Enter takes it (or a click).
+9	// Cards: unlock a combo skill · level a skill up (Lv2 dmg, Lv3 cooldown, Lv4 size, Lv5 double cast) ·
+10	// a new instrument · louder (+damage to everything).
+11	
+12	const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
+13	const LEVEL_TEXT = {
+14	  2: `Damage +${Math.round((SKILL_LEVELS.damageMult - 1) * 100)}%`,
+15	  3: `Cooldown -${Math.round((1 - SKILL_LEVELS.cooldownMult) * 100)}%`,
+16	  4: `Range & size +${Math.round((SKILL_LEVELS.sizeMult - 1) * 100)}%`,
+17	  5: 'Casts twice',
+18	};
+19	// muted for the fog (ui-design.md §2): CSS colour + "r,g,b" for the back glow
+20	const UI_COLOR = { guitar: '#d9a35b', drum: '#c0645a', flute: '#8fb4c4' };
+21	const UI_RGB = { guitar: '217,163,91', drum: '192,100,90', flute: '143,180,196' };
+22	
+23	export function createLevelUp(root, events, combat) {
+24	  const state = { sound: 0, level: 0, damage: 1 };
+25	  let cards = null; // open cards, or null
+26	  let queued = 0; // leve… [ตัด 6713 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T13:59:35.496Z ===
+[tool_use Grep] {"pattern":"levelUp|levelup|level-up","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src","-i":true,"output_mode":"content"}
+
+=== USER 2026-12-17T13:59:35.559Z ===
+[tool_result] src\audio\audio.js:695:  events.on('levelUp', () => play('levelup'));
+src\audio\sounds.json:1:[Omitted long matching line]
+src\combat\skills.js:1:// Combo skill state: unlock (by level-up card), level Lv1-5, cooldown. Pure, no rendering.
+src\config.js:78:// 3 arrows in a row (each <= COMBO_WINDOW s apart) = a combo skill (unlocked by level-up cards).
+src\config.js:189: * Sound (entities/soundDrops.js, ui/levelUp.js): killed enemies drop Sound (ENEMIES[kind].song);
+src\config.js:356:  doubleCastDelay: 0.25, // Lv5: cast twice (combo skill levels come from level-up cards)
+src\entities\cages.js:87:export function createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone, freeSpots = null }) {
+src\entities\cages.js:214:            if (offer.length) levelUp.offer(offer, 'A page of music · choose one');
+src\main.js:35:import { createLevelUp } from './ui/levelUp.js';
+src\main.js:142:    ? createCages({ scene, level, enemies, player, events, vfx, combat, levelUp, audio, zone: id, freeSpots }) : null;
+src\main.js:192:const snapshot = () => ({ combat: combat.snapshot(), cards: levelUp.snapshot() });
+src\main.js:195:  levelUp.restore(snap.cards);
+src\main.js:316:  damageMult: () => groove.mult * levelUp.damage,
+src\main.js:325:const levelUp = createLevelUp(document.getElementById('ui'), events, combat); // Sound bar + upgrade cards
+src\main.js:328:  root: document.getElementById('ui'), events, scene, enemies, levelUp, combat,
+src\main.js:339:  blocked: () =>… [ตัด 3152 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T13:59:37.998Z ===
+[tool_use Grep] {"pattern":"^export const (SKILLS|COMBOS|SKILL_LEVELS|INSTRUMENT_INFO|SPECIALS|SOUND)","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\config.js","output_mode":"content"}
+
+=== USER 2026-12-17T13:59:38.046Z ===
+[tool_result] 86:export const INSTRUMENT_INFO = {
+195:export const SOUND = {
+211:export const COMBOS = {
+280:export const SPECIALS = {
+307:export const SKILLS = { ...COMBOS, ...SPECIALS };
+351:export const SKILL_LEVELS = {
+
+=== ASSISTANT 2026-12-17T13:59:38.800Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\entities\\cages.js","offset":185,"limit":40}
+
+=== USER 2026-12-17T13:59:38.826Z ===
+[tool_result] 185	
+186	  events.on('kill', ({ enemy }) => {
+187	    const c = enemy.cage;
+188	    if (!c || !list.includes(c) || c.state === 'broken') return;
+189	    c.state = 'broken';
+190	    c.inside = false;
+191	    c.wall.visible = false;
+192	    scene.remove(c.root); // the chest bursts apart
+193	    c.sheet.visible = true;
+194	    c.rising = PAGE_RISE;
+195	    fx.debris(c, { n: 24, radius: 0.9 });
+196	    fx.puff(c, { n: 30, radius: 1.6, y: 0.8 });
+197	    fx.motes(c, { n: 24, color: LAMP, radius: 0.8, rise: 1.8 });
+198	  });
+199	
+200	  return {
+201	    list,
+202	    /** True while a ring is shut: no stray spawns then. */
+203	    get locked() { return list.some((c) => c.inside); },
+204	    update(dt) {
+205	      for (const c of list) {
+206	        if (c.rising > 0) { // the page floats out of the broken chest, then the cards open
+207	          c.rising -= dt;
+208	          const k = 1 - Math.max(0, c.rising) / PAGE_RISE;
+209	          c.sheet.position.y = 0.6 + 2 * (1 - (1 - k) ** 2);
+210	          c.sheet.rotation.y = Math.PI / 4 + (1 - k) ** 2 * Math.PI * 4; // ends facing the camera
+211	          if (c.rising <= 0) {
+212	            scene.remove(c.sheet);
+213	            const offer = cards();
+214	            if (offer.length) levelUp.offer(offer, 'A page of music · choose one');
+215	          }
+216	        }
+217	        const d = Math.hypot(player.position.x - c.x, player.position.z - c.z);
+218	        if (c.state !== 'broken') {
+219	          if (!c.guards && d < 30) post(c);
+… [ตัด 354 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T13:59:40.553Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\config.js","offset":80,"limit":290}
+
+=== USER 2026-12-17T13:59:40.576Z ===
+[tool_result] 80	// Effects: stun (s), knockback (m), slow (0-1) + slowTime (s), pierce, piercesDome, homing, maxHits.
+81	// Target modes: 'nearest' | 'farthest' | 'densest' | 'self'. Distances in m, angles in degrees.
+82	// ---------------------------------------------------------------------------
+83	
+84	export const INSTRUMENTS = ['guitar', 'drum', 'flute'];
+85	
+86	export const INSTRUMENT_INFO = {
+87	  guitar: { name: 'Guitar', color: 0xff9a3c },
+88	  drum: { name: 'Drum', color: 0xe0413a },
+89	  flute: { name: 'Flute', color: 0x5cc8ff },
+90	};
+91	
+92	/** Arrow key → chord. Same on every instrument. */
+93	export const CHORD_KEYS = { ArrowUp: 'C', ArrowRight: 'G', ArrowDown: 'Am', ArrowLeft: 'F' };
+94	export const CHORDS = ['C', 'G', 'Am', 'F'];
+95	
+96	/** All arrows share one attack timer: hold = repeat every interval, mashing faster does nothing. */
+97	export const ATTACK_INTERVAL = 0.4;
+98	
+99	/**
+100	 * Each instrument has its own mechanic family so they never feel alike:
+101	 *   guitar = strikes from the kid: line / cone / ring / projectile
+102	 *   drum   = ground quakes that land ON the target spot after a short telegraph ring, stun-heavy:
+103	 *            quake (one spot), quakeLine (a row walking out), quakeRain (random enemies), pulse
+104	 *            (rings rolling out from the kid), shield.aura (pulses while shielded)
+105	 *   flute  = long piercing sound beams (lines): line (count/spread fans, 360 = star), echo
+106	 *            (a 2nd burst rotated half a step), beam (a … [ตัด 14468 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T13:59:41.549Z ===
+[tool_use Grep] {"pattern":"function cards|kind: '","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\entities\\cages.js","output_mode":"content","-A":12}
+
+=== USER 2026-12-17T13:59:41.598Z ===
+[tool_result] 147:      kind: 'cage', cage: c, alive: true, hp: CAGES.hp, maxHp: CAGES.hp, radius: 1.1,
+148-      position: c.root.position, mesh: c.root, mats: [], anim: null, baseScale: 1, ccResist: 0,
+149-    });
+150-  }
+151-
+152:  function cards() {
+153-    const { skills, instruments } = combat;
+154-    const inst = instruments.current;
+155-    const owned = Object.keys(SPECIALS).filter((id) => skills.isUnlocked(id));
+156-    let ids = Object.keys(SPECIALS).filter((id) => SPECIALS[id].instrument === inst && !skills.isUnlocked(id));
+157-    let upgrade = false;
+158-    if (owned.length >= MAX_PICKS || !ids.length) {
+159-      ids = owned.filter((id) => skills.level(id) < SKILL_LEVELS.max);
+160-      upgrade = true;
+161-    }
+162-    return ids.sort(() => Math.random() - 0.5).slice(0, 3).map((id) => {
+163-      const [color, rgb] = CARD[SPECIALS[id].instrument];
+164-      return {
+165:        kind: 'inst', id, color, glow: backGlow(rgb),
+166-        title: upgrade ? `${SKILLS[id].name} Lv${skills.level(id) + 1}` : SKILLS[id].name,
+167-        desc: `${SPECIALS[id].instrument} · ${SKILLS[id].keys.map((k) => ARROWS[k]).join(' ')}`,
+168-        apply: () => (upgrade ? skills.upgrade(id) : skills.unlock(id)),
+169-      };
+170-    });
+171-  }
+172-
+173-  /** Pull a body back inside the ring. */
+174-  function keepIn(c, pos, r) {
+175-    const d = Math.hypot(pos.x - c.x, pos.z - c.z);
+176-    const max = CAGES.arena - r;
+177-    if (d <= max) return;
+
+=== ASSISTANT 2026-12-17T13:59:47.872Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\style.css","offset":983,"limit":55}
+
+=== USER 2026-12-17T13:59:47.909Z ===
+[tool_result] 983	#levelup {
+984	  position: absolute;
+985	  inset: 0;
+986	  z-index: 4; /* under #screen (pause, z 5): Esc / blur pause covers the cards */
+987	  display: flex;
+988	  flex-direction: column;
+989	  align-items: center;
+990	  justify-content: center;
+991	  gap: 2em;
+992	  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(20, 19, 15, 0.55), rgba(20, 19, 15, 0.9));
+993	  pointer-events: auto;
+994	}
+995	#levelup[hidden] { display: none; }
+996	#levelup h2 { margin: 0; font: 400 2em/1 var(--serif); color: var(--smoke); }
+997	#levelup .lu-cards { display: flex; gap: 1.6em; }
+998	#levelup .lu-card {
+999	  --c: var(--lamp);
+1000	  position: relative;
+1001	  width: 12em;
+1002	  min-height: 16em;
+1003	  display: flex;
+1004	  flex-direction: column;
+1005	  align-items: center;
+1006	  justify-content: center;
+1007	  gap: 0.8em;
+1008	  padding: 1.6em 1.2em;
+1009	  border: 0;
+1010	  background: var(--cardfog) center / 100% 100% no-repeat;
+1011	  color: var(--fog);
+1012	  font: inherit;
+1013	  text-shadow: var(--haze);
+1014	  cursor: pointer;
+1015	  transition: transform 0.25s, color 0.25s, opacity 0.25s;
+1016	  opacity: 0.75;
+1017	}
+1018	/* light from behind: hidden in the fog until the card is selected */
+1019	#levelup .lu-card::before {
+1020	  content: '';
+1021	  position: absolute;
+1022	  inset: -3em -3.5em;
+1023	  z-index: -1;
+1024	  background: var(--glow) center / 100% 100% no-repeat;
+1025	  opacity: 0.15;
+1026	  transform: scale(0.85);
+1027	  transition: opacity 0.3s, tr… [ตัด 620 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:00:12.942Z ===
+ฉันจะเริ่มด้วยการสรุปสิ่งที่เข้าใจและสิ่งที่เจอในโค้ด แล้วถามคำถามข้อเดียวที่เปลี่ยนงานมากที่สุด
+
+**สิ่งที่คุณต้องการ:** ตอนเลือกการ์ด ให้การ์ดบอกสเปกของสกิลด้วย เช่น ลักษณะการโจมตี ดาเมจ ระยะ และความกว้าง จะได้ไม่ต้องเลือกจากชื่ออย่างเดียว
+
+**สิ่งที่การ์ดแสดงตอนนี้**
+- **การ์ดเลเวลอัพ:** ไอคอน ชื่อ และบรรทัดสั้นหนึ่งบรรทัด เช่น `Play ↑ → ↑` หรือ `Damage +30%` ([levelUp.js:51](src/ui/levelUp.js:51))
+- **การ์ดจากกรงนักดนตรี:** มีแค่ชื่อเครื่องดนตรีกับลำดับปุ่ม ([cages.js:152](src/entities/cages.js:152))
+
+**ข้อมูลที่มีพร้อมใช้:** ข้อมูลสกิลทุกตัวมีอยู่ใน config แล้ว เช่น shape, damage, range, width, radius, angle, stun, slow และ cooldown ([config.js:211](src/config.js:211)) จึงดึงมาแสดงได้โดยไม่ต้องเพิ่มข้อมูลใหม่
+
+**ข้อจำกัดที่ควรรู้**
+1. **คอมโบมี 3 เวอร์ชัน และแต่ละเวอร์ชันต่างกันมาก** เช่น Push Wave กีตาร์เป็นกรวย 6m กว้าง 120° กลองเป็นคลื่น 3 วง รัศมี 5.5m ส่วนขลุ่ยเป็นลำแสงยาว 14m กว้าง 3m เวอร์ชันที่ออกขึ้นกับเครื่องดนตรีที่ถือตอนกดปุ่มที่ 3
+   - ฉันเสนอให้การ์ดแสดงเวอร์ชันของเครื่องที่ถืออยู่เป็นหลัก แล้วมีจุดเล็ก ๆ บอกว่ามีอีก 2 เวอร์ชัน
+2. **ค่า damage ใน config เป็นตัวคูณ ไม่ใช่ HP ที่หักจริง** ศัตรูตัวเล็กมี 2 HP และตัวใหญ่มี 12 HP
+3. **สกิลพิเศษ 5 ตัวมี damage 0** คือ Fog Veil, Pied Melody, Clear Air, Encore และ Sustain ที่ดาเมจต่ำ สกิลกลุ่มนี้ต้องมีประโยคอธิบายผลแทนตัวเลข
+4. **การ์ดอัพเลเวลควรบอกค่าก่อนและหลัง** เช่น `Damage 2 → 2.6`
+
+ฉันคิดว่าเป้าหมายคือให้ผู้เล่นตัดสินใจเลือกได้จริงในเวลาไม่กี่วินาทีตอนเกมหยุด ไม่ใช่ให้ต้องอ่านตารางยาว ถ้าเข้าใจผิดตรงไหนบอกได้เลย
+
+**คำถาม: อยากให้สเปกออกมาในรูปแบบไหน**
+- **A. ตัวเลขจริง** เช่น `DMG 2.0 · Range 6m · Angle 120° · CD 4s`
+  - ได้: แม่นยำ เหมาะกับคนชอบคำนวณ
+  - เสีย: การ์ดกว้างแค่ 12em จะแน่น และค่าดาเมจแบบตัวคูณอาจทำให้งง
+- **B. แถบเทียบระดับ** เช่น ดาเมจ ●●●○○ ระยะ ●●○○○ พื้นที่ ●●●●○ บวกป้ายลักษณะอย่าง `กรวย · ผลัก · สตัน`
+  - ได้: อ่านเร็ว เข้ากับสไตล์การ์ดหมอกที่มีอยู่
+  - เสีย: ไม่เห็นตัวเลขแน่นอน
+- **C. ผสม A กับ B** แสดงแถบกับป้ายลักษณะบนการ์ด แล้วเลขจริงขึ้นในแผงรายละเอียดเฉพาะการ์ดที่เลือกอยู่ ตอนเลื่อนด้วย ← → หรือเอาเมาส์ชี้
+
+ฉันเลือก **C** เพราะผู้เล่นทั่วไปตัดสินใจได้เร็วจากแถบ ส่วนคนที่อยากรู้ละเอียดก็ยังเห็นเลขจริง และไม่ทำให้การ์ดทุกใบรก
+
+คุณอยากได้แบบไหน หรือมีเกมที่ชอบวิธีแสดงสเปกแบบนี้เป็นตัวอย่างไหม
+
+=== USER 2026-12-17T14:03:00.908Z ===
+เอาแบบผสม แถบบนการ์ด เลขจริงในแผงรายละเอียด
+
+=== ASSISTANT 2026-12-17T14:03:25.843Z ===
+รับทราบ ใช้แบบผสม: บนการ์ดเป็นแถบกับป้ายลักษณะ ส่วนเลขจริงอยู่ในแผงรายละเอียดของการ์ดที่เลือกอยู่
+
+ขั้นต่อไปคือเลือกวิธีสร้างข้อมูลสเปก มีให้เลือก 3 แบบ
+
+**1. คำนวณจาก config แล้วเติมคำอธิบายสั้นด้วยมือ (ฉันแนะนำแบบนี้)**
+- **การคำนวณ:** เขียนโมดูลเล็กหนึ่งไฟล์ อ่านค่าจาก `COMBOS` / `SPECIALS` แล้วคำนวณ 3 แถบ
+  - **DMG:** ดาเมจรวมต่อการใช้ 1 ครั้ง นับจำนวนลูก จำนวน tick และระยะเวลาด้วย เช่น Echo กีตาร์คิด 5 ลูก × 1.5
+  - **REACH:** ไปได้ไกลแค่ไหน
+  - **AREA:** พื้นที่ที่โดน คำนวณจากรูปทรง (กรวย เส้น หรือวงกลม)
+  - ทุกแถบเทียบกับสกิลทั้งหมดในเกม แล้วแบ่งเป็น 5 ระดับ
+- **ป้ายลักษณะ:** ดึงเองจากค่าอย่าง stun, slow, knockback, pierce และ pull
+- **ส่วนที่เขียนด้วยมือ:** ประโยคอธิบายสั้นหนึ่งประโยคต่อสกิล เก็บในตารางเดียว ใช้กับสกิลที่ตัวเลขบอกไม่ได้ เช่น Fog Veil หรือ Encore
+- **ข้อดี:** ถ้าวันหลังปรับค่าบาลานซ์ การ์ดจะอัปเดตตามเองและไม่ค้างค่าเก่า
+- **ข้อเสีย:** สูตรต้องรองรับรูปทรงหลายแบบ (beam, quakeRain, shield aura และอื่น ๆ) จึงต้องมีเทสต์ไว้คุม
+
+**2. เขียนสเปกของทุกสกิลด้วยมือในตารางใหม่**
+- **ข้อดี:** คุมคำและระดับแถบได้เป๊ะ
+- **ข้อเสีย:** มีทั้งหมด 25 สกิล และคอมโบมีอย่างละ 3 เวอร์ชัน รวมราว 33 ชุด พอปรับ config แล้วค่าบนการ์ดจะไม่ตรงความจริง
+
+**3. คำนวณล้วน ไม่มีคำอธิบาย**
+- **ข้อดี:** งานน้อยที่สุด
+- **ข้อเสีย:** สกิลที่มี damage 0 จะแสดงแถบว่าง ผู้เล่นไม่รู้ว่าสกิลทำอะไร ซึ่งขัดกับเป้าหมาย
+
+ฉันเลือกแบบ 1 เพราะเกมยังปรับบาลานซ์อยู่ ตัวเลขบนการ์ดต้องตรงกับของจริงเสมอ ส่วนประโยคอธิบายเขียนครั้งเดียวก็พอ
+
+ระหว่างที่คุณตัดสินใจ มีเรื่องที่ฉันจะเลือกเองไว้ก่อน ถ้าไม่ตรงใจแก้ได้:
+- **การ์ดคอมโบ:** แสดงเวอร์ชันของเครื่องที่ถืออยู่ ส่วนแผงรายละเอียดแสดงครบทั้ง 3 เวอร์ชัน
+- **การ์ดอัพเลเวล:** แผงรายละเอียดแสดงค่าก่อนและหลัง เช่น `DMG 2 → 2.6`
+- **การ์ดเครื่องดนตรีใหม่และการ์ด Louder:** ไม่มีแถบ ใช้ป้ายลักษณะกับคำอธิบายอย่างเดียว
+- **ภาษา:** ป้ายและแถบใช้อังกฤษให้เข้ากับการ์ดเดิม ส่วนคำอธิบายจะใช้ไทยหรืออังกฤษ ขอให้คุณบอก
+
+คุณจะไปทางแบบ 1 ไหม และคำอธิบายบนการ์ดอยากให้เป็นภาษาไทยหรืออังกฤษ
+
+=== USER 2026-12-17T14:04:21.618Z ===
+เอาแบบคำนวณจาก config เกมเป็นภาษาอังกฤษนะ
+
+=== ASSISTANT 2026-12-17T14:04:25.094Z ===
+นี่อาจง่ายกว่าถ้าฉันให้ดูภาพ อยากให้ฉันเปิดแท็บเบราว์เซอร์ที่มี mockup ของการ์ดกับแผงรายละเอียดสัก 2–3 แบบไหม
+
+=== USER 2026-12-17T14:04:30.350Z ===
+เอา เปิด mockup ให้ดูหน่อย
+
+=== ASSISTANT 2026-12-17T14:04:32.386Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\AppData\\Local\\Claude-Data\\claude_pzs8sxrjxfjjc\\rpm\\ff2d7129\\8117d350\\plugin_01JETPTMWTgidsotmEhVkQTG\\skills\\brainstorming\\visual-companion.md"}
+
+=== USER 2026-12-17T14:04:32.554Z ===
+[tool_result] 1	# Visual Companion Guide
+2	
+3	Browser-based visual brainstorming companion for showing mockups, diagrams, and options.
+4	
+5	## When to Use
+6	
+7	Decide per-question, not per-session. The test: **would the user understand this better by seeing it than reading it?**
+8	
+9	**Use the browser** when the content itself is visual:
+10	
+11	- **UI mockups** — wireframes, layouts, navigation structures, component designs
+12	- **Architecture diagrams** — system components, data flow, relationship maps
+13	- **Side-by-side visual comparisons** — comparing two layouts, two color schemes, two design directions
+14	- **Design polish** — when the question is about look and feel, spacing, visual hierarchy
+15	- **Spatial relationships** — state machines, flowcharts, entity relationships rendered as diagrams
+16	
+17	**Use the terminal** when the content is text or tabular:
+18	
+19	- **Requirements and scope questions** — "what does X mean?", "which features are in scope?"
+20	- **Conceptual A/B/C choices** — picking between approaches described in words
+21	- **Tradeoff lists** — pros/cons, comparison tables
+22	- **Technical decisions** — API design, data modeling, architectural approach selection
+23	- **Clarifying questions** — anything where the answer is words, not a visual preference
+24	
+25	A question *about* a UI topic is not automatically a visual question. "What kind of wizard do you want?" is conceptual — use the terminal. "Which of these wizard layouts feels right?" is visual — use the browse… [ตัด 13748 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:04:34.829Z ===
+[tool_use mcp__ccd_turn__update_plan] {"items":[{"content":"สำรวจโค้ดหน้าเลือกสกิลตอนเลเวลอัพ","status":"completed"},{"content":"ดูข้อมูลสกิลที่มีอยู่ (ดาเมจ ระยะ ความกว้าง)","status":"completed"},{"content":"เลือกรูปแบบและวิธีสร้างสเปก","status":"completed"},{"content":"ทำ mockup การ์ด + แผงรายละเอียดให้เลือก","status":"in_progress"},{"content":"เขียน design doc ให้คุณอนุมัติ","status":"pending"}],"intro":"ฉันจะเปิด visual companion แล้วทำ mockup การ์ดสเปกให้เลือก","scope":"continuation"}
+
+=== USER 2026-12-17T14:04:34.877Z ===
+[tool_result] Plan shown (5 steps).
+
+=== ASSISTANT 2026-12-17T14:04:37.975Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/rpm/ff2d7129/8117d350/plugin_01JETPTMWTgidsotmEhVkQTG/skills/brainstorming\" && bash scripts/start-server.sh --project-dir \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" --open","description":"Start the brainstorming visual companion server","run_in_background":true}
+
+=== ASSISTANT 2026-12-17T14:04:38.981Z ===
+[tool_use Grep] {"pattern":"^\\s*--(serif|smoke|fog|lamp|haze|ink|sans)\\s*:","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\style.css","output_mode":"content"}
+
+=== ASSISTANT 2026-12-17T14:04:39.742Z ===
+[tool_use Grep] {"pattern":"superpowers","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\.gitignore","output_mode":"content"}
+
+=== USER 2026-12-17T14:04:39.764Z ===
+[tool_result] Command running in background with ID: b4yho5iwi. Output is being written to: C:\Users\Lenovo\AppData\Local\Temp\claude\a1a0f8fc692e5311\48b8af95-bd2f-4ab9-a046-0afe0479d21d\tasks\b4yho5iwi.output. You will be notified when it completes — do not poll that file or sleep while waiting. Read the file only if the user asks for progress, or if you need a line it prints before you can go on, such as a server's ready line or port.
+Session cwd remains C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound; directory changes made by the backgrounded command do not apply to subsequent commands.
+
+=== USER 2026-12-17T14:04:39.854Z ===
+[tool_result] 65:  --fog: #8a8478;
+67:  --smoke: #cfc8ba;
+68:  --lamp: #d9a35b;
+71:  --ink: var(--smoke);
+78:  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; /* font TBD: docs/ui-design.md §3 */
+80:  --haze: 0 0 0.75em var(--ash), 0 0 0.2em var(--ash);
+
+=== USER 2026-12-17T14:04:39.860Z ===
+[tool_result] No matches found
+
+=== ASSISTANT 2026-12-17T14:04:41.463Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\AppData\\Local\\Temp\\claude\\a1a0f8fc692e5311\\48b8af95-bd2f-4ab9-a046-0afe0479d21d\\tasks\\b4yho5iwi.output"}
+
+=== USER 2026-12-17T14:04:41.502Z ===
+[tool_result] 1	{"type":"server-started","port":58713,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:58713/?key=bf7002ff18e07fa2caa9351c6dc4a8522c7a03e0bc87d8765292621cd788d394","screen_dir":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\.superpowers\\brainstorm\\685-1797516280\\content","state_dir":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\.superpowers\\brainstorm\\685-1797516280\\state","idle_timeout_ms":14400000}
+2
+
+=== ASSISTANT 2026-12-17T14:04:42.161Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\style.css","offset":60,"limit":25}
+
+=== USER 2026-12-17T14:04:42.189Z ===
+[tool_result] 60	/* "Silent Dust" (docs/ui-design.md): no frames, no hard edges. Things the player owns glow warm
+61	   (lamp); silence is cold gray fog. Every state also has a shape or text cue, not colour alone.
+62	   Sizes are in em off #ui's font-size, which scales with the window (about 17 px at 1920x1080). */
+63	#ui {
+64	  --ash: #14130f;
+65	  --fog: #8a8478;
+66	  --fog-deep: #4a463e;
+67	  --smoke: #cfc8ba;
+68	  --lamp: #d9a35b;
+69	  --rust: #a8432f;
+70	  /* older names, still read by enemy bars and the boss HUD */
+71	  --ink: var(--smoke);
+72	  --ink-2: #a39d90;
+73	  --ink-3: #6b665c;
+74	  --gold: var(--lamp);
+75	  --gold-deep: #a87a3e;
+76	  --blood: var(--rust);
+77	  --shade: 20, 19, 15;
+78	  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; /* font TBD: docs/ui-design.md §3 */
+79	  --pad: max(18px, 1.6em);
+80	  --haze: 0 0 0.75em var(--ash), 0 0 0.2em var(--ash);
+81	  font: 400 clamp(13px, 0.45vw + 0.4vh + 4px, 21px) / 1.25 var(--serif);
+82	  color: var(--smoke);
+83	  text-shadow: var(--haze);
+84	  -webkit-font-smoothing: antialiased;
+
+=== ASSISTANT 2026-12-17T14:05:27.509Z ===
+[tool_use Write] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\.superpowers\\brainstorm\\685-1797516280\\content\\spec-layout.html","content":"<style>\n  .stage{--ash:#14130f;--fog:#8a8478;--fog-deep:#4a463e;--smoke:#cfc8ba;--lamp:#d9a35b;--serif:'Cormorant Garamond',Georgia,serif;\n    background:radial-gradient(ellipse 60% 55% at 50% 50%,#2a2822,#14130f);color:var(--fog);font:400 14px/1.25 var(--serif);\n    padding:22px 16px 16px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:14px;text-shadow:0 0 .6em #14130f}\n  .stage h4{margin:0;font:400 22px/1 var(--serif);color:var(--smoke)}\n  .row{display:flex;gap:14px;align-items:flex-start}\n  .c{width:150px;min-height:200px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;\n    background:radial-gradient(ellipse at center,rgba(138,132,120,.18),rgba(138,132,120,.04) 70%,transparent);opacity:.7;border-radius:40%}\n  .c.sel{opacity:1;color:var(--smoke);transform:translateY(-5px);\n    background:radial-gradient(ellipse at center,rgba(217,163,91,.32),rgba(217,163,91,.06) 65%,transparent)}\n  .ic{width:54px;height:54px;border-radius:50%;border:1px solid currentColor;opacity:.55;display:grid;place-items:center;font-size:22px}\n  .c b{font:400 17px/1.15 var(--serif);text-align:center}\n  .c.sel b{color:var(--lamp)}\n  .c .d{font-size:12px;text-align:center}\n  .bars{display:grid;grid-template-columns:auto auto;gap:2px 7px;font-size:10.5px;letter-spacing:.08em;align-items:cente… [ตัด 10256 ตัวอักษร]
+
+=== USER 2026-12-17T14:05:27.680Z ===
+[tool_result] File created successfully at: C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\.superpowers\brainstorm\685-1797516280\content\spec-layout.html (file state is current in your context — no need to Read it back)
+
+=== ASSISTANT 2026-12-17T14:05:30.080Z ===
+[tool_use mcp__Claude_Browser__preview_start] {"url":"http://localhost:58713/?key=bf7002ff18e07fa2caa9351c6dc4a8522c7a03e0bc87d8765292621cd788d394"}
+
+=== USER 2026-12-17T14:05:31.593Z ===
+[tool_result] {
+  "serverId": "preview-local_02051eba-7660-4c4e-8c17-9fb135be13f1",
+  "tabId": "seed",
+  "paneGeneration": "b0f02e96",
+  "reused": false,
+  "type": "browser",
+  "navOk": true
+}
+Browser pane opened. This call started no server, so there is nothing for preview_stop to stop. Use tabId "seed" with read_page / computer / navigate. The Browser pane is closed, minimized, behind another tab or covered just now, so the user may not see this page (if the user should look, show_pane brings it forward).
+
+On screen now:
+link [ref_8161] href="https://github.com/obra/superpowers"
+ image "Prime Radiant" [ref_8162]
+ generic "Superpowers v7.1.0" [ref_8163]
+generic "Connected" [ref_8164]
+heading "แผงรายละเอียดควรอยู่ตรงไหน" [ref_8165]
+generic "ทุกแบบใช้การ์ดเหมือนกัน (แถบ DMG / REACH / AREA + ป้ายลักษณะ + CD) ต่างกันแค่ตำแหน่งแผงเลขจริงของการ" [ref_8166]
+button [ref_8167]
+ heading "แผงยาวใต้แถวการ์ด" [ref_8168]
+ generic "แผงเดียวอยู่ตรงกลางใต้การ์ดทั้ง 3 ใบ เปลี่ยนเนื้อหาตามการ์ดที่เลือก การ์ดไม่ขยับ" [ref_8169]
+ heading "Sound full · choose one" [ref_8170]
+ generic "New skill: Push Wave" [ref_8171]
+ generic "↑ → ↑" [ref_8172]
+ generic "DMG" [ref_8173]
+ generic "REACH" [ref_8174]
+ generic "AREA" [ref_8175]
+ generic "Cone" [ref_8176]
+ generic "Knockback" [ref_8177]
+ generic "CD 4s" [ref_8178]
+ generic "Echo Lv3" [ref_8179]
+ generic "Cooldown −25%" [ref_8180]
+ generic "DMG" [ref_8181]
+ generic "REACH" [ref_8182]
+ generic "AREA" [ref_8183]
+ generic "Homing" [ref_8184]
+ generic "CD 6s → 4.5s" [re… [ตัด 941 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:05:33.224Z ===
+Mockup ขึ้นแล้ว ขอเช็กหน้าตาอีกรอบก่อนส่งให้ดู
+
+=== ASSISTANT 2026-12-17T14:05:33.757Z ===
+[tool_use mcp__Claude_Browser__computer] {"action":"screenshot","tabId":"seed","scale":0.6}
+
+=== USER 2026-12-17T14:05:33.833Z ===
+[tool_result] [Image: source: C:\Users\Lenovo\.claude\projects\C--Users-Lenovo-OneDrive--------Last-Sound\48b8af95-bd2f-4ab9-a046-0afe0479d21d\tool-results\mcp-Claude_Browser-blob-1797516333827-u5y7yb.jpg]
+Screenshot size: 480x360 0.6-scale view; coordinate frame: 800x600.
+
+
+Tab Context:
+- Executed on tabId: seed
+- Available tabs:
+  • tabId seed: "Superpowers Brainstorming" ("http://localhost:58713/")
+
+=== ASSISTANT 2026-12-17T14:05:36.621Z ===
+[tool_use ToolSearch] {"query":"select:mcp__ccd_view__show_pane"}
+
+=== USER 2026-12-17T14:05:36.626Z ===
+[tool_result]
+
+=== ASSISTANT 2026-12-17T14:05:37.863Z ===
+[tool_use mcp__ccd_view__show_pane] {"pane":"preview"}
+
+=== USER 2026-12-17T14:05:37.904Z ===
+[tool_result] This session isn't open in any window right now, so its view was left alone. Tell the user what to look at instead.
+{"views":[],"open_panes":[]}
+
+=== ASSISTANT 2026-12-17T14:05:41.319Z ===
+[tool_use mcp__ccd_turn__wrap_up] {"recap":"Mockup ตำแหน่งแผงรายละเอียดมี 3 แบบ (A ใต้แถวการ์ด, B การ์ดขยายเอง, C แผงขวา) เปิดอยู่ในแท็บ companion ส่วนการ์ดทั้ง 3 แบบเหมือนกันคือแถบ DMG/REACH/AREA กับป้ายลักษณะ ยังไม่ได้เขียน design doc และยังไม่แก้โค้ดเกม","ask":"เลือกแผงรายละเอียดแบบไหน","actions":[{"label":"แบบ A ใต้การ์ด"},{"label":"แบบ C แผงขวา"}]}
+
+=== USER 2026-12-17T14:05:41.373Z ===
+[tool_result] Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+
+=== ASSISTANT 2026-12-17T14:05:48.685Z ===
+ฉันเปิด mockup ไว้ 3 แบบแล้ว ถ้าเบราว์เซอร์ไม่เด้งขึ้นมาเอง เปิดลิงก์นี้ได้เลย:
+http://localhost:58713/?key=bf7002ff18e07fa2caa9351c6dc4a8522c7a03e0bc87d8765292621cd788d394
+
+การ์ดทั้ง 3 แบบหน้าตาเหมือนกัน มีแถบ 5 ขีด 3 แถบ (DMG, REACH, AREA) ป้ายลักษณะอย่าง `Cone` กับ `Knockback` และ CD ตัวเลขทุกตัวเป็นค่าจริงจาก config ใช้ Push Wave เวอร์ชันกีตาร์เป็นตัวอย่าง แต่ละแบบต่างกันแค่ที่วางแผงเลขจริง:
+
+- **A. แผงยาวใต้แถวการ์ด:** มีรูปทรงพื้นที่ที่โดน (กรวย 120°) เลขจริง และเวอร์ชันกลองกับขลุ่ย การ์ดไม่ขยับ ฉันแนะนำแบบนี้
+- **B. การ์ดที่เลือกยืดลงมาเอง:** เลขจริงอยู่ในการ์ดใบเดียวกัน แต่การ์ดจะเปลี่ยนขนาดตอนเลื่อน และเวอร์ชันอื่นของคอมโบแสดงได้แค่ชื่อ
+- **C. แผงแนวตั้งด้านขวา:** ใส่ประโยคอธิบายได้ด้วย แต่การ์ดต้องแคบลง จอเล็กจะเบียด
+
+คลิกเลือกในหน้า mockup ได้ หรือบอกตรงนี้ก็ได้ ถ้าอยากผสม เช่น เอาแบบ A แต่เพิ่มประโยคอธิบายแบบ C ก็บอกได้
+
+`.superpowers/` ยังไม่อยู่ใน `.gitignore` ไฟล์ mockup จึงจะขึ้นใน git status ฉันจะเพิ่มให้ตอนเขียน design doc
+
+=== USER 2026-12-17T14:06:40.246Z ===
+A เอาแค่นี้พอไม่ต้องเยอะมากข้างล่างมันลก
+
+=== USER 2026-12-17T14:06:40.246Z ===
+[Image: source: C:\Users\Lenovo\AppData\Local\Temp\claude\a1a0f8fc692e5311\48b8af95-bd2f-4ab9-a046-0afe0479d21d\images\1.png]
+
+=== ASSISTANT 2026-12-17T14:06:48.011Z ===
+[tool_use Grep] {"pattern":"Quest|scope|levelUp|ui/","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\Context\\Agent-Handoff.md","output_mode":"content","head_limit":30}
+
+=== USER 2026-12-17T14:06:48.154Z ===
+[tool_result] 1:# Agent-Handoff — Active Quest Board
+3:Board คือโฟลเดอร์ [quests/](quests/) หนึ่งไฟล์ต่อหนึ่ง Quest ที่ยังไม่ปิด
+4:ไม่มีตารางรวม เพื่อไม่ให้ agent เขียนทับกัน แต่ละ agent แก้เฉพาะไฟล์ Quest ของตัวเอง
+7:อ่านหัวเรื่อง สถานะ เจ้าของ และ scope ของทุก Quest เปิดก่อน แล้วค่อยเปิดไฟล์ที่เกี่ยว:
+27:Quest ที่ปิดแล้วย้ายไป [archive/quests/](archive/quests/) ไม่มีสถานะ closed ค้างใน Board
+29:## สร้าง Quest
+
+=== ASSISTANT 2026-12-17T14:06:49.558Z ===
+[tool_use Write] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\.superpowers\\brainstorm\\685-1797516280\\content\\waiting.html","content":"<div style=\"display:flex;align-items:center;justify-content:center;min-height:60vh\">\n  <p class=\"subtitle\">เลือกแบบ A (การ์ดอย่างเดียว ไม่มีแผงล่าง) · ไปต่อในแชต...</p>\n</div>\n"}
+
+=== USER 2026-12-17T14:06:49.744Z ===
+[tool_result] File created successfully at: C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\.superpowers\brainstorm\685-1797516280\content\waiting.html (file state is current in your context — no need to Read it back)
+
+=== ASSISTANT 2026-12-17T14:06:51.837Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && ls Context/quests/ && grep -iE \"^(#|.*(สถานะ|status|scope|ขอบเขต))\" Context/quests/*.md | head -40","description":"List open quests and their scope lines"}
+
+=== USER 2026-12-17T14:06:52.069Z ===
+[tool_result] Q-20261216-skills-miniboss.md
+Q-20261216-vfx-upgrade.md
+Q-20261217-boss-fight.md
+Q-20261217-instrument-elements.md
+Q-20261217-keepdetail-4-8.md
+Q-20261217-miniboss-skills.md
+Q-20261217-tutorial.md
+Q-20261217-vfx-hellclock-feel.md
+Context/quests/Q-20261216-skills-miniboss.md:### 2026-12-16 — Q-20261216-skills-miniboss — สกิลเฉพาะเครื่อง, มินิบอส, กรงนักดนตรี
+Context/quests/Q-20261216-skills-miniboss.md:- Status: active
+Context/quests/Q-20261216-vfx-upgrade.md:### 2026-12-16 — Q-20261216-vfx-upgrade — ยกระดับ VFX ทั้งเกม
+Context/quests/Q-20261216-vfx-upgrade.md:- Status: ready-to-close (รอผู้ใช้ตรวจภาพและสั่ง commit; ยังไม่ได้ commit)
+Context/quests/Q-20261216-vfx-upgrade.md:- ทับกับ: Q-20261216-skills-miniboss (scope กว้าง src/fx, src/combat, src/main.js) — ผู้ใช้อนุมัติแผนนี้แล้ว; ไม่แตะ `arenaAura.js`, `cages.js`, `config.js` ที่ยังไม่ commit
+Context/quests/Q-20261216-vfx-upgrade.md:- แก้นอก scope 1 บรรทัด: `src/entities/player.js` setGhost อ้าง `bubble` ที่ถูกลบไปใน commit de1a0df ทำให้ Fog Veil พัง (ReferenceError) ตัดเงื่อนไขนั้นออก
+Context/quests/Q-20261216-vfx-upgrade.md:- นอก scope VFX (ผู้ใช้สั่งตรง 2026-12-17): คีย์ลัด dev ใน `main.js` U อมตะ, I Hits ขึ้นขั้นถัดไป, O ปลดทุกสกิล+ทุกเครื่อง (กดซ้ำ +1 เลเวล), P ข้ามด่าน (ห้องบอส = จบเกม); ตายได้แล้ว: หัวใจหมด → ท่าล้ม → หมอกเทา 1.6 วิ → หน้า lose ใน `screens.js` (Try again / Quit to title) แทน PROTOTYPE เติมหัวใจ ไม่มีคัตซีนตายในโค้ด (มีแค่ intro/outro) ห้องบอส Try again เริ่มไฟต์ใหม่ทั้งหมด (design อยากให้เริ่มที่เฟสที… [ตัด 3162 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:07:10.819Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && ls docs/superpowers/ && tail -5 .gitignore && grep -n \"kind\\|shape\" src/combat/specials.js | head -30","description":"Check spec folder, gitignore tail, special shapes"}
+
+=== USER 2026-12-17T14:07:10.899Z ===
+[tool_result] plans
+specs
+*.zip
+.claude/settings.local.json
+Context/.edit-log.lock
+Context/.edit-log-*.tmp
+Context/archive/edit-log/.edit-log-*.tmp
+
+=== ASSISTANT 2026-12-17T14:07:13.202Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && ls docs/superpowers/specs/ | tail -5; grep -nE \"^\\s*(chain|sustain|snare|power|feedback|serenade|encore|pound|march|tremor|heartbeat|totem|thunder|crescendo|gale|frost|whirl|trill|fog|pied|clear)\\s*[:(]\" src/combat/specials.js | head -30","description":"List specs and find special handlers"}
+
+=== USER 2026-12-17T14:07:13.408Z ===
+[tool_result] 2026-12-17-flute-specials-vfx-design.md
+2026-12-17-guitar-specials-vfx-design.md
+2026-12-17-miniboss-skills-boss-buff-design.md
+2026-12-17-story-video-design.md
+2026-12-17-tutorial-quest-design.md
+49:  chain(spec, c) {
+70:  sustain(spec, c) {
+88:  snare(spec, c) {
+114:  power(spec, c) {
+128:  feedback(spec, c) {
+148:  serenade(spec, c) {
+178:  encore(spec, c) {
+192:  pound(spec, c) {
+203:  march(spec, c) {
+232:  tremor(spec, c) {
+255:  heartbeat(spec, c) {
+275:  totem(spec, c) {
+296:  thunder(spec, c) {
+313:  crescendo(spec, c) {
+350:  gale(spec, c) {
+372:  frost(spec, c) {
+387:  whirl(spec, c) {
+404:  trill(spec, c) {
+417:  fog(spec, c) {
+441:  pied(spec, c) {
+461:  clear(spec, c) {
+
+=== ASSISTANT 2026-12-17T14:07:38.233Z ===
+[tool_use Write] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\docs\\superpowers\\specs\\2026-12-17-levelup-skill-spec-design.md","content":"# การ์ดเลือกสกิลบอกสเปก (แถบ DMG / REACH / AREA) — design\n\nวันที่: 2026-12-17 · ขนาด: งานเล็ก (short design) · สถานะ: รอผู้ใช้อนุมัติ\n\n## เจตนา\nตอนเลือกการ์ด (เลเวลอัพ และหน้ากระดาษเพลงจากกรง) ผู้เล่นเห็นแค่ชื่อกับปุ่มกด เลือกแบบเดา\nให้การ์ดบอกลักษณะสกิลได้ในพริบตา: แรงแค่ไหน ไปไกลแค่ไหน โดนกว้างแค่ไหน ทำอะไรพิเศษ\n\n## เป้าหมาย / ไม่ทำ / ห้ามเกิด\n- ทำ: การ์ดสกิลมีแถบ 5 ขีด 3 แถบ (DMG, REACH, AREA) + ป้ายลักษณะ 1–3 อัน + `CD Ns` (ผู้ใช้เลือก mockup แบบ A, ตัดแผงล่างออก)\n- ไม่ทำ: แผงรายละเอียดเลขจริง, ประโยคอธิบาย, แสดง 3 เวอร์ชันของคอมโบ, ปรับบาลานซ์\n- ห้ามเกิด: การ์ดรกจนอ่านไม่ทันหรือล้นจอ 1280×720 · ค่าบนการ์ดไม่ตรงกับ config · ใช้สีอย่างเดียวบอกระดับ\n\n## Approaches (ผู้ใช้เลือก 1)\n1. **คำนวณจาก config** + ตารางเล็กเขียนมือเฉพาะสิ่งที่ config บอกไม่ได้ ✅ เลือก: ปรับบาลานซ์แล้วการ์ดตามเอง\n2. เขียนสเปกมือทุกสกิล (~33 ชุด) — ค่าเพี้ยนเมื่อปรับ config\n3. คำนวณล้วน — สกิล damage 0 (Fog Veil, Pied, Clear Air, Encore) แถบว่างไม่สื่ออะไร\n\n## หน้าตา (ภาษาอังกฤษ ตามเกม)\n```\n      ( ≋ )\n New skill: Push Wave\n       ↑ → ↑\n DMG   ▬▬▬▫▫\n REACH ▬▬▫▫▫\n AREA  ▬▬▬▬▫\n  [Cone] [Knockback]\n       CD 4s\n```\n- การ์ดอัพเลเวล: แถบเป็นค่าของเลเวลใหม่ · บรรทัดเดิม (`Cooldown −25%`) อยู่ต่อ · CD แสดง `CD 6s → 4.5s` เมื่อเลเวลนั้นลด CD\n- การ์ดใบที่เลือก แถบที่เต็มเป็นสี lamp; ใบอื่นเป็นสี fog (ตาม style เดิม)\n- การ์ด `Louder`: ป้าย `Pa… [ตัด 2071 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:07:39.184Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && printf '\\n# brainstorming visual companion mockups\\n.superpowers/\\n' >> .gitignore && tail -3 .gitignore","description":"Add .superpowers/ to gitignore"}
+
+=== USER 2026-12-17T14:07:39.239Z ===
+[tool_result] File created successfully at: C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\docs\superpowers\specs\2026-12-17-levelup-skill-spec-design.md (file state is current in your context — no need to Read it back)
+
+=== USER 2026-12-17T14:07:40.022Z ===
+[tool_result] # brainstorming visual companion mockups
+.superpowers/
+
+=== ASSISTANT 2026-12-17T14:07:43.744Z ===
+[tool_use mcp__ccd_turn__wrap_up] {"recap":"เขียน design doc การ์ดสเปก (แถบ DMG/REACH/AREA + ป้าย + CD, ไม่มีแผงล่าง) ไว้ที่ docs/superpowers/specs แล้ว และเพิ่ม .superpowers/ ใน .gitignore ยังไม่แก้โค้ดเกมและยังไม่ commit","ask":"อนุมัติ design นี้แล้วไปเขียนแผนลงมือเลยไหม","actions":[{"label":"อนุมัติ เขียนแผน"},{"label":"ขอแก้ก่อน"}]}
+
+=== USER 2026-12-17T14:07:43.787Z ===
+[tool_result] Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+
+=== ASSISTANT 2026-12-17T14:07:54.359Z ===
+ฉันตัดแผงข้างล่างออกตามที่คุณบอก การ์ดจะมีแค่ส่วนที่อยู่ในภาพที่ส่งมา แล้วเขียนสรุปเป็น design doc ไว้ที่ [2026-12-17-levelup-skill-spec-design.md](docs/superpowers/specs/2026-12-17-levelup-skill-spec-design.md) ยังไม่ได้แก้โค้ดเกม
+
+**สิ่งที่การ์ดจะแสดง**
+- แถบ 5 ขีด 3 แถบ คือ DMG, REACH, AREA ป้ายลักษณะไม่เกิน 3 อัน และ `CD 4s`
+- การ์ดอัพเลเวลแสดงแถบของเลเวลใหม่ ถ้าเลเวลนั้นลด cooldown ก็แสดง `CD 6s → 4.5s`
+- สกิลที่ดาเมจเป็น 0 แถว DMG จะเป็น `—` แล้วใช้ป้ายบอกว่าทำอะไรแทน
+- การ์ด Louder และการ์ดเครื่องดนตรีใหม่ไม่มีแถบ
+- การ์ดคอมโบแสดงเวอร์ชันของเครื่องที่ถืออยู่ตอนการ์ดเปิด
+
+**วิธีคำนวณ**
+- **DMG:** ดาเมจสูงสุดที่ศัตรูหนึ่งตัวโดนได้จากการใช้หนึ่งครั้ง
+- **REACH:** ระยะไกลสุดจากตัวเด็กที่ยังโดน
+- **AREA:** พื้นที่ที่โดน คิดเป็นตารางเมตร
+- ทั้งสามค่าเทียบกับทุกสกิลในเกม แล้วแบ่งเป็น 1–5 ขีด
+
+**สิ่งที่ต้องรู้ก่อนอนุมัติ**
+- **Special 21 ตัวต้องมีตารางเล็กที่เขียนมือ** เพราะใน config ทุกตัวเป็น `shape: 'special'` เลยดึงรูปทรงหรือป้ายไม่ได้ ตารางนี้เก็บแค่ชื่อป้าย ส่วนตัวเลขยังอ่านจาก config เหมือนเดิม
+- **ไฟล์ที่ต้องแตะทับ scope ของ Quest อื่น:** `cages.js` (Quest skills-miniboss) และ `style.css` ฉันจะแก้เฉพาะ `cards()` และบล็อก `#levelup` เท่านั้น
+- ตอนลงมือจะเปิด Quest ใหม่ใน `Context/quests/`
+
+**ที่ทำเพิ่ม:** เพิ่ม `.superpowers/` ลงใน `.gitignore` เพื่อไม่ให้ไฟล์ mockup ขึ้นใน git ยังไม่ได้ commit ทั้ง design doc และ `.gitignore`
+
+ส่วนที่ปล่อยให้คนลงมือตัดสินเอง ซึ่งฉันเลือกไว้แล้วแต่แก้ได้ มี 2 อย่าง:
+- เกณฑ์ว่าค่าเท่าไหร่ได้กี่ขีด ขอแค่ให้กระจายครบ 1–5
+- ชื่อป้ายของ special แต่ละตัว
+
+=== USER 2026-12-17T14:08:08.397Z ===
+อนุมัติ เขียนแผน
+
+=== ASSISTANT 2026-12-17T14:08:09.741Z ===
+[tool_use Skill] {"skill":"superpowers:writing-plans"}
+
+=== USER 2026-12-17T14:08:09.758Z ===
+[tool_result] Launching skill: superpowers:writing-plans
+
+=== USER 2026-12-17T14:08:09.757Z ===
+Base directory for this skill: C:\Users\Lenovo\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\rpm\ff2d7129\8117d350\plugin_01JETPTMWTgidsotmEhVkQTG\skills\writing-plans
+
+# Writing Plans
+
+## Overview
+
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
+
+**Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
+
+**Context:** If working in an isolated worktree, it should have been created via the `superpowers:using-git-worktrees` skill at execution time.
+
+**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
+- (User preferences for plan location override this default)
+
+## Scope Check
+
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+
+## File Structure
+
+Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.
+
+- Design units with clear boundaries and well-defined interfaces. Each file should have one clear responsibility.
+- You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
+- Files that change together should live together. Split by responsibility, not by technical layer.
+- In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure - but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
+
+This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
+
+## Task Right-Sizing
+
+A task is the smallest unit that carries its own test cycle and is worth a
+fresh reviewer's gate. When drawing task boundaries: fold setup,
+configuration, scaffolding, and documentation steps into the task whose
+deliverable needs them; split only where a reviewer could meaningfully
+reject one task while approving its neighbor. Each task ends with an
+independently testable deliverable.
+
+## Step Granularity
+
+**Each step is one action with a checkable result:**
+- "Write the failing test" - step
+- "Run it to make sure it fails" - step
+- "Implement the minimal code to make the test pass" - step
+- "Run the tests and make sure they pass" - step
+- "Commit" - step
+
+## Plan Document Header
+
+**Every plan MUST start with this header:**
+
+```markdown
+# [Feature Name] Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** [One sentence describing what this builds]
+
+**Architecture:** [2-3 sentences about approach]
+
+**Tech Stack:** [Key technologies/libraries]
+
+**Spec:** [path to the spec/design doc this plan implements — the plan
+argues from the spec, so the spec travels with it; executors read both]
+
+## Global Constraints
+
+[The spec's project-wide requirements — version floors, dependency limits,
+naming and copy rules, platform requirements — one line each, with exact
+values copied verbatim from the spec. Every task's requirements implicitly
+include this section.]
+
+## Review Focus
+
+[The five input classes or failure modes the spec implies but no task's
+tests exercise that are most likely to bite a person using this software
+— one line each, naming the input or condition and the behavior a
+reasonable person would expect, most likely first. The spec is a vision
+document: it says what the software must do, not everything it will
+meet, and its silence on an input is not permission for that input to
+break the program. Write the list here, once, with the spec in front of
+you. Then, for each line, add the test that pins it to the task that
+owns the code, in that task's own step style.]
+
+---
+```
+
+## Task Structure
+
+````markdown
+### Task N: [Component Name]
+
+**Files:**
+- Create: `exact/path/to/file.py`
+- Modify: `exact/path/to/existing.py`
+- Test: `tests/exact/path/to/test.py`
+
+**Interfaces:**
+- Consumes: [what this task uses from earlier tasks — exact signatures]
+- Produces: [what later tasks rely on — exact function names, parameter
+  and return types. A task's implementer sees only their own task; this
+  block is how they learn the names and types neighboring tasks use.]
+
+- [ ] **Step 1: Write the failing test**
+
+```python
+def test_specific_behavior():
+    result = function(input)
+    assert result == expected
+```
+
+- [ ] **Step 2: Run test to verify it fails**
+
+Run: `pytest tests/path/test.py::test_name -v`
+Expected: FAIL with "function not defined"
+
+- [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
+
+One line on the approach when the signature and the test leave a choice
+(which library call, which data structure); a code block only for an
+algorithm they do not determine.
+
+- [ ] **Step 4: Run test to verify it passes**
+
+Run: `pytest tests/path/test.py::test_name -v`
+Expected: PASS
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add tests/path/test.py src/path/file.py
+git commit -m "add specific feature"
+```
+````
+
+## What a Step Contains
+
+A step is done when the implementer can write exactly one reasonable thing
+from it. That is the whole requirement: unambiguous, not complete. Each kind
+of step carries what makes it unambiguous and nothing more:
+
+- **A test step:** the test's name and its assertions, as code, with the
+  spec's exact values in them.
+- **A code step:** the exact signature (name, parameters, return type), the
+  file it lives in, and the specific values the spec pins. The implementer
+  writes the body. A body appears only for an algorithm the signature and
+  tests do not determine, or for exact copy the spec fixes.
+- **A verification step:** the command to run and the output that means it
+  passed.
+- **A reference to another task:** that task's Interfaces block says what
+  to use; the plan does not repeat that task's code.
+
+A plan is the set of decisions the implementer cannot make alone. A plan
+longer than the code it describes has written the code instead. Lines that
+decide nothing ("TBD", "handle edge cases", "add appropriate validation",
+"write tests for the above", a type or function no task defines) are the
+opposite failure, and the self-review catches both.
+
+## Self-Review
+
+After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
+
+**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
+
+**2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
+
+**3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
+
+**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+
+**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
+
+If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
+
+## Execution Handoff
+
+After saving and self-reviewing the plan, link it for your human partner
+to read. If they have already explicitly supplied an execution method, ask
+them to review the plan and confirm it captures what they want; wait for that
+review before implementation, then use the preserved method. Otherwise, ask
+them to review the plan and choose an execution method before implementation.
+
+**When no execution method has already been supplied:**
+
+**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**
+
+- **Subagent-driven** - A fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
+- **Native** - I implement every task myself in this session, the way this harness runs work, then one fresh reviewer on the most capable model checks the whole branch. Cheapest and fastest; no independent review until the end. Runs well with a mid-tier session model, since the plan carries the design.
+
+**For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
+
+**When an execution method has already been supplied:**
+
+**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
+
+**If Subagent-driven chosen:**
+- **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
+
+**If Native chosen:**
+- **REQUIRED SUB-SKILL:** Use superpowers:executing-plans
+
+=== ASSISTANT 2026-12-17T14:08:14.326Z ===
+[tool_use mcp__ccd_turn__update_plan] {"items":[{"content":"สำรวจโค้ดและเลือกรูปแบบ","status":"completed"},{"content":"Mockup และ design doc","status":"completed"},{"content":"อ่านโค้ดที่แผนต้องอ้างอิงเพิ่ม","status":"in_progress"},{"content":"เขียนแผนลงมือทีละขั้น","status":"pending"}],"intro":"ฉันจะเขียนแผนลงมือจาก design doc ที่อนุมัติแล้ว","scope":"continuation"}
+
+=== USER 2026-12-17T14:08:14.402Z ===
+[tool_result] Plan shown (4 steps).
+
+=== ASSISTANT 2026-12-17T14:08:17.218Z ===
+ฉันใช้ skill writing-plans เขียนแผนลงมือ ขออ่านโค้ดส่วนที่แผนต้องอ้างอิงก่อน
+
+=== ASSISTANT 2026-12-17T14:08:17.772Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\combat\\skills.js"}
+
+=== USER 2026-12-17T14:08:17.892Z ===
+[tool_result] 1	// Combo skill state: unlock (by level-up card), level Lv1-5, cooldown. Pure, no rendering.
+2	// Levels belong to the combo, not the instrument (switching keeps them).
+3	import { COMBOS, SKILL_LEVELS } from '../config.js';
+4	import { skillCooldown, castCount } from './attacks.js';
+5	
+6	/** defs: { id: { cooldown } }; unlocked: ids that start at Lv1. */
+7	export function createSkillState({ defs = COMBOS, unlocked = [] } = {}) {
+8	  const ids = Object.keys(defs);
+9	  const state = {};
+10	  for (const id of ids) state[id] = { level: unlocked.includes(id) ? 1 : 0, cooldown: 0 };
+11	
+12	  const maxCooldown = (id) => skillCooldown(defs[id].cooldown, state[id].level);
+13	
+14	  return {
+15	    ids,
+16	    level: (id) => state[id].level,
+17	    isUnlocked: (id) => state[id].level > 0,
+18	    unlockedIds: () => ids.filter((id) => state[id].level > 0),
+19	    lockedIds: () => ids.filter((id) => state[id].level === 0),
+20	
+21	    tick(dt) {
+22	      for (const id of ids) state[id].cooldown = Math.max(0, state[id].cooldown - dt);
+23	    },
+24	
+25	    unlock(id) {
+26	      if (state[id].level > 0) return false;
+27	      state[id].level = 1;
+28	      return true;
+29	    },
+30	
+31	    upgrade(id) {
+32	      const s = state[id];
+33	      if (s.level === 0 || s.level >= SKILL_LEVELS.max) return false;
+34	      s.level += 1;
+35	      return true;
+36	    },
+37	
+38	    /** Returns { ok:true, id, level, casts } or { ok:false, reason:'locked'|'cooldown' }. */
+39	    tryCast(id) {
+40	      const s… [ตัด 834 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:08:19.176Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && cat package.json | head -30 && ls tests && head -20 tests/charge.test.js && grep -n \"CARD\\b\\|const CARD\\|ARROWS\\|MAX_PICKS\\|^import\" src/entities/cages.js | head","description":"Check test setup and cages imports"}
+
+=== ASSISTANT 2026-12-17T14:08:20.142Z ===
+[tool_use Grep] {"pattern":"SKILL_LEVELS|level\\(|sizeMult|damageMult|cooldownMult","path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\combat","output_mode":"content"}
+
+=== USER 2026-12-17T14:08:20.192Z ===
+[tool_result] {
+  "name": "last-sound",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
+attacks.test.js
+bossIntro.test.js
+bossMap.test.js
+bossSkills.test.js
+bossTell.test.js
+cardInfo.test.js
+charge.test.js
+cinematic.test.js
+comboSlots.test.js
+comboTracker.test.js
+elements.test.js
+groove.test.js
+guitarVfx.test.js
+maps.test.js
+minibossSkills.test.js
+minibossVfx.test.js
+skills.test.js
+spawner.test.js
+specials.test.js
+targeting.test.js
+tutorialFence.test.js
+tutorialQuest.test.js
+import { describe, it, expect } from 'vitest';
+import { chargeLevel, isPerfect, chargeDamage, heavySpec, createCharge } from '../src/combat/charge.js';
+import { CHARGE as C } from '../src/config.js';
+
+const STEP = 1 / 60;
+function hold(ch, s) {
+  let out = null;
+  for (let t = 0; t < s; t += STEP) out = ch.update(STEP, true) ?? out;
+  return out;
+}
+
+describe('charge math', () => {
+  it('level fills over CHARGE.time and clamps', () => {
+    expect(chargeLevel(0)).toBe(0);
+    expect(chargeLevel(C.time / 2)).toBeCloseTo(0.5);
+    expect(chargeLevel(C.time * 3)).toBe(1);
+  });
+
+  it('perfect only inside the flash window after full', () => {
+    expect(isPerfect(C.time * 0.9)).toBe(false);
+1:import * as THREE from 'three';
+2:import { CAGES, SPECIALS, SKILLS, SKILL_LEVEL… [ตัด 622 ตัวอักษร]
+
+=== USER 2026-12-17T14:08:20.211Z ===
+[tool_result] src\combat\attacks.js:3:import { SKILL_LEVELS } from '../config.js';
+src\combat\attacks.js:84:export function scaleSpec(spec, level, L = SKILL_LEVELS) {
+src\combat\attacks.js:86:  if (level >= 2) s.damage = spec.damage * L.damageMult;
+src\combat\attacks.js:88:    for (const k of ['range', 'radius', 'width']) if (k in s) s[k] = spec[k] * L.sizeMult;
+src\combat\attacks.js:93:export function skillCooldown(base, level, L = SKILL_LEVELS) {
+src\combat\attacks.js:94:  return level >= 3 ? base * L.cooldownMult : base;
+src\combat\charge.js:36:    get level() { return held < 0 ? 0 : chargeLevel(held, cfg); },
+src\combat\combat.js:3:  NORMAL_ATTACKS, COMBOS, ATTACK_INTERVAL, BAND_BONUS, SKILL_LEVELS, CHORD_KEYS, INSTRUMENTS,
+src\combat\combat.js:26:export function createCombat({ player, enemies, vfx, events, scene = null, unlockAll = false, damageMult = () => 1 }) {
+src\combat\combat.js:56:    const r = applyHit(enemy, spec, origin, damageMult() * dome); // Hits streak bonus (groove.js)
+src\combat\combat.js:439:          pending.push({ t: SKILL_LEVELS.doubleCastDelay * i, id: match.id, level: r.level, instrument, band: match.band });
+src\combat\skills.js:3:import { COMBOS, SKILL_LEVELS } from '../config.js';
+src\combat\skills.js:33:      if (s.level === 0 || s.level >= SKILL_LEVELS.max) return false;
+
+=== ASSISTANT 2026-12-17T14:08:22.498Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && head -40 tests/cardInfo.test.js; ls src/ui; sed -n 80,100p src/combat/attacks.js; git log --oneline -3 -- tests/cardInfo.test.js","description":"Inspect existing cardInfo test and scaleSpec"}
+
+=== USER 2026-12-17T14:08:23.027Z ===
+[tool_result] import { describe, it, expect } from 'vitest';
+import { cardStats, skillStats, patternOf, describe as text, tagsOf } from '../src/ui/cardInfo.js';
+import { COMBOS, SPECIALS, SKILLS, SKILL_LEVELS as L } from '../src/config.js';
+
+describe('cardStats: real before → after numbers', () => {
+  it('Lv1 → Lv2 raises damage only', () => {
+    const rows = cardStats('wave', 1, 'guitar');
+    expect(rows).toEqual([{ key: 'damage', label: 'Damage', from: '2', to: String(Math.round(2 * L.damageMult * 10) / 10) }]);
+  });
+
+  it('Lv2 → Lv3 cuts the cooldown', () => {
+    const rows = cardStats('wave', 2, 'guitar');
+    expect(rows.map((r) => r.key)).toEqual(['cooldown']);
+    expect(rows[0].from).toBe('4s');
+    expect(rows[0].to).toBe(`${4 * L.cooldownMult}s`);
+  });
+
+  it('Lv3 → Lv4 grows the size, Lv4 → Lv5 casts twice', () => {
+    expect(cardStats('echo', 3, 'guitar').map((r) => r.key)).toEqual(['size']);
+    expect(cardStats('echo', 4, 'guitar')).toEqual([{ key: 'casts', label: 'Casts', from: 'x1', to: 'x2' }]);
+  });
+
+  it('a special uses its own instrument whatever is held', () => {
+    expect(skillStats('trill', 1, 'guitar')[0].value).toBe(SPECIALS.trill.flute.damage);
+  });
+
+  it('no damage row for a skill that does no damage', () => {
+    expect(skillStats('encore', 1, 'guitar').some((r) => r.key === 'damage')).toBe(false);
+  });
+});
+
+describe('every skill can be read', () => {
+  for (const id of Object.keys(SKILLS)) {
+    for (const inst of COMBOS[id] ? ['guitar', 'drum', 'flute… [ตัด 958 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:08:28.222Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && git status --short src/ui tests docs/superpowers/specs | head; git log --oneline -3 -- src/ui/cardInfo.js; grep -rn \"cardInfo\" src docs Context --include=*.js --include=*.md | grep -v \"^src/ui/cardInfo.js\" | head; wc -l src/ui/cardInfo.js","description":"Check cardInfo.js origin and usage"}
+
+=== ASSISTANT 2026-12-17T14:08:28.733Z ===
+[tool_use Read] {"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\src\\ui\\cardInfo.js"}
+
+=== USER 2026-12-17T14:08:29.139Z ===
+[tool_result]  M src/ui/comboSlots.js
+ M src/ui/hud.js
+ M src/ui/icons.js
+ M src/ui/levelUp.js
+ M src/ui/screens.js
+?? docs/superpowers/specs/2026-12-17-levelup-skill-spec-design.md
+?? src/ui/cardInfo.js
+?? tests/cardInfo.test.js
+?? tests/charge.test.js
+?? tests/cinematic.test.js
+src/ui/icons.js:21:// Attack pattern glyphs (ui/cardInfo.js patternOf): the kid is the dot, the stroke is where it hits.
+src/ui/levelUp.js:4:import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, cardStats } from './cardInfo.js';
+src/ui/levelUp.js:13:// one sentence, real numbers (before → after on a level-up) and keyword tags (ui/cardInfo.js).
+src/ui/screens.js:13:import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, KEYWORDS } from './cardInfo.js';
+147 src/ui/cardInfo.js
+
+=== USER 2026-12-17T14:08:29.216Z ===
+[tool_result] 1	import { SKILLS, SPECIALS, SKILL_LEVELS } from '../config.js';
+2	import { scaleSpec, skillCooldown, castCount } from '../combat/attacks.js';
+3	
+4	// What a skill does, in words and numbers, for the level-up cards and the Combo Book
+5	// (docs/superpowers/plans/keepdetail-4-8/02-cards-combo-book.md). Like a Hades boon: one sentence,
+6	// a pattern, keyword tags and real numbers ("before → after"). Pure: no DOM.
+7	
+8	export const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
+9	
+10	/** One sentence per combo, per instrument held on the 3rd beat. */
+11	const COMBO_TEXT = {
+12	  wave: {
+13	    guitar: 'A wide fan of sound in front of you.',
+14	    drum: 'Three shockwaves roll out around you.',
+15	    flute: 'One wide gust that blows through the line.',
+16	  },
+17	  shield: {
+18	    guitar: 'A shield that blocks the next hit.',
+19	    drum: 'A shield that blocks a hit; war-drum pulses beat around you.',
+20	    flute: 'A shield that blocks a hit; two beams spin around you.',
+21	  },
+22	  echo: {
+23	    guitar: 'Five notes that home in on foes.',
+24	    drum: 'A drum roll of slams falls on nearby foes.',
+25	    flute: 'An eight-beam star, echoed a moment later.',
+26	  },
+27	  finale: {
+28	    guitar: 'A huge fan of sound in front of you.',
+29	    drum: 'Pulls the crowd together, then one huge slam.',
+30	    flute: 'A huge beam held for 2 s that follows the crowd.',
+31	  },
+32	};
+33	
+34	const SPECIAL_TEXT = {
+35	  chain: 'A strum that jumps from foe to foe.',
+36	  sustain: 'Leaves a … [ตัด 5489 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:08:34.041Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && ls -la --time-style=+%H:%M src/ui/levelUp.js src/ui/cardInfo.js tests/cardInfo.test.js; date +%H:%M; head -30 docs/superpowers/plans/keepdetail-4-8/02-cards-combo-book.md; grep -n \"ก้อน 02\\|02-cards\\|Status\" Context/quests/Q-20261217-keepdetail-4-8.md | head","description":"Check concurrent card work: timestamps, plan 02, quest status"}
+
+=== USER 2026-12-17T14:08:34.284Z ===
+[tool_result] -rw-r--r-- 1 Lenovo 197609 6662 21:05 src/ui/cardInfo.js
+-rw-r--r-- 1 Lenovo 197609 9615 21:05 src/ui/levelUp.js
+-rw-r--r-- 1 Lenovo 197609 1989 21:05 tests/cardInfo.test.js
+21:08
+# ก้อน 2 — ข้อ 5 การ์ดและคอมโบอ่านออก
+
+ส่วนหนึ่งของ [แผนรวมข้อ 4–8](../2026-12-17-keepdetail-4-8.md) · ที่มา [keepDetail.md](../../../keepDetail.md)
+สถานะ: รอผู้ใช้อนุมัติ
+
+**ลำดับ / ชนกับอะไร:** ไม่ต้องรอก้อนอื่น (Combo Book จะแสดงท่าชาร์จเมื่อ 01 เสร็จ) | ชน `ui/levelUp.js` กับ Quest tutorial (cards/grant/hold)
+
+## งาน
+- `ui/levelUp.js`: การ์ดทุกใบแสดง (1) ปุ่มคอมโบเป็นไอคอนลูกศรใหญ่ (2) ไอคอนแพทเทิร์น เช่น วง / เส้นตรง / โซ่ / โล่ (3) การ์ดอัปเกรดแสดง "ก่อน → หลัง" เป็นตัวเลขจริงคำนวณจาก config
+- ฟังก์ชันบริสุทธิ์ `cardStats(id, level)` คืนค่าก่อน/หลัง → มี test
+- `ui/icons.js`: ไอคอนแพทเทิร์นการโจมตี
+- `ui/screens.js` Songbook → Combo Book: ทุกท่าที่มี/ล็อก, ปุ่ม, เลเวล, ไอคอนแพทเทิร์น, ผล band bonus, ท่าชาร์จของแต่ละเครื่อง
+- ลองทันที: หลังเลือกการ์ด HUD ไฮไลต์ท่านั้นในรายการคอมโบมุมขวาล่าง + ลูกศรของท่าเด้งตามจังหวะจนกว่าจะใช้สำเร็จ 1 ครั้ง (`ui/hud.js`)
+- เช็ก: ให้คนใหม่อ่านการ์ดแล้วอธิบายได้ก่อนลอง
+
+## Ref (ดูคลิปแล้ว)
+- **Hades — Boon System Beginner Tips** https://youtu.be/oTF7GBbYTjI (02:19, 02:45)
+  - การ์ด/คำอธิบาย boon: ไอคอนเพชรสีของเทพ + **ชื่อ + "Lv.3"** + 1 ประโยคว่าทำอะไร ("Your Call makes lightning repeatedly strike nearby foes for **1.5 Sec**") + บรรทัดตัวเลข ("Lightning Damage: 10")
+  - คำสำคัญตัวหนา และมี **กล่องอธิบายคำศัพท์แยกด้านขวา** (เช่น "Call: Press ..… [ตัด 977 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:08:39.261Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound\" && sed -n 1,30p src/ui/levelUp.js; grep -n \"function show\" -A 25 src/ui/levelUp.js | head -45","description":"See how the other session renders cards now"}
+
+=== USER 2026-12-17T14:08:39.304Z ===
+[tool_result] import { COMBOS, SKILLS, SPECIALS, INSTRUMENTS, INSTRUMENT_INFO, SKILL_LEVELS, SOUND } from '../config.js';
+import { cardFog, backGlow, smudge } from './hazeArt.js';
+import { skillIcon, patternIcon } from './icons.js';
+import { patternOf, PATTERN_NAME, describe, tagsOf, skillStats, cardStats } from './cardInfo.js';
+
+// Sound bar (left edge, vertical, fills bottom-up) + upgrade cards (docs/ui-design.md 6.9):
+// each card is a patch of fog; the selected one is lit from behind.
+// Sound from 'songPickup' fills the bar; full → the game pauses (isOpen) and 3 cards appear.
+// One card is always selected (starts at the first): ← → or A / D move, Enter takes it (or a click).
+// Cards: unlock a combo skill · level a skill up (Lv2 dmg, Lv3 cooldown, Lv4 size, Lv5 double cast) ·
+// a new instrument · louder (+damage to everything).
+// A skill card reads like a Hades boon (plan keepdetail-4-8/02): the combo's arrows, its pattern,
+// one sentence, real numbers (before → after on a level-up) and keyword tags (ui/cardInfo.js).
+
+const ARROW = { C: '↑', G: '→', Am: '↓', F: '←' };
+const LEVEL_TEXT = {
+  2: `Damage +${Math.round((SKILL_LEVELS.damageMult - 1) * 100)}%`,
+  3: `Cooldown -${Math.round((1 - SKILL_LEVELS.cooldownMult) * 100)}%`,
+  4: `Range & size +${Math.round((SKILL_LEVELS.sizeMult - 1) * 100)}%`,
+  5: 'Casts twice',
+};
+// muted for the fog (ui-design.md §2): CSS colour + "r,g,b" for the back glow
+const UI_COLOR = { guitar: '#d9a35b', drum: '#c0645a', flute: '#8fb4c4' };
+const UI_R… [ตัด 1497 ตัวอักษร]
+
+=== ASSISTANT 2026-12-17T14:08:46.881Z ===
+[tool_use mcp__ccd_turn__wrap_up] {"recap":"ยังไม่ได้เขียนแผน เพราะเจอ session อื่นกำลังแก้การ์ดเลเวลอัพไฟล์เดียวกันอยู่ตอนนี้ (ก้อน 02 ของ keepdetail-4-8: levelUp.js, cardInfo.js ใหม่ แก้ล่าสุด 21:05) design doc ของเรายังอยู่ ไม่ได้แตะโค้ดเกม","ask":"จะให้งานแถบสเปกไปทางไหนกับงานก้อน 02","actions":[{"label":"รอ 02 เสร็จแล้วต่อยอด"},{"label":"ฝากแถบให้ 02 ทำ"}],"blocked":true}
+
+=== USER 2026-12-17T14:08:46.935Z ===
+[tool_result] Shown in the next-step box. Your closing message is your answer to the user: write it now, in full, as the last thing you say this turn. The box asks your question, so do not ask it again.
+
+=== ASSISTANT 2026-12-17T14:08:57.419Z ===
+ฉันหยุดก่อนเขียนแผน เพราะเจอว่ามีอีก session กำลังแก้หน้าการ์ดเลเวลอัพไฟล์เดียวกันอยู่ตอนนี้
+
+**สิ่งที่เจอ**
+- งานนั้นคือก้อน 02 ของ keepdetail-4-8 ทำการ์ดแบบ Hades ([แผน 02](docs/superpowers/plans/keepdetail-4-8/02-cards-combo-book.md))
+- มีไฟล์ใหม่ [cardInfo.js](src/ui/cardInfo.js) ที่มีเทสต์แล้ว:
+  - ประโยคอธิบายสกิลครบทุกตัว
+  - ไอคอนรูปแบบการโจมตี (Fan, Line, Ring, Chain และอื่น ๆ) ซึ่งมีของ special ครบ 21 ตัวแล้ว
+  - ป้ายอย่าง Stun, Slow, Push, Pierce
+  - ตัวเลขจริงแบบก่อน → หลัง
+- [levelUp.js](src/ui/levelUp.js) ถูกแก้ไปใช้ข้อมูลนี้แล้ว ไฟล์ทั้งหมดแก้ล่าสุดตอน 21:05 คือไม่กี่นาทีก่อน แปลว่างานนั้นยังทำอยู่
+- ถ้าฉันเขียนแผนแล้วแก้ `levelUp.js` ไปพร้อมกัน จะเขียนทับงานของอีก session
+
+**ที่ขัดกับที่คุณเพิ่งตัดสินใจ:** ก้อน 02 ใส่ประโยคอธิบายและตัวเลขจริงลงบนการ์ด ซึ่งเป็นส่วนที่คุณบอกว่ารก
+
+**ข่าวดี:** ข้อมูลส่วนใหญ่ที่ design ของเราต้องใช้มีอยู่แล้วใน `cardInfo.js` ทั้งรูปแบบการโจมตีของ special ป้าย และค่าตามเลเวล งานของเราจึงเหลือแค่เพิ่มฟังก์ชันคำนวณแถบ DMG / REACH / AREA กับวาดแถบลงบนการ์ด
+
+**มี 2 ทางให้เลือก**
+1. **รอก้อน 02 เสร็จก่อน (ฉันแนะนำ)** จากนั้นฉันเขียนแผนต่อยอด:
+   - เพิ่มฟังก์ชันคำนวณแถบใน `cardInfo.js`
+   - วาดแถบบนการ์ด
+   - เอาประโยคกับตัวเลขที่รกออกจากการ์ด แล้วย้ายไปไว้ใน Combo Book ของเมนูหยุดแทน
+2. **ส่ง design ของเราไปให้ session ก้อน 02 ทำแถบไปพร้อมกันเลย** งานไม่ชนกัน แต่ก้อน 02 จะใหญ่ขึ้น
+
+ถ้าคุณจำได้ว่าก้อน 02 อยู่ใน session ไหน บอกฉันได้ หรือจะไปบอก session นั้นเองก็ได้
+
+=== USER 2026-12-17T14:09:37.497Z ===
+รอ 02 เสร็จแล้วต่อยอด
+
+=== ASSISTANT 2026-12-17T14:09:48.405Z ===
+[tool_use Edit] {"replace_all":false,"file_path":"C:\\Users\\Lenovo\\OneDrive\\เอกสาร\\Last-Sound\\docs\\superpowers\\specs\\2026-12-17-levelup-skill-spec-design.md","old_string":"วันที่: 2026-12-17 · ขนาด: งานเล็ก (short design) · สถานะ: รอผู้ใช้อนุมัติ","new_string":"วันที่: 2026-12-17 · ขนาด: งานเล็ก (short design) · สถานะ: อนุมัติแล้ว · **รอก้อน 02 (keepdetail-4-8/02-cards-combo-book) เสร็จก่อนเขียนแผน**\n\n> **อัปเดต 2026-12-17 (ผู้ใช้ตัดสิน):** ระหว่างเขียนแผนเจอว่าก้อน 02 กำลังทำการ์ดแบบ Hades ใน `src/ui/levelUp.js`\n> และสร้าง `src/ui/cardInfo.js` (specOf, patternOf, PATTERN_NAME, tagsOf, skillStats, cardStats, ประโยคอธิบาย) อยู่\n> ผู้ใช้สั่ง: **รอ 02 เสร็จแล้วต่อยอด** ดังนั้นตอนเขียนแผน:\n> - ไม่สร้าง `src/ui/skillSpec.js` — เพิ่มฟังก์ชันแถบ (เช่น `skillBars(id, level, instrument)`) ใน `cardInfo.js` แทน และใช้ `specOf` / `patternOf` / `tagsOf` / ตาราง pattern ของ special ที่มีอยู่ (ตารางเขียนมือของ special ในหัวข้อด้านล่างจึงไม่ต้องทำใหม่)\n> - การ์ดเลือกสกิลเหลือตาม mockup A: แถบ + ป้าย + CD; ประโยคอธิบายและตัวเลขก่อน→หลังที่ 02 ใส่ไว้ ให้ย้ายไปอยู่ใน Combo Book (เมนูหยุด) แทน ไม่ลบทิ้ง\n> - อ่าน `levelUp.js` / `cardInfo.js` / `style.css` ฉบับที่ 02 commit แล้วก่อนวางงาน"}
+
+=== ASSISTANT 2026-12-17T14:09:49.927Z ===
+[tool_use Bash] {"command":"cd \"C:/Users/Lenovo/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/rpm/ff2d7129/8117d350/plugin_01JETPTMWTgidsotmEhVkQTG/skills/brainstorming\" && bash scripts/stop-server.sh \"C:/Users/Lenovo/OneDrive/เอกสาร/Last-Sound/.superpowers/brainstorm/685-1797516280\"","description":"Stop the mockup companion server"}
+
+=== USER 2026-12-17T14:09:49.980Z ===
+[tool_result] The file C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound\docs\superpowers\specs\2026-12-17-levelup-skill-spec-design.md has been updated successfully. (file state is current in your context — no need to Read it back)
+
+=== USER 2026-12-17T14:09:50.819Z ===
+[tool_result] {"status": "stopped"}
+Shell cwd was reset to C:\Users\Lenovo\OneDrive\เอกสาร\Last-Sound
+
+=== ASSISTANT 2026-12-17T14:09:53.768Z ===
+[tool_use mcp__ccd_turn__wrap_up] {"recap":"Design doc อัปเดตว่าจะรอก้อน 02 เสร็จแล้วต่อยอดบน cardInfo.js (เพิ่มฟังก์ชันแถบ ย้ายประโยคและตัวเลขไป Combo Book) ปิด server mockup แล้ว ยังไม่ได้เขียนแผนและยังไม่ commit"}
+
+=== USER 2026-12-17T14:09:53.806Z ===
+[tool_result] Nothing is pending, so the app draws no box; the recap is the session's status. Your closing message is your answer to the user: write it now, as the last thing you say this turn.
+
+=== ASSISTANT 2026-12-17T14:09:59.462Z ===
+ตกลง จะรอก้อน 02 เสร็จก่อนแล้วค่อยต่อยอด ตอนนี้ยังไม่ได้เขียนแผนและยังไม่ได้แก้โค้ดเกม
+
+**สิ่งที่ทำไปแล้ว**
+- **อัปเดต design doc** ([2026-12-17-levelup-skill-spec-design.md](docs/superpowers/specs/2026-12-17-levelup-skill-spec-design.md)) บันทึกว่าคุณเลือกรอแล้วต่อยอด:
+  - ไม่สร้างไฟล์ `skillSpec.js` ใหม่ แต่เพิ่มฟังก์ชันคำนวณแถบใน `cardInfo.js` แทน และใช้รูปแบบการโจมตีกับป้ายที่ไฟล์นั้นมีอยู่แล้ว
+  - การ์ดเหลือแค่แบบ A คือแถบ ป้าย และ CD
+  - ประโยคอธิบายกับตัวเลขก่อน → หลังที่ก้อน 02 ใส่ไว้ ย้ายไปอยู่ใน Combo Book ของเมนูหยุด ไม่ลบทิ้ง
+- **ปิด server ของ mockup แล้ว** และเพิ่ม `.superpowers/` ลงใน `.gitignore`
+- **ยังไม่ commit อะไร** ทั้ง design doc และ `.gitignore`
+
+เมื่อก้อน 02 commit แล้ว บอกฉันได้เลย ฉันจะอ่าน `levelUp.js`, `cardInfo.js` และ `style.css` ฉบับใหม่ แล้วเขียนแผนลงมือต่อ
