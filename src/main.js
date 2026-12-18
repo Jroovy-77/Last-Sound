@@ -223,7 +223,7 @@ function introMinibosses() {
     if (said || s.roar) s.hold = Math.max(s.hold ?? CINEMATIC.hold, said + (s.roar ? CINEMATIC.roarTime : 0.3));
   }
   shots[shots.length - 1].back = far(shots[shots.length - 1].at, player.position);
-  audio.dimVoice(CINEMATIC.voiceDim); // user (18 Dec): a line still playing (the instrument's) steps back under the shot
+  audio.stopVoice(CINEMATIC.voiceFade); // user (18 Dec): a line still playing (the instrument's) fades out as the shot starts
   cine.play(shots, player.position, {
     onShot: (i) => {
       const s = shots[i];
@@ -232,7 +232,7 @@ function introMinibosses() {
       for (const [id, len] of s.voice ?? []) { audio.voice(id, at); at += len; }
       if (s.roar) setTimeout(() => cine.active && audio.roar(s.roar.kind, s.roar.enemy.position), (at - 0.15) * 1000);
     },
-    onEnd: () => { audio.stopVoice(0.3, true); audio.undimVoice(); },
+    onEnd: () => audio.stopVoice(0.3),
   });
 }
 
@@ -245,14 +245,14 @@ function exitShot() {
   const pan = panTime(Math.hypot(door.x - player.position.x, door.z - player.position.z));
   const line = EXIT_LINES[zoneId] ?? EXIT_LINES.stage1;
   const vo = VOICE[`open_${zoneId}`];
-  audio.dimVoice(CINEMATIC.voiceDim);
+  audio.stopVoice(CINEMATIC.voiceFade);
   cine.play([{
     at: door, pan, hold: Math.max(CINEMATIC.exitHold, (vo?.[1] ?? 0) + 0.3), zoom: CINEMATIC.exitZoom,
     card: { title: line.title, sub: exitInfoFor(ZONE_ORDER[ZONE_ORDER.indexOf(zoneId) + 1])?.name ?? 'Exit' },
     say: line.say, back: pan,
   }], player.position, {
     onShot: () => vo && audio.voice(vo[0], pan),
-    onEnd: () => { audio.stopVoice(0.3, true); audio.undimVoice(); },
+    onEnd: () => audio.stopVoice(0.3),
   });
 }
 

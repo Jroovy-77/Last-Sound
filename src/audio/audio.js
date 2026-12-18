@@ -618,29 +618,17 @@ export function createAudio(events) {
   }
   let voWait = []; // lines asked for before the audio was up or decoded: { id, due } (performance s)
   const nowS = () => performance.now() / 1000;
-  /** Stop the narrator; fade: s to fade out over (0 = cut). keepDimmed: lines set back by dimVoice play on. */
-  function stopVoice(fade = 0, keepDimmed = false) {
+  /** Stop the narrator; fade: s to fade out over (0 = cut). */
+  function stopVoice(fade = 0) {
     voWait = [];
     const t = ctx?.currentTime ?? 0;
-    const kept = [];
     for (const s of voNow) {
-      if (keepDimmed && s.dimmed) { kept.push(s); continue; }
       try {
         if (fade > 0) { s.g.gain.setTargetAtTime(0, t, fade / 4); s.stop(t + fade); } else s.stop();
       } catch { /* not started */ }
     }
-    voNow = kept;
-    if (!kept.length) duck?.gain.setTargetAtTime(1, t, 0.25);
-  }
-  /** Set the lines playing now back to `k` of their level (a camera shot's own voice takes over). */
-  function dimVoice(k = 0.2) {
-    const t = ctx?.currentTime ?? 0;
-    for (const s of voNow) { s.dimmed = true; s.g.gain.setTargetAtTime(1.15 * k, t, 0.12); }
-  }
-  /** Bring dimmed lines back up (the shot is over). */
-  function undimVoice() {
-    const t = ctx?.currentTime ?? 0;
-    for (const s of voNow) if (s.dimmed) { s.dimmed = false; s.g.gain.setTargetAtTime(1.15, t, 0.3); }
+    voNow = [];
+    duck?.gain.setTargetAtTime(1, t, 0.25);
   }
   /**
    * Plays a narrator line `when` s from now (several queue up). Not ready yet (no key pressed, still
@@ -1183,8 +1171,6 @@ export function createAudio(events) {
     play,
     voice,
     stopVoice,
-    dimVoice,
-    undimVoice,
     roar,
     loadVoice,
     update,

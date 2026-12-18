@@ -387,3 +387,7 @@ None yet.
 ## 2026-12-18 — No tutorial hints on the minimap
 - User asked to remove the tutorial at the map. Removed the three hints pointing at the minimap: 'Stage goal', 'Your minimap' (with the glowing minimap) and 'The way out is open!'. The quest list and the exit camera shot already carry that information. `tutorial.begin()` / `exitOpened()` stay as no-ops for their callers; unused `SHOW_FOR` removed.
 - Checked in game (stage 1, start then exit opened): no hint shown, minimap never got `tut-focus`. vitest 267 passed, build passed.
+
+## 2026-12-18 — Instrument line fades out under a shot
+- User: instead of dimming, let the instrument narration fade out completely when the boss speaks. Mini-boss intro and exit shot now call `audio.stopVoice(CINEMATIC.voiceFade)` (1.2 s fade, then stop) before the shot; `dimVoice` / `undimVoice` / `keepDimmed` removed.
+- Checked in game by logging: guitar line (8.80 s) stop scheduled 1.2 s out, Hush name line (4.01 s) starts. vitest 267 passed, build passed. Not judged by ear.
