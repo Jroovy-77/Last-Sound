@@ -286,11 +286,11 @@ export function createMiniboss({ level, enemies, player, events, vfx, zone, kind
     kind,
     get dead() { return !e.alive; },
     get awake() { return s.awake; },
-    /** Its camera shot runs (the world waits): it still breathes, slowly, and its aura drifts. */
+    /** Its camera shot runs (the world waits): it stands still as it was (user, 18 Dec: no walking, no
+     *  breathing), only its aura keeps drifting. */
     idle(dt) {
       if (!e.alive) return;
       if ((s.aura -= dt) <= 0) { s.aura = 1.4; mfx.aura(e.position, false, e.dome, kind); }
-      enemies.animate(e, dt * 0.5);
     },
     update(dt) {
       if (!e.alive) { // enemies.update plays the death pose

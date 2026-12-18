@@ -404,3 +404,8 @@ None yet.
 - Light: a first try with a point light behind the boss blew out the walls behind it; replaced by a rim glow painted into the boss's own materials (`fx/rimGlow.js`, chained after the frost coat with its own program key). While the camera holds on a boss the hemi light drops 30%, the sun 15%, and a vignette layer fades in (`#vignette::after`).
 - Life: during a shot the mini-bosses run `idle(dt)` (half-speed animation, aura) and `vfx.update` runs. Aura per kind: The Hush, low dark smoke puffs round its feet; Iron Bellow, a ring of ground dust pushed out each breath. Ink/grey only, per the VFX style rule.
 - Checked in game, stage 1, screenshots of 3 builds. vitest 271 passed, build passed. The Hush's dark mist is hard to see on the dark ground. User asked whether the aura could be red; red is reserved for the main boss in the VFX style rule, so asked the user before changing it.
+
+## 2026-12-18 — Red ember aura; boss stands still in its shot
+- User chose "red ember smoke" for the mini-boss aura (unlocking red for the idle aura only; recorded in .claude/skills/last-sound-vfx-style/SKILL.md "ปลดล็อกครั้งที่ 5"). The Hush: low deep-red smoke round its feet (0x8a2116, alpha 0.5; 0x5a1812 first, read as black); Iron Bellow: its breath dust ring in the same red; both: a few ember sparks with white cores rising. Soft and low, no red rings or lines (those stay the boss's warning).
+- User: in the shot the boss must not walk on the spot, then "stand as before": `idle()` now only drives the aura; no animation, no breathing (mixer time unchanged over the hold, checked).
+- Checked in game, stage 1 shot screenshot. vitest 271 passed, build passed. Stage 2 (Iron Bellow) not looked at.

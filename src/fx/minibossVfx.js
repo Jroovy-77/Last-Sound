@@ -3,7 +3,9 @@ import { FX_LAYER } from './outline.js';
 import { MINIBOSS } from '../config.js';
 
 // Miniboss moves in white air (monster colour, docs: last-sound-vfx-style): AIR + white cores over
-// ink/grey dust for contrast. No red (boss only), no instrument colours, no RUST.
+// ink/grey dust for contrast. No red in the moves (boss only), no instrument colours, no RUST. The one
+// exception is the idle aura: deep red ember smoke at its feet (user, 18 Dec), soft and low, never a
+// sharp ring or line, so it never reads as a red warning.
 //   The Hush  - sweep: a wide sector on the floor with a bright line wiping toward `side`, then a
 //               thick air sweep that wipes the same way and leaves a fading arc mark.
 //   Iron Bellow - storm: a faint ring round the kid, a wind spiral on its body while it rolls, and a
@@ -18,6 +20,8 @@ const WHITE = 0xffffff;
 const INK = 0x0b0910;
 const SMOKE = 0x1a1620;
 const GREY = 0x3a3028;
+const EMBER_SMOKE = 0x8a2116; // idle aura: deep red smoke (normal blend; darker read as black on the street)
+const EMBER = 0xff5a2e; // idle aura: sparks rising out of it (additive, white core)
 const Y = 0.1; // same lift as bossTell: above the arena floor decals
 const DOT = 1;
 const TAU = Math.PI * 2;
@@ -524,23 +528,34 @@ export function createMinibossVfx(kit, scene) {
     // ---------------- shared ----------------
     /** One-shot dust/air at the miniboss's feet; the caller fires it every 0.7 s awake / 1.4 s asleep. */
     aura(pos, awake, domeR, kind) {
-      // its own air (user, 18 Dec: the map / its camera shot looked lifeless). Ink only, no colour.
-      if (kind === 'muffler') { // The Hush: low dark felt-like mist creeping out round its feet (sound smothered)
+      // its own air (user, 18 Dec: the map / its camera shot looked lifeless): deep red ember smoke, soft
+      if (kind === 'muffler') { // The Hush: low smouldering mist creeping out round its feet (sound smothered)
         for (let i = 0, c = n(4); i < c; i++) {
           const a = rnd(0, TAU);
           const r = rnd(0.7, 1.5);
           ink.emit({ p: { x: pos.x + Math.cos(a) * r, y: 0.15, z: pos.z + Math.sin(a) * r },
             v: { x: Math.cos(a) * 0.35, y: rnd(0.02, 0.08), z: Math.sin(a) * 0.35 }, life: rnd(2.2, 2.8), drag: 0.4,
-            w: rnd(1.5, 2.3), shape: DOT, color: SMOKE, alpha: 0.32 });
+            w: rnd(1.5, 2.3), shape: DOT, color: EMBER_SMOKE, alpha: 0.5 });
         }
-      } else if (kind === 'rammer') { // Iron Bellow: each breath pushes a ring of ground dust out
+      } else if (kind === 'rammer') { // Iron Bellow: each breath pushes a ring of red ember dust out
         const c = n(12);
         const a0 = rnd(0, TAU);
         for (let i = 0; i < c; i++) {
           const a = a0 + (i / c) * TAU;
           ink.emit({ p: { x: pos.x + Math.cos(a) * 1.1, y: 0.12, z: pos.z + Math.sin(a) * 1.1 },
             v: { x: Math.cos(a) * 1.6, y: rnd(0.05, 0.2), z: Math.sin(a) * 1.6 }, life: rnd(0.8, 1.1), drag: 2,
-            w: rnd(0.6, 0.9), shape: DOT, color: GREY, alpha: 0.3 });
+            w: rnd(0.6, 0.9), shape: DOT, color: EMBER_SMOKE, alpha: 0.38 });
+        }
+      }
+      if (kind === 'muffler' || kind === 'rammer') { // a few sparks rise out of the smoke, white-hot cores
+        for (let i = 0, c = n(3); i < c; i++) {
+          const a = rnd(0, TAU);
+          const r = rnd(0.5, 1.3);
+          const p = { x: pos.x + Math.cos(a) * r, y: rnd(0.15, 0.5), z: pos.z + Math.sin(a) * r };
+          const v = { x: rnd(-0.25, 0.25), y: rnd(0.6, 1.2), z: rnd(-0.25, 0.25) };
+          const life = rnd(0.9, 1.4);
+          glow.emit({ p, v, life, drag: 0.8, w: rnd(0.07, 0.11), shape: DOT, color: EMBER, alpha: 0.9 });
+          glow.emit({ p, v, life: life * 0.7, drag: 0.8, w: 0.035, shape: DOT, color: WHITE, alpha: 0.8 });
         }
       }
       soundWaves(pos, AIR, awake ? 2.4 : 1.9, 1, { life: awake ? 0.7 : 1.2, opacity: awake ? 0.55 : 0.32, start: 0.45 });
