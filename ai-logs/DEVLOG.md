@@ -445,3 +445,7 @@ None yet.
 ## 2026-12-18 — Chest page becomes light and floats into the kid
 - User: the kid may stand far off; the page should turn to light, shrink and float into the kid, and the skill cards open only after it arrives. End beat rewritten: the page whitens to gold and folds away into a light ball (halo) that floats on a soft arc to the kid, shrinking, a gold spark trail behind it, its notes circling tighter; flash at the kid, then the cards. Flight time by distance: flyTime(d) = min(1.5, 0.6 + d/16) s; the chest camera shot rides back over the same time (hold = REVEAL.rise - pan).
 - Checked: kid 9.2 m off -> cards open at 2.33 s = rise 1.15 + flight 1.18 (stepped by hand); a mid-flight frame shows the light ball with notes. vitest 278, build passed. Not played live.
+
+## 2026-12-18 — Chest ring as a curtain of light
+- User: the ring wall around a chest looked like a flat tan band. Now an additive amber curtain 1.6 m high (canvas texture: faint at the foot, thin streaks of light breaking into dashes as they rise), scrolling up and round, a soft pulse, sparks rising off its foot; the ground edge a softer amber line. First try blew out to white at the foot (additive + bloom); toned down.
+- Checked: screenshot at the ring edge on stage 1; vitest 278, build passed. Not played live.

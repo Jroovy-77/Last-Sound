@@ -27,7 +27,45 @@ const lidStrapGeo = new THREE.CylinderGeometry(0.555, 0.555, 0.14, 16, 1, false,
 const lockGeo = new THREE.BoxGeometry(0.26, 0.3, 0.1);
 const edgeGeo = new THREE.RingGeometry(0.975, 1, 96).rotateX(-Math.PI / 2);
 const chainGeo = new THREE.TorusGeometry(1.1, 0.06, 6, 24);
-const wallGeo = new THREE.CylinderGeometry(1, 1, 1.1, 64, 1, true).translate(0, 0.55, 0);
+const wallGeo = new THREE.CylinderGeometry(1, 1, 1.6, 96, 1, true).translate(0, 0.8, 0);
+
+/**
+ * The ring wall as a curtain of light (user, 18 Dec: the old flat band looked cheap): bright at the
+ * ground, fading up, thin streaks of light rising through it. Additive, scrolled upward (update()).
+ */
+let curtainTex = null;
+function curtainTexture() {
+  if (curtainTex) return curtainTex;
+  const W = 512;
+  const H = 128;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  const img = g.createImageData(W, H);
+  const streak = Array.from({ length: W }, () => 0);
+  for (let i = 0; i < 70; i++) { // soft vertical streaks, different widths and strengths
+    const x0 = Math.random() * W;
+    const w = 1 + Math.random() * 4;
+    const k = 0.3 + Math.random() * 0.7;
+    for (let x = Math.floor(x0 - w * 3); x <= x0 + w * 3; x++) streak[(x + W) % W] = Math.max(streak[(x + W) % W], k * Math.exp(-(((x - x0) / w) ** 2)));
+  }
+  for (let y = 0; y < H; y++) {
+    const up = 1 - y / (H - 1); // 0 at the bottom row (flipY), 1 at the top
+    for (let x = 0; x < W; x++) {
+      const seg = 0.55 + 0.45 * Math.sin(y / H * Math.PI * 2 * 3 + streak[x] * 4); // streaks break into dashes as they rise
+      const a = (1 - up) ** 3 * 0.22 + streak[x] * (1 - up) ** 0.9 * seg * 0.8;
+      const i = (y * W + x) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255;
+      img.data[i + 3] = Math.min(255, Math.round(255 * a));
+    }
+  }
+  g.putImageData(img, 0, 0);
+  curtainTex = new THREE.CanvasTexture(c);
+  curtainTex.wrapS = curtainTex.wrapT = THREE.RepeatWrapping;
+  curtainTex.repeat.set(3, 1);
+  return curtainTex;
+}
 const wood = new THREE.MeshStandardMaterial({ color: 0x7a4f2a, roughness: 0.85 });
 const brass = new THREE.MeshStandardMaterial({ color: 0xc99a45, roughness: 0.5, metalness: 0.4, emissive: 0x3a2a10 });
 const chainMat = new THREE.MeshStandardMaterial({ color: DUST, roughness: 1 });
@@ -68,10 +106,12 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     root.position.set(spot.x, 0, spot.z);
     scene.add(root);
     const wall = new THREE.Mesh(wallGeo, new THREE.MeshBasicMaterial({
-      color: LAMP, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide,
+      map: curtainTexture().clone(), color: 0xff9440, transparent: true, opacity: 0.75, depthWrite: false,
+      side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false,
     }));
+    wall.material.map.needsUpdate = true;
     wall.layers.set(FX_LAYER);
-    const edge = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0xffd58a, transparent: true, opacity: 0.85, depthWrite: false }));
+    const edge = new THREE.Mesh(edgeGeo, new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
     edge.position.y = 0.12;
     edge.layers.set(FX_LAYER);
     wall.add(edge);
@@ -224,7 +264,13 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
           if (c.inside) {
             keepIn(c, player.position, PLAYER.radius);
             for (const g of c.guards) if (g.e.alive && g.e.home === g.home) keepIn(c, g.e.position, g.e.radius);
-            c.wall.material.opacity = 0.28 + Math.sin(performance.now() / 400) * 0.06;
+            const now = performance.now() / 1000;
+            c.wall.material.map.offset.set(now * 0.02, -now * 0.35); // the light drifts round and rises
+            c.wall.material.opacity = 0.65 + Math.sin(now * 2.5) * 0.12;
+            if (Math.random() < dt * 30) { // sparks rising off the foot of the curtain
+              const a = Math.random() * Math.PI * 2;
+              fx.motes({ x: c.x + Math.cos(a) * CAGES.arena, z: c.z + Math.sin(a) * CAGES.arena }, { n: 1, color: LAMP, radius: 0.1, y: 0.2, rise: 1.4 });
+            }
           }
           // faint music through the fog: the only way to find them
           if (d < CAGES.hearRange && (c.noteTime -= dt) <= 0) {
@@ -258,6 +304,7 @@ export function createCages({ scene, level, enemies, player, events, vfx, combat
     dispose() {
       for (const c of list) {
         scene.remove(c.root, c.wall);
+        c.wall.material.map.dispose();
         c.wall.material.dispose();
         c.wall.children[0].material.dispose();
         if (c.target) enemies.remove(c.target);
